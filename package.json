@@ -1,9 +1,9 @@
 {
   "name": "dungeon-abyss-v2",
-  "version": "0.0.1-phase0",
+  "version": "0.0.2-phase0.5",
   "private": true,
   "type": "module",
-  "description": "Dungeon Abyss 2.0 — Phase 0 Role Asset Archive & Clean Modular Architecture Initialization",
+  "description": "Dungeon Abyss 2.0 — Phase 0.5 Role Design Decisions Completed",
   "engines": {
     "node": ">=22.0.0"
   },

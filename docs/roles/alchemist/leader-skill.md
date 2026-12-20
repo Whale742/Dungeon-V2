@@ -1,6 +1,8 @@
-# 鍊金術士 (`alchemist`) — 隊長技能規格
+# 鍊金術士 (`alchemist`) — 隊長技能
 
-## 高產萃取（`leader_alchemist`）
-- **類型**：`PASSIVE`（`game/constants.js:2239-2246`）
-- **效果**（`Room.js:3862`）：`grantAlchemistPotion` 獲得免費治療藥水的機率由 `15%` 提升至 `40%`。
-- **遺留死碼**（`Room.js:5179-5199`）：`useLeaderSkill` 仍殘留舊主動「戰地調配」（已因 `type === 'PASSIVE'` 無法執行）。
+> **狀態**：`REMOVED — Historical Reference Only`  
+> 依 Phase 0.5 決策（DEC-09），暫時移除全部隊長技能（含 `leader_alchemist` 高產萃取 40% 送藥率）。
+
+## 歷史參考（V1）
+- **原名稱**：`高產萃取`（`leader_alchemist`，`PASSIVE`）— 送藥率由 15% 升至 40%。
+- **原始碼封存**：`archive/v1/role-logic/constants.js:2239-2246`、`Room.js:3862`。

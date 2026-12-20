@@ -1,8 +1,8 @@
-# 戰士 (`warrior`) — 隊長技能規格
+# 戰士 (`warrior`) — 隊長技能
 
-## 堅盾戰意（`leader_warrior`）
-- **類型**：`PASSIVE`（`game/constants.js:2135-2142`）
-- **戰鬥效果**（`game/Room.js:5594-5596`）：隊伍中任意角色持有 `kind === 'warrior' && value > 0` 的護盾時，該角色當次行動 `leaderDmgMultiplier *= 1.10`（造成傷害 +10%）。
-- **未明文化之地圖事件效果**（`game/Room.js:4884-4899`）：在隨機事件 `ALTAR`（祭壇）執行 `sacrifice` / `pray` 時，全隊扣血由 20% 降為 10%（`Math.max(1, Math.floor(p.maxHp * 0.10))`，日誌標籤為「堅守陣線」）。
-- **隊長交接**：戰中轉讓於下一場戰鬥開始時生效。
-- **未來系統依賴**：需護盾來源標籤（`kind`）與隨機事件鉤子。
+> **狀態**：`REMOVED — Historical Reference Only`  
+> 依 Phase 0.5 決策（DEC-09），Dungeon Abyss 2.0 暫時移除全部 15 職業之隊長技能，本項不列入新版正式技能或待實作功能。
+
+## 歷史參考（V1）
+- **原名稱**：`堅盾戰意`（`leader_warrior`，`PASSIVE`）— 持有戰士護盾之友軍增傷 +10%；另於 `ALTAR` 事件具未明文化之祭壇扣血降為 10%（「堅守陣線」）。
+- **原始碼封存**：`archive/v1/role-logic/constants.js:2135-2142`、`Room.js:5594-5596, 4884-4899`。

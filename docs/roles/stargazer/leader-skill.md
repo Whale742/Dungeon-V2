@@ -1,7 +1,8 @@
-# 觀星者 (`stargazer`) — 隊長技能規格
+# 觀星者 (`stargazer`) — 隊長技能
 
-## 界外星圖（`leader_stargazer`）
-- **類型**：`PASSIVE`（`game/constants.js:2199-2206`）
-- **效果 1（官方文案）**：戰鬥中觸發「發現宇宙邊界」後，下一次選路線揭露全部 3 個相鄰事件（`Room.js:1350-1356`）。
-- **效果 2（未明文化且仍生效）**：進入 `col % 3 === 0`（第 3、6、9 欄）節點時自動揭露並偵查 `col + 1` 全欄（「星軌先見」，`Room.js:1668-1677`）。
-- **遺留死碼**（`Room.js:5204-5214`）：舊主動 `星軌先見` 無法觸發。
+> **狀態**：`REMOVED — Historical Reference Only`  
+> 依 Phase 0.5 決策（DEC-09），暫時移除全部隊長技能（含 `leader_stargazer` 界外星圖與每 3 欄 `col % 3 === 0` 自動偵查）。
+
+## 歷史參考（V1）
+- **原名稱**：`界外星圖`（`leader_stargazer`，`PASSIVE`）+ `星軌先見`。
+- **原始碼封存**：`archive/v1/role-logic/constants.js:2199-2206`、`Room.js:1350-1356, 1668-1677`。

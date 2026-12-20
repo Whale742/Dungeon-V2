@@ -1,6 +1,4 @@
 # 聖騎士 (`paladin`) — 原始碼與測試來源對照
 
-- **來源 Commit**：`70243eadd5a9265312f4c29d0e08aedb66de6bcd`
-- **設定與裝備**：`game/role-config.js:32-36, 71-73`、`game/constants.js:2183-2190`
-- **數值與邏輯**：`game/stats.js:3, 57, 66, 69`、`game/role-mechanics.js:540-576, 588-598, 684-685`、`game/Room.js:2007-2016, 2384-2388, 4926-4938, 5200-5203, 5540-5543, 5592, 5871-5882, 6705-6738, 6892-6896, 7436-7442, 7531-7588, 7859`、`game/enemy-mechanics.js:192-196, 217, 236-238`
-- **既有測試**：`game/Room.test.js:1880, 2175, 2185, 2286`
+- **來源 Commit**：`70243eadd5a9265312f4c29d0e08aedb66de6bcd`（`archive/v1/` 唯讀封存）
+- **設定與邏輯**：`archive/v1/role-logic/role-config.js:32-36, 71-73`、`stats.js:3, 57, 66, 69`、`role-mechanics.js:540-576, 684-685`、`Room.js:5540-5543, 5592, 5871-5882, 6705-6738`

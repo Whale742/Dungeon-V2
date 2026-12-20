@@ -1,37 +1,39 @@
 # 鍊金術士 (`alchemist`) — 技能完整規格
 
+> **規格狀態**：`alc_flask` 與 `alc_fate` 為 `CONFIRMED`；`basic` 之機率中毒數值為 `PENDING_DESIGN`（未實作：`NOT_IMPLEMENTED`）  
 > 基礎計算變數：`M = ATK_base + MAtk_gear`。
 
-## 1. 普通攻擊 — `basic`（強酸腐蝕瓶）
-- **類型 / 冷卻 / 優先級 / 目標**：`OFFENSIVE` / `mag` / CD `0` / Priority `8` / 單體敵人
-- **傷害公式**：`Math.floor(applyFateBlessing(p, Math.round(5 + 0.5 * M)) * bardDmgMultiplier)`（初始 `10`）→ `mag`。
-- **腐蝕判定（`Room.js:5883-5908`）**：
-  - 70% 對敵方施加 1 回合腐蝕（需過 `monsterAllowsEffect`；首次腐蝕扣減敵方 `max(1, floor(maxHp * 0.05))` 最大生命與攻擊 `*0.95`，到期還原最大生命但不補血）。
-  - 35% 全隊反噬 1 回合腐蝕（裝備倍率 `0.5`；聖騎士 `pal_grace` 轉移、角鬥士免疫）。
-  - 卜者干涉順序：先判定 `interveneNegative(35)`（友軍腐蝕），未攔截再判定 `intervenePositive(70)`（敵方腐蝕）。
-- **送藥被動**：攻擊後觸發 `grantAlchemistPotion`（15% / 鍊金隊長 40%，背包滿 4 格則捨棄）。
+## 1. 普通攻擊 — `basic`（`PENDING_DESIGN` — 移除腐蝕，中毒參數待確認）
+- **類型 / 冷卻 / 優先級 / 目標**：`OFFENSIVE` / `mag` / CD `0` / Priority `8` / 單體敵人（依 `instanceId`）
+- **保留之已確認效果**：
+  - 魔法傷害：`Math.round(5 + 0.5 * M)`（初始 `10`）→ 經統一傷害結算系統處理 `mag`。
+  - 藥水提煉被動：攻擊後 `15%` 機率獲得 1 瓶治療藥水（`grantAlchemistPotion`，原隊長 40% 加成已移除 DEC-09）。
+- **已移除效果（DEC-12）**：移除敵方腐蝕（-5% maxHp / -5% ATK）與全隊腐蝕（裝備效果減半）。
+- **待確認項目（`PENDING_DESIGN`）**：依 Phase 0.5 決策，本技能移除腐蝕後改為「僅保留機率中毒」；經核對 V1 正式程式 `archive/v1/role-logic/Room.js:5883-5911`，原程式並未於 `basic` 實作中毒機率與傷害數值，故**嚴禁自行填造**，中毒觸發機率、傷害公式與持續回合標記為 `PENDING_DESIGN` 待使用者確認。
 
-## 2. 主動技能 1 — `alc_flask`（不穩定試劑瓶）
-- **類型 / 冷卻 / 優先級 / 目標**：`AOE_OFFENSIVE` / `mag` / CD `0` / Priority `8` / 主目標 + 其餘全部可攻擊敵人
-- **主目標傷害**：`raw = Math.floor(applyFateBlessing(p, Math.round(5 + M)) * bardDmgMultiplier)`（初始 `15`）→ `mag`。
-- **次要敵人濺射（`Room.js:6403-6422`）**：每名其餘可攻擊敵人承受 `Math.floor(raw * 0.5)` 魔法傷害，並獨立 50% 機率附加相同 DOT（過效果抗性）。
-- **四選一隨機 DOT（各 25%，預結算擲骰）**：
-  - `poison`：`Math.round(3 + 0.5 * M)`（初始 8），`2` 回合
-  - `burn`：`Math.round(5 + 0.5 * M)`（初始 10），`1` 回合
-  - `fracture`：`Math.round(2 + 0.3 * M)`（初始 5），`3` 回合
-  - `chill`：`Math.round(3 + 0.3 * M)`（初始 6），`2` 回合
-  - 疊加規則：刷新回合數並將新傷害值**累加**至既有 DOT 傷害（施放時快照，跳傷時吃卜者 `augmentOmenDamage`）。
-- **友軍反噬（40%，經 `interveneNegative`）**：對全隊存活友軍套用同種 DOT，但實際程式碼（`Room.js:2019-2033`）使用**固定常數** `8 / 10 / 5 / 6`（非 `skillValue`），且裝備 `alc_burette`（非 `alc_robe`）時乘以 `0.5`。
-- **送藥被動**：呼叫 `grantAlchemistPotion`（15% / 40%）。
+## 2. 主動技能 1 — `alc_flask`（不穩定試劑瓶）— `CONFIRMED`
+- **類型 / 冷卻 / 優先級 / 目標**：`AOE_OFFENSIVE` / `mag` / CD `0` / Priority `8` / 主目標（`instanceId`）+ 其餘全部可攻擊敵人實例
+- **主目標與濺射傷害（走統一傷害結算系統 DEC-08）**：主目標 `Math.round(5 + M)`（初始 `15`）；其餘可攻擊敵人實例承受 `50%` 濺射傷害並獨立 `50%` 機率附加相同 DOT（過效果抗性）。
+- **敵方四選一隨機 DOT（各 25%，隨 `M` 成長並快照）**：
+  - `poison`（中毒）：`Math.round(3 + 0.5 * M)`（初始 8），`2` 回合
+  - `burn`（燃燒）：`Math.round(5 + 0.5 * M)`（初始 10），`1` 回合
+  - `fracture`（骨折）：`Math.round(2 + 0.3 * M)`（初始 5），`3` 回合
+  - `chill`（寒冷）：`Math.round(3 + 0.3 * M)`（初始 6），`2` 回合
+  - 疊加規則：刷新回合數並累加每跳傷害（細部狀態疊加規則待 `TDD-007`）。
+- **友軍反噬 DOT（40%，經 `interveneNegative`）— `CONFIRMED`（DEC-19）**：
+  - 依 Phase 0.5 確認並核對 `archive/v1/role-logic/Room.js:2021-2033`，維持**固定傷害數值**（不隨魔攻成長）與既有持續回合：
+    - **中毒**：固定 `8` 傷害 / `2` 回合
+    - **燃燒**：固定 `10` 傷害 / `1` 回合
+    - **骨折**：固定 `5` 傷害 / `3` 回合
+    - **寒冷**：固定 `6` 傷害 / `2` 回合
+  - 裝備 `alc_burette`（精密滴管）時友軍反噬 DOT 傷害乘以 `0.5`（`Math.floor(val * 0.5)`）。角鬥士免疫；聖騎士原 `pal_grace` 狀態轉移已移除（DEC-10）。
+- **藥水提煉被動**：`15%` 機率獲得 1 瓶治療藥水。
 
-## 3. 主動技能 2 — `alc_fate`（命運煉成試劑）
-- **類型 / 冷卻 / 優先級 / 目標**：`CLEANSE` / CD `2` / Priority `1`（全場最優先淨化） / 全體存活友軍
-- **異常檢查（`Room.js:6508`）**：淨化前先檢查施法者是否帶有任一負面狀態（`enemyEffects`、`corrosion`、四種 DOT、`bleed`、`stunnedNextTurn`、`cannotCrit`、`equipmentEffectMultiplier < 1` 等）。
-- **淨化**：清除全體存活友軍之上述負面狀態、`alcVulnerableTurns`、`alcAcidStack` 並還原 `equipmentEffectMultiplier = 1`。
-- **分支 A（無異常）**：全隊超量治療 `applyFateBlessing(p, Math.round(5 + M))`（初始 `15`）。
-- **分支 B（有異常）**：50% 成功／50% 失敗（硬編碼 `50%`，未讀取 `alc_burette`；經 `interveneNegative(50)`）：
-  - 成功：全隊超量治療 `applyFateBlessing(p, Math.round(20 + 2 * M))`（初始 `40`）。
-  - 失敗：全隊超量治療 `applyFateBlessing(p, Math.round(5 + 0.5 * M))`（初始 `10`），並於下回合賦予全隊 `alcVulnerableTurns = 1`（承傷 `*1.20`，角鬥士免疫）。
-
-## 4. 遺留相容技能（不可選用）
-- `Room.js:6428-6505` 仍保留舊版 `alc_acid`（預結算全隊裝備減半）與 `alc_poison` 處理分支，未列入 `CLASSES.alchemist.skills`。
+## 3. 主動技能 2 — `alc_fate`（命運煉成試劑）— `CONFIRMED`
+- **類型 / 冷卻 / 優先級 / 目標**：`CLEANSE` / CD `2` / Priority `1` / 全體存活友軍
+- **異常檢查**：淨化前先檢查施法者是否帶有負面狀態（DOT、流血、暈眩、無法暴擊、敵方減益等；已移除舊版腐蝕檢查）。
+- **淨化**：清除全體存活友軍可淨化之負面狀態與 `alcVulnerableTurns`。
+- **分支 A（無異常）**：全隊超量治療 `Math.round(5 + M)`（初始 `15`，受命運加護加成）。
+- **分支 B（有異常）**：50% 成功／50% 失敗（經 `interveneNegative(50)`）：
+  - 成功：全隊超量治療 `Math.round(20 + 2 * M)`（初始 `40`）。
+  - 失敗：全隊超量治療 `Math.round(5 + 0.5 * M)`（初始 `10`），並於下回合賦予全隊 `alcVulnerableTurns = 1`（承傷 `1.20x`，角鬥士免疫）。

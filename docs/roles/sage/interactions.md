@@ -1,4 +1,5 @@
 # 智者 (`sage`) — 跨職業與系統交互作用
 
-- **卜者 (`augur`)**：`p1` 觀測對象；方程三態判定優先由卜者 `interveneNegative` 攔截混亂、未觸發再 `intervenePositive` 提升成功；`reversedOmen` 亦放大方程傷害。
-- **角鬥士 (`gladiator`)**：接收智者 `EVEN` 護盾轉化為鼓舞（共用 `sage` 最大值槽）。
+- **卜者 (`augur`)**：方程三態判定可受卜者正逆位干涉；**方程式傷害明確不受 `reversedOmen` 放大（DEC-16）**。
+- **織夢術士 (`dreamweaver`)**：`sage_exposed` 與 `dissociate` 互斥不得同時生效（DEC-17；細則待 `TDD-007`）。
+- **全隊護盾／武士／戰士／角鬥士**：混亂自傷可被護盾與適用生命保護吸收，但不觸發敵方攻擊專屬反應被動（DEC-15）。

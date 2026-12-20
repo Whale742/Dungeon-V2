@@ -1,9 +1,8 @@
-# 弓箭手 (`archer`) — 隊長技能規格
+# 弓箭手 (`archer`) — 隊長技能
 
-## 疾風步法（`leader_archer`）
-- **類型**：`PASSIVE`（`game/constants.js:2151-2158`）
-- **戰鬥與陷阱效果**（`Room.js:1896-1902, 7850-7852`）：全隊在 `checkDodge` 獲得 `+20%` 閃避率（適用敵方攻擊與地圖陷阱）。
-- **未明文化之地圖效果**：
-  - `tryScoutColumn`（`Room.js:365-366`）：第 3、6、8 欄偵查率 `+35%`（`0.40 → 0.75`）。
-  - `getClientHexMap`（`Room.js:454`）：已偵查或揭露的寶箱格直接標記 `isKnownMimic`。
-- **遺留死碼**（`Room.js:5172-5175`）：舊主動 `isMarkedByArcherLeader` 無法觸發。
+> **狀態**：`REMOVED — Historical Reference Only`  
+> 依 Phase 0.5 決策（DEC-09），暫時移除全部隊長技能（含 `leader_archer` 疾風步法全隊 +20% 閃避、偵查加成與寶箱怪揭露）。
+
+## 歷史參考（V1）
+- **原名稱**：`疾風步法`（`leader_archer`，`PASSIVE`）— 全隊閃避 +20%、偵查 +35%、揭露寶箱怪。
+- **原始碼封存**：`archive/v1/role-logic/constants.js:2151-2158`、`Room.js:365-366, 454, 1896-1902, 7850-7852`。

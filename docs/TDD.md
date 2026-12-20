@@ -1,138 +1,89 @@
 # Dungeon Abyss 2.0 — Technical Design Document (TDD)
 
-> **文件狀態**：Phase 0 架構規範（僅定義責任邊界、模組化契約、擴充介面規劃與隔離原則；尚未決定具體執行期框架或實作任何功能）。
+> **文件狀態**：Phase 0.5（Role Design Decisions Completed）  
+> **實作狀態**：`NOT_IMPLEMENTED`（尚未實作任何核心引擎、職業模組、前端或資料庫程式）。  
+> 本文件明確區分：**已確認架構方向 (`CONFIRMED`)**、**已確認遊戲規則 (`CONFIRMED`)**、**已移除歷史架構 (`REMOVED`)** 與 **待討論技術設計 (`PENDING_DESIGN`)**。
 
 ---
 
-## 1. 總體架構原則
+## 1. 已確認的架構方向 (`CONFIRMED`)
 
-Dungeon Abyss 2.0 採「**檔案類型分類 × 功能領域模組化**」並行結構：
-- **後端 (`server/`)**：區分為通用核心引擎（`engine/`）、遊戲內容模組（`modules/`）、基礎設施服務（`services/`）與內容管理（`studio/`）。
-- **共用契約 (`shared/`)**：集中管理網路協定（`protocol/`）、資料結構（`schemas/`）與穩定語意識別碼（`identifiers/`）。
-- **前端 (`public/`)**：嚴格依檔案類型劃分 `js/`、`css/`、`assets/`、`pages/`，並在 `js/` 與 `css/` 內部依系統職責切分（`core/`、`network/`、`stores/`、`scenes/`、`gui/`、`presentation/`、`audio/`、`studio/`、`dev/`）。
-- **封存參考 (`archive/v1/`)**：與正式執行環境完全隔離，禁止匯入或公開存取。
-
----
-
-## 2. 核心引擎與職業模組責任邊界
-
-### 2.1 核心引擎 (`server/engine/`)
-核心引擎只提供**與特定職業無關的通用能力**：
-- 數值計算框架（`stats/`）：分離 `ATK_base`、`PAtk_gear`、`MAtk_gear`、`DEF` 與裝備倍率（支援單件免減半旗標）。
-- 傷害與生命帳本（`combat/`、`entities/`）：統一的直接／間接傷害管線、防禦與抗性減傷、有序護盾帳本（`bloodsong` → `shieldHp` FIFO → `temporaryOverheal` → `HP`）、角色死亡與復活。
-- 行動與回合流程（`actions/`、`combat/`）：優先級佇列、預結算（Pre-Resolution）、行動執行、冷卻階段、敵方行動、回合結束清理。
-- 狀態效果生命週期（`statuses/`）：資料驅動的狀態屬性（`isNegative`、`isDot`、`unavoidable`、`cleansable`、`stackable`）。
-- 隨機數與機率攔截（`random/`）：可被訂閱攔截的中央擲骰服務（支援卜者命運干涉、織夢術士隊長技與確定性測試）。
-- 裝備、經濟、事件與冒險流程（`inventory/`、`economy/`、`events/`、`adventure/`）。
-
-**硬性規範**：禁止在 `server/engine/` 內出現以職業 ID 為條件的分支邏輯（如 `if (actor.role === 'gladiator')`）。
-
-### 2.2 職業模組 (`server/modules/roles/{role-id}/`)
-每個職業在 `server/modules/roles/{role-id}/` 擁有獨立封裝，依實際複雜度規劃拆分（不強制固定檔案數），典型結構例如：
-
-```text
-server/modules/roles/samurai/
-├── index.js          # 模組匯出與鉤子註冊清單（Phase 1+ 實作）
-├── definition.js     # 基礎數值、傷害類型、技能表
-├── passive.js        # 殘心、武魂與被動規則
-├── resources.js      # 專屬資源與狀態生命週期
-├── leader-skill.js   # 隊長技（名刀鑑賞）
-├── equipment.js      # 專屬裝備修正（村雨、虎徹、陣羽織）
-├── skills/           # 主動技能與反擊結算
-└── tests/            # 對應 docs/roles/samurai/verification-cases.md 之單元測試
-```
-
-> Phase 0 僅建立目錄與責任 `README.md`，**不實作可執行技能邏輯與註冊器**。
+1. **檔案類型 × 功能領域模組化並行結構**：
+   - 後端 `server/` 分為 `engine/`（通用核心）、`modules/`（內容模組）、`services/`（基礎服務）、`studio/`（內容管理）。
+   - 共用契約位於 `shared/{protocol,schemas,identifiers}/`。
+   - 前端 `public/` 嚴格依 `pages/`、`js/`、`css/`、`assets/` 分類，內部再依功能切分。
+2. **核心引擎與職業模組解耦**：15 個職業邏輯各自封裝於 `server/modules/roles/{role-id}/`，嚴禁在 `server/engine/` 累積職業 ID 條件分支。
+3. **三層嚴格隔離（Engine / Presentation / GUI）**：
+   - `server/engine/` 負責權威結算並輸出結構化事件。
+   - `public/js/presentation/` 僅依結果事件播放動畫與音效，不計算傷害、不改寫狀態、不依賴 GUI 固定 DOM ID。
+   - `public/js/gui/` 僅呈現唯讀狀態與送出玩家意圖，不計算傷害。
+4. **Archive 絕對隔離**：`archive/v1/` 僅供歷史參考與追溯，嚴禁正式程式碼匯入或公開靜態存取。
 
 ---
 
-## 3. 職業擴充生命週期介面規劃
+## 2. 已確認的核心遊戲規則 (`CONFIRMED` / `NOT_IMPLEMENTED`)
 
-### 3.1 基礎生命週期鉤子
-規劃以下標準鉤子作為未來職業模組與核心引擎之間的契約草案：
-- 冒險與戰鬥層級：`onInitialize`、`onAdventureStart`、`onFloorEnter`、`onBattleStart`、`onBattleEnd`
-- 回合與行動層級：`onRoundStart`、`validateAction`、`beforeAction`、`executeSkill`、`afterAction`、`onRoundEnd`
-- 傷害與事件層級：`onDamageDealt`、`onDamageTaken`、`onHealReceived`、`onUnitDeath`
+以下規則已由使用者於 Phase 0.5 確立，未來核心引擎與職業模組實作時必須嚴格遵守（詳細對應見 [DECISIONS.md](DECISIONS.md)）：
 
-### 3.2 經 15 職業盤點後確認需補充之特殊鉤子
-依 V1 全部 15 個職業的實際機制分析（詳見 [DEPENDENCIES.md](DEPENDENCIES.md)），上述 15 個基礎鉤子僅能覆蓋約 65% 的職業行為，未來引擎必須額外提供以下鉤子才能完全避免在核心引擎硬編碼職業判斷：
-
-| 補充鉤子 | 需求職業與機制 |
-|---|---|
-| `onGetAvailableSkills` | 戰士（雙手劍替換）、弓箭手（連弩替換）、詩人（小提琴替換）、角鬥士（角鬥場換技）、智者（解題禁重複）、德魯伊（變身／複製）、主動隊長技 |
-| `onGetActionPriority` | 陰陽師（`onm_detonate` 優先級 `-1`，搶在延遲符咒前） |
-| `onPreResolveTurn` | 鍊金（`alc_acid` 靜默裝備減半、`alc_flask` 預擲骰）、弓箭手（蹲伏減傷）、詩人（團隊增傷乘區） |
-| `onModifyStats` | 戰士（疊層）、法師（隨機魔攻）、角鬥士（鼓舞加物攻）、觀星者（星系加攻）、織夢（鏡像互換抗性） |
-| `onModifyRoll` | 卜者（命運正／負干涉與魔典反饋）、織夢隊長（強制正面） |
-| `onModifyOutgoingDamage` | 卜者（命運加護）、詩人（戰歌）、聖騎士（榮耀增傷）、戰士／角鬥士隊長、弓箭手披風 |
-| `onInterceptDamage` | 德魯伊（夥伴與樹人 50% 分攤）、聖騎士（100% 轉移）、武士（鏡刀招架）、織夢（夢蝶轉補／真傷）、刺客（隱身閃避）、觀星（邊界鎖血） |
-| `onBeforeShieldGain` / `onBeforeHeal` | 角鬥士（治療／護盾轉鼓舞）、卜者（命債吸治療）、法師隊長（70% 治療共鳴）、詩人隊長（+10%） |
-| `onBeforeStatusApply` | 角鬥士（負面與 DOT 免疫）、聖騎士（`pal_grace` 轉移負面狀態） |
-| `onSelectionStart` | 智者（僅在可行動回合支付 `sage_debt`） |
-| `onAllyAction` / `onEnemyAction` | 刺客追擊、聖騎士榮耀累積、觀星者星系追擊；弓箭手箭刺陷阱、陰陽師符咒 |
-| `onCooldownPhase` | 觀星者（`sg_clock` 延後操作冷卻）、智者（質數重置）、刺客（背刺暴擊重置）、戰士（破盾 +1 CD） |
-| `onEquipChange` | 弓箭手（卸下連弩清除彈藥與蹲伏）、裝備狀態同步 |
-| `onMapReveal` / `onShopPrice` / `onGoldGain` / `onTrapHit` | 觀星／弓箭／卜者／武士／角鬥士隊長技與刺客陷阱 100% 閃避 |
-
-### 3.3 執行順序、重入控制與防無限迴圈原則
-1. **`onInterceptDamage` 固定管線順序**：
-   `隔離戰場 (Arena)` → `隱身／閃避` → `傷害型態轉換 (夢蝶)` → `招架 (武士)` → `減傷與防禦` → `傷害轉移 (聖騎士 → 樹人分攤)` → `護盾與暫存生命` → `瀕死鎖血 (邊界屏障 → 樹人變樹 → 邊界 1HP)`。
-2. **優先級 `0` 屏障**：延遲符咒結算須固定於優先級 `-1`（`onm_detonate`）之後、優先級 `>= 1` 行動之前執行。
-3. **重入與遞迴防護**：
-   - 次級傷害（反擊、反傷、轉移、混亂自傷）必須帶 `isSecondary: true`，不得再觸發護衛、反傷或鬥志。
-   - 治療擴散（法師隊長共鳴）必須帶 `isResonance: true`，防止 N 向無限循環。
-   - 追擊／回響事件使用 `eventId` 去重與排除自身 `actionId`，避免連鎖自觸發。
-   - 敵人死亡掃描採單次鎖定旗標（`deathProcessed`），避免多段攻擊重複觸發亡語或殘心轉移。
-   - 行動鎖定後若目標已陣亡，執行當下必須重新驗證目標合法性。
+- **`DEC-08` 統一傷害結算系統**：所有傷害類型（普攻、技能、群體、多段、濺射、反擊、追擊、追加、DOT、召喚物、敵攻、友傷、自傷、真傷）統一由同一核心管線結算。
+- **`DEC-11` 敵人獨立戰鬥實例 ID**：所有敵人必須區分 `templateId` 與戰鬥中唯一不可重用之 `instanceId`，獨立持有生命、護盾、狀態、冷卻、資源與職業標記；禁止以 `currentMonster` 或名稱判別敵人。
+- **`DEC-13` 統一吸血規則**：預設以「主目標實際生命損失 × 吸血比例」計算，排除次要／濺射／護盾吸收／免疫／閃避零傷／溢出傷害。
+- **`DEC-10` 聖騎士嘲諷改版**：移除指定隊友傷害／狀態轉移，改為提高聖騎士受擊嘲諷權重（不等同無條件強制攻擊）。
+- **`DEC-14` 武士妖刀・村雨架刀**：先完成正常傷害計算與防禦／抗性／一般減傷，架刀成功再乘以 `0.5`。
+- **`DEC-15` 智者混亂自傷**：可被一般護盾與適用生命保護吸收，並歸類為非敵方攻擊來源，不觸發敵擊反應。
+- **`DEC-16` 智者方程式排除凶兆**：智者方程式傷害不受卜者逆位凶兆（`reversedOmen`）放大。
+- **`DEC-17` 暴露與解離互斥**：`sage_exposed` 與 `dissociate` 不得同時生效。
+- **`DEC-18` / `DEC-19` / `DEC-20`**：移除弓箭手專屬弓閃避懲罰；維持鍊金友軍反噬 DOT 固定 `8/10/5/6`（`2/1/3/2` 回合）；維持聖騎士榮耀讚歌自盾不減半、下回合團隊盾 40%（聖鎧 15%）減半。
 
 ---
 
-## 4. Presentation System 與 GUI 獨立性
+## 3. 已移除的歷史架構與機制 (`REMOVED`)
 
-### 4.1 Presentation System (`public/js/presentation/`, `public/css/presentation/`, `public/assets/combat-fx/`)
-- **單向資料流**：核心引擎輸出結構化的權威戰鬥結果事件（含子步驟前後 HP、護盾、狀態與資源快照）→ Presentation Queue 依事件播放動畫與音效。
-- **嚴格隔離**：
-  - 動畫不計算傷害、不修改遊戲狀態。
-  - 不依賴 GUI 的固定 DOM ID；透過抽象的 `Actor Anchor` 與 `Target Anchor` 定位，支援任意螢幕尺寸與戰場佈局。
-  - Combat Lab 與正式遊戲共用同一套 Presentation System。
-  - 依演出需求自由選用 CSS、SVG、Canvas 或 WebGL，不強制將既有 SVG／DOM 動畫全部重寫為 Canvas。
-  - 規劃 `Battle Stage`、`Animation Timeline`、`Effect Registry`、`Particle System`、`Audio Manager`、`Cancellation & Cleanup`、`Performance Budget` 與 `Reduced Motion` 能力。
-
-### 4.2 GUI System (`public/js/gui/`, `public/css/gui/`, `public/css/foundation/`, `public/css/layouts/`)
-- 獨立於戰鬥引擎與演出系統，負責視覺基礎（Design Tokens、Typography、Icons）、通用元件、遊戲 HUD、桌面與手機橫向版型。
-- Phase 0 僅建立目錄與責任說明，**不實作任何介面、不複製舊版樣式、不決定美術風格、不提前引入前端框架**。
+- **職業隊長技能系統**（`DEC-09`）：全部 15 職業主動／被動隊長技、隊長技鎖定與繼承不納入新版引擎（多人房主權限另行設計）。
+- **裝備效果減半腐蝕機制**（`DEC-12`）：移除 `equipmentEffectMultiplier`、個人／全隊腐蝕重算與免減半武器特例。
+- **V1 雙敵人攻擊路徑與單體 `currentMonster` 假設**（`DEC-08`, `DEC-11`）。
+- **V1 聖騎士指定庇護與傷害轉移管線**（`DEC-10`）。
+- **V1 全域變數 SPA、舊 Socket.IO 事件名、舊 DOM ID 與舊 Supabase Schema**。
 
 ---
 
-## 5. Network、Persistence 與 Studio 責任邊界
+## 4. 職業擴充生命週期介面規劃 (`PENDING_DESIGN`)
 
-- **`server/services/`**：封裝玩家身分（`identity/`）、多人同步（`multiplayer/`）、進度存檔（`persistence/`）、生涯統計（`career/`）與已發布內容快取（`content/`）。
-- **`server/studio/`**：保留未來 Text Studio、Asset Studio、Combat Lab 與權限管理空間；延續語意 ID、本地預設與雲端發布分離、草稿／版本還原與失敗回退概念。
-- **Phase 0 邊界**：不建立或修改 Supabase 專案、不移植舊版 Database Schema、不實作 API 或管理頁。
-
----
-
-## 6. 未來測試策略
-
-1. **核心引擎單元測試 (`tests/engine/`)**：針對數值管線、護盾帳本、優先級佇列、狀態生命週期與防重入機制撰寫確定性測試。
-2. **職業 Golden Tests (`tests/roles/`)**：依據 `docs/roles/{role-id}/verification-cases.md` 建立可重現的輸入／亂數種子／預期狀態基準測試，驗證重新實作與 V1 規格一致。
-3. **跨系統與整合測試 (`tests/gameplay/`, `tests/multiplayer/`, `tests/persistence/`, `tests/integration/`)**：驗證多人同步、存檔恢復與跨職業交互作用。
-4. **Phase 0 靜態完整性驗證 (`scripts/verify-phase0-archive.mjs`)**：驗證 15 職業規格齊全、素材雜湊一致、無 `archive/` 正式匯入、無私密憑證洩漏、原專案未被修改。
+未來職業模組預計透過統一生命週期鉤子接入核心引擎（皆為規劃草案，待 TDD 討論定案）：
+- **基礎鉤子草案**：`onInitialize`、`onAdventureStart`、`onFloorEnter`、`onBattleStart`、`onRoundStart`、`validateAction`、`beforeAction`、`executeSkill`、`afterAction`、`onDamageDealt`、`onDamageTaken`、`onHealReceived`、`onUnitDeath`、`onRoundEnd`、`onBattleEnd`。
+- **經 15 職業盤點需配合設計之擴充鉤子**：`onGetAvailableSkills`、`onGetActionPriority`、`onPreResolveTurn`、`onModifyStats`、`onModifyRoll`、`onModifyOutgoingDamage`、`onInterceptDamage`、`onBeforeShieldGain`、`onBeforeHeal`、`onBeforeStatusApply`、`onSelectionStart`、`onAllyAction`、`onEnemyAction`、`onCooldownPhase`、`onEquipChange`。
+- 註：因 `DEC-09` 移除隊長技，不再需要隊長技專用地圖／商店／金幣鉤子（刺客陷阱 100% 迴避等探索特性留待 Phase 1 探索系統決定）。
 
 ---
 
-## 7. Archive 隔離規則
+## 5. Pending Technical Design Decisions (`PENDING_DESIGN`)
 
-- `archive/v1/` 內的所有檔案僅供開發人員與 AI Agent 查閱參考。
-- 靜態伺服器配置不得暴露 `archive/` 目錄。
-- 自動化檢查與程式碼審查須確保 `server/`、`shared/`、`public/` 內不存在指向 `archive/` 的 `import`、`require` 或路徑引用。
+以下所有通用核心引擎與資料契約項目均標記為 **`PENDING_DESIGN`**，將於後續與使用者逐項討論定案，現階段不得自行實作或假定最終規格：
 
----
+| ID | 系統 | 待討論事項 | 狀態 |
+|---|---|---|---|
+| `TDD-001` | Damage System | 完整傷害結算順序、傷害倍率、乘區、抗性、防禦、特殊標籤（如方程式／架刀）及取整規則 | `PENDING_DESIGN` |
+| `TDD-002` | Damage Source | 主動、反擊、追擊、DOT、自傷（如智者混亂／爆裂箭）、友軍傷害、敵方直接傷害等來源分類契約 | `PENDING_DESIGN` |
+| `TDD-003` | HP System | 生命值、具名護盾帳本、暫存超量生命、血池、治療（含 `regenPerRound`／`battleStartShield`）及生命保護優先順序 | `PENDING_DESIGN` |
+| `TDD-004` | Target System | 主目標、次要目標、多目標、無效／不可指定目標、隔離作用域與目標提前死亡處理 | `PENDING_DESIGN` |
+| `TDD-005` | Enemy System | 敵人種類（`templateId`）、獨立戰鬥實例 ID（`instanceId`）、生成、召喚、移除、死亡與快照格式 | `PENDING_DESIGN` |
+| `TDD-006` | Aggro System | 嘲諷值、受擊權重、目標選擇公式（含聖騎士新版 `pal_grace`、角鬥士邀戰）及特殊敵人是否無視嘲諷 | `PENDING_DESIGN` |
+| `TDD-007` | Status System | 疊加、互斥（含 `sage_exposed` vs `dissociate` 覆蓋／優先／計時）、刷新、持續時間、淨化與優先順序 | `PENDING_DESIGN` |
+| `TDD-008` | Lifesteal System | 實際生命損失基礎值、多段傷害累計方式、無效目標判定及特殊全體吸血覆寫規則 | `PENDING_DESIGN` |
+| `TDD-009` | Reaction System | 招架、反擊、追擊、額外行動、事件觸發順序、重入防護與防無限循環限制 | `PENDING_DESIGN` |
+| `TDD-010` | Equipment System | 裝備屬性、唯一限制、被動效果及共用效果註冊方式（已無腐蝕減半） | `PENDING_DESIGN` |
+| `TDD-011` | Enemy AI | 統一敵人行動管線、目標選擇、失誤率（如破綻印記）與傷害結算 | `PENDING_DESIGN` |
+| `TDD-012` | Reforge System | 重鑄與附魔系統是否保留，以及其未來規格 | `PENDING_DESIGN` |
+| `TDD-013` | Event System | 移除職業隊長技後的特殊事件設計及職業互動依賴 | `PENDING_DESIGN` |
 
-## 8. 目前尚未決定的技術選擇（Phase 1+ 討論）
-
-- 後端執行期細節（Node.js / TypeScript vs JSDoc ESM、通訊協定 WebSocket / Socket.IO）。
-- 前端框架與狀態管理（原生 ESM / 輕量框架 / 建置工具）。
-- 資料庫與雲端儲存方案（Supabase 新專案規劃與 Schema 重新設計）。
-- 測試框架（Node 內建 `node:test` 或其他測試執行器）。
-- 視覺設計風格與手機橫向 HUD 規範。
+### 其他待討論核心機制（均為 `PENDING_DESIGN`）
+- **回合開始與回合結束效果順序**（`onRoundStart` / `onRoundEnd` 固定階段順序）。
+- **技能冷卻時機**（標準遞減、寫入與觀星者／智者／刺客／戰士覆寫順序）。
+- **戰鬥行動優先級**（Priority `-1` ～ `8` 契約與同優先級平手規則）。
+- **被動觸發與循環觸發限制**（`isSecondary`、事件去重、單回合次數上限）。
+- **多人技能選擇及鎖定**（含房主／隊伍管理權限與斷線策略）。
+- **戰鬥事件佇列及演出完成確認**（Presentation Queue 與前後端同步）。
+- **召喚物生命週期**（德魯伊夥伴獨立 HP、攔截、共擊、DOT 與移除）。
+- **隨機數與可重現戰鬥結果**（種子化 RNG 與卜者機率干涉介面）。
+- **專屬職業資源的統一管理介面**（跨回合／跨戰鬥／跨樓層／死亡保存策略）。
+- **技術棧選型**：Node.js ESM vs TypeScript、前端框架、WebSocket vs Socket.IO、全新 Supabase 專案與 Schema。

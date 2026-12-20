@@ -1,5 +1,8 @@
-# 武士 (`samurai`) — 隊長技能規格
+# 武士 (`samurai`) — 隊長技能
 
-## 名刀鑑賞（`leader_samurai`）
-- **類型**：`PASSIVE`（`game/constants.js:2215-2222`）
-- **商店效果**（`constants.js:2484-2496`、`Room.js:3901, 4044`）：商店中非專屬的 `WEAPON` 槽位裝備，1 階打 **6 折（40% off）**、2 階打 **9 折（10% off）**；職業專屬裝備不打折。
+> **狀態**：`REMOVED — Historical Reference Only`  
+> 依 Phase 0.5 決策（DEC-09），暫時移除全部隊長技能（含 `leader_samurai` 名刀鑑賞武器商店折扣）。
+
+## 歷史參考（V1）
+- **原名稱**：`名刀鑑賞`（`leader_samurai`，`PASSIVE`）— 商店非專屬武器 1 階 6 折、2 階 9 折。
+- **原始碼封存**：`archive/v1/role-logic/constants.js:2215-2222, 2484-2496`。

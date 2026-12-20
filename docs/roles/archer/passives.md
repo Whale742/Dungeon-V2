@@ -1,8 +1,6 @@
 # 弓箭手 (`archer`) — 被動技能規格
 
-## 敏銳身法（`dodgeRate`）
-- **基礎閃避率**：`0.40`（40%），適用於敵方直擊、`enemy-mechanics` 攻擊（除非 `noDodge`）與地圖陷阱（`Room.js:1898, 7473-7486, 7843-7854`）。
-- **減益與覆寫**：
-  - 蹲伏（`isCrouchedThisRound`）：強制閃避率為 `0` 並清除 `archerNextDodgeBonus`。
-  - 裝備重弓懲罰：每件 `a_archangel_bow`（以及程式中誤列入的 `a_bow`！）降低 `-0.20` 閃避率，下限 `0`。
-  - 弓箭手隊長被動額外 `+0.20`。
+## 敏銳身法（`dodgeRate`）— `CONFIRMED`
+- **基礎閃避率**：`40%`（`0.40`），適用敵方攻擊與地圖陷阱（陷阱系統詳見 Phase 1）。
+- **蹲伏限制**：`isCrouchedThisRound = true` 時強制閃避率為 `0` 並享有 20% 減傷（保留）。
+- **Phase 0.5 變更（DEC-18）**：已移除 `a_bow` 與 `a_archangel_bow` 的裝備閃避懲罰，不再因裝備專屬弓降低閃避率。

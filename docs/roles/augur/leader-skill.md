@@ -1,6 +1,8 @@
-# 卜者 (`augur`) — 隊長技能規格
+# 卜者 (`augur`) — 隊長技能
 
-## 洞悉虛妄（`leader_augur`）
-- **類型**：`PASSIVE`（`game/constants.js:2207-2214`）
-- **地圖效果**（`Room.js:454-455, 1364-1367`）：選路線與地圖節點直接揭露所有寶箱怪（`isKnownMimic`）與黑市奸商（`isKnownShady`）。
-- **遺留死碼**（`Room.js:5218-5221`）：舊主動 `augurAbsolutePositive` 無法觸發且未被讀取。
+> **狀態**：`REMOVED — Historical Reference Only`  
+> 依 Phase 0.5 決策（DEC-09），暫時移除全部隊長技能（含 `leader_augur` 洞悉虛妄）。
+
+## 歷史參考（V1）
+- **原名稱**：`洞悉虛妄`（`leader_augur`，`PASSIVE`）— 路線選擇揭露寶箱怪與黑市奸商。
+- **原始碼封存**：`archive/v1/role-logic/constants.js:2207-2214`、`Room.js:454-455, 1364-1367`。

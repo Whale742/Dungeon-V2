@@ -1,8 +1,5 @@
 # 鍊金術士 (`alchemist`) — 原始碼與測試來源對照
 
-- **來源 Commit**：`70243eadd5a9265312f4c29d0e08aedb66de6bcd`
-- **常數與裝備**：`game/constants.js:72-83, 316-345, 1267-1298, 2239-2246`
-- **數值公式**：`game/stats.js:5, 8, 57, 66, 75-76`
-- **技能與狀態**：`game/Room.js:1959-2034, 2580-2717, 3860-3875, 5179-5199, 5425-5436, 5883-5911, 6348-6576`
-- **文案**：`game/v2-copy.json:317-340`
-- **既有測試**：`game/Room.test.js:1850, 2028, 2125`、`game/LeaderCopy.test.js:38-65, 157-166`
+- **來源 Commit**：`70243eadd5a9265312f4c29d0e08aedb66de6bcd`（`archive/v1/` 唯讀封存）
+- **常數與數值**：`archive/v1/role-logic/constants.js:72-83, 316-345`、`stats.js:5, 8, 57, 66, 75-76`
+- **技能與反噬 DOT**：`archive/v1/role-logic/Room.js:1959-2034, 3860-3875, 5883-5911, 6348-6576`

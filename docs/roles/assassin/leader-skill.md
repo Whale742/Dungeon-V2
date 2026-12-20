@@ -1,6 +1,8 @@
-# 刺客 (`assassin`) — 隊長技能規格
+# 刺客 (`assassin`) — 隊長技能
 
-## 絕命處決（`leader_assassin` / `leader_assassin_execute`）
-- **類型**：`ACTIVE`（每場戰鬥 1 次，透過 `lockAction` 施放，`game/constants.js:2247-2254`）
-- **效果**：必定暴擊的高額物理處決，並於命中後觸發 `+1 stealthStacks`。
-- **未明文化之奸商事件效果**（`Room.js:4018, 4434-4458`）：遇到黑市奸商時解鎖 `steal`（標籤「無聲行軍」）：50% 偷取首件裝備並和平離開，50% 失敗開戰 `shady_merchant`。
+> **狀態**：`REMOVED — Historical Reference Only`  
+> 依 Phase 0.5 決策（DEC-09），暫時移除全部隊長技能（含主動隊長技 `leader_assassin_execute` 絕命處決與黑市奸商「無聲行軍」偷竊選項）。
+
+## 歷史參考（V1）
+- **原名稱**：`絕命處決`（`leader_assassin_execute`，`ACTIVE` 每戰 1 次）+ 奸商偷竊事件。
+- **原始碼封存**：`archive/v1/role-logic/constants.js:2247-2254`、`Room.js:4018, 4434-4458, 6812-6821`。

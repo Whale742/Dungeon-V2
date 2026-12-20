@@ -1,8 +1,8 @@
-# 角鬥士 (`gladiator`) — 隊長技能規格
+# 角鬥士 (`gladiator`) — 隊長技能
 
-## 鬥技場之王（`leader_gladiator`）
-- **類型**：`PASSIVE`（`game/constants.js:2191-2198`）
-- **角鬥場增傷**（`Room.js:5597-5599`）：位於己方死亡角鬥場內時，傷害乘區 `1.10x`（+10%）。
-- **未明文化之經濟與事件效果**：
-  - 菁英戰金幣 `+30%`（`Room.js:3121-3123`、`constants.js:2444-2472`）。
-  - `GAMBLE` 事件解鎖 `hp_gamble`（押注生命，全隊 HP 變 80%，60% 獲 +80G 與隨機 T2 裝備，`Room.js:5030-5048`）。
+> **狀態**：`REMOVED — Historical Reference Only`  
+> 依 Phase 0.5 決策（DEC-09），暫時移除全部隊長技能（含 `leader_gladiator` 場內 +10% 傷、菁英金幣 +30% 與 `GAMBLE` 押注生命事件）。
+
+## 歷史參考（V1）
+- **原名稱**：`鬥技場之王`（`leader_gladiator`，`PASSIVE`）+ 菁英金幣 +30% + 賭博事件。
+- **原始碼封存**：`archive/v1/role-logic/constants.js:2191-2198, 2444-2472`、`Room.js:3121-3123, 5030-5048, 5597-5599`。
