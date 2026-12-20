@@ -1,0 +1,4422 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-20T14:01:58.593Z",
+    "sourceRepo": "https://github.com/Whale742/dungeon.git",
+    "sourceBranch": "main",
+    "sourceCommit": "70243eadd5a9265312f4c29d0e08aedb66de6bcd",
+    "cloudStatus": "local_only_canonical_no_cloud_write",
+    "totalAssets": 227,
+    "totalSizeBytes": 130258165,
+    "totalSizeMB": 124.22,
+    "byCategory": {
+      "portrait": 15,
+      "character_form": 3,
+      "summon": 6,
+      "combat_fx": 48,
+      "fx_manifest": 1,
+      "combat_fx_common": 17,
+      "equipment_icon": 45,
+      "equipment_source_sheet": 15,
+      "status_icon": 35,
+      "sfx": 42
+    },
+    "sharedAssetsCount": 62,
+    "roleSpecificAssetsCount": 165,
+    "duplicatesDeduplicated": 2,
+    "missingAssetsCount": 4,
+    "needsRepairCount": 14
+  },
+  "duplicatesSkipped": [
+    {
+      "duplicatePath": "public/assets/characters/portraits/Onmyōji.webp",
+      "canonicalPath": "public/assets/characters/portraits/Onmyoji.webp",
+      "reason": "SHA-256 完全相同（74,006 bytes）；保留 ASCII 檔名 Onmyoji.webp 並於 manifest 記錄別名。"
+    },
+    {
+      "duplicatePath": "public/assets/equipment/exclusive/流浪占星師的粗呢斗篷.webp",
+      "canonicalPath": "public/assets/equipment/exclusive/流浪占星師的斗篷.webp",
+      "reason": "未在 LOOT_TABLE 引用；與 流浪占星師的斗篷.webp SHA-256 完全相同（重複檔）。"
+    }
+  ],
+  "missingAssets": [
+    {
+      "assetId": "equipment.exclusive.w_armor",
+      "role": "warrior",
+      "category": "equipment_icon",
+      "expectedPath": "public/assets/equipment/exclusive/荊棘重鎧.webp",
+      "reason": "專屬裝備「荊棘重鎧」(w_armor) 在 V1 game/constants.js 中未定義 icon 路徑，且本地無對應圖檔。"
+    },
+    {
+      "assetId": "equipment.exclusive.a_archangel_bow",
+      "role": "archer",
+      "category": "equipment_icon",
+      "expectedPath": "public/assets/equipment/exclusive/大天使重弓.webp",
+      "reason": "專屬裝備「大天使重弓」(a_archangel_bow) 在 V1 game/constants.js 中未定義 icon 路徑，且本地無對應圖檔。"
+    },
+    {
+      "assetId": "sfx.augur.shadow_strike",
+      "role": "augur",
+      "category": "sfx_synth",
+      "expectedPath": "SFXManager.playSynth(\"shadow_strike\")",
+      "reason": "augur-presentation.js:649 呼叫 engine.audio.play(\"shadow_strike\")，但 V1 SFX_ASSETS 與 playSynth 皆無此音效定義。"
+    },
+    {
+      "assetId": "prototype.sage.temp_momentum_v2",
+      "role": "sage",
+      "category": "prototype_source",
+      "expectedPath": "temp/sage_skill_prototype/momentum-v2.js",
+      "reason": "game/Room.test.js:271 嘗試讀取 temp/sage_skill_prototype/momentum-v2.js，但原始專案未包含 temp/ 下該暫存原型檔（正式版 public/js/presentation/sage-momentum-v2.js 已完整封存）。"
+    }
+  ],
+  "assets": [
+    {
+      "assetId": "portrait.warrior",
+      "role": "warrior",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Warrior.webp",
+      "newPath": "public/assets/characters/portraits/Warrior.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 67620,
+      "sha256": "3388ef4bad17110fb13d8aef07dfcdbd69295e13951eb821618121f22601cfe8",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.mage",
+      "role": "mage",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Mage.webp",
+      "newPath": "public/assets/characters/portraits/Mage.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 157588,
+      "sha256": "35ebab281e943b8bf2d13c423494698828b250132e40b7c815c8196fdec75883",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.archer",
+      "role": "archer",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Archer.webp",
+      "newPath": "public/assets/characters/portraits/Archer.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 161948,
+      "sha256": "1da207de46fd52d03f820c57b22a0d8bc8f93bf9f014fcb2a2cee4f95db341b2",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.assassin",
+      "role": "assassin",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Assassin.webp",
+      "newPath": "public/assets/characters/portraits/Assassin.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 58708,
+      "sha256": "344c08694fd0873fa692a6de2d25b2425d678d678e12f2da3e83b1b7e18bc79b",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.bard",
+      "role": "bard",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Bard.webp",
+      "newPath": "public/assets/characters/portraits/Bard.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 75872,
+      "sha256": "08b26eda849dd4da209424a34b2e02b31adde8f61aea1c7bb612f14560868a01",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.alchemist",
+      "role": "alchemist",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Alchemist.webp",
+      "newPath": "public/assets/characters/portraits/Alchemist.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 157658,
+      "sha256": "945e3549b0789aa095c85656c1a786a5bc7c791a7d01df2fd5971f69c0898bc6",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.druid",
+      "role": "druid",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Druid.webp",
+      "newPath": "public/assets/characters/portraits/Druid.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 163780,
+      "sha256": "387d1e68227ecf715e24f1b88ce2c117bed2cc3350ccbc2a0aaa1f9c2a12ba14",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.paladin",
+      "role": "paladin",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Paladin.webp",
+      "newPath": "public/assets/characters/portraits/Paladin.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 5573020,
+      "sha256": "ea45a6953c33e82d3026b3a487c36cc8bc2a6681de2a4ba190e1aa9fc7f8d121",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "檔案大小達 5.57 MB，建議於未來美術階段進行無損／有損壓縮最佳化（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.gladiator",
+      "role": "gladiator",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Gladiator.webp",
+      "newPath": "public/assets/characters/portraits/Gladiator.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 440124,
+      "sha256": "5d9d7600d470290a81fc858a3fadedd3d12f2416fe0e0a2024f15d89d7a86a23",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.stargazer",
+      "role": "stargazer",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Stargazer.webp",
+      "newPath": "public/assets/characters/portraits/Stargazer.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 234196,
+      "sha256": "f483900d65e81fe9f46e411b8b584601e6b044a8e4d7e0cc27913eb5fef032cf",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.dreamweaver",
+      "role": "dreamweaver",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Dreamweaver.webp",
+      "newPath": "public/assets/characters/portraits/Dreamweaver.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 116432,
+      "sha256": "dbea99a85e78b9566ea8478bc257f80b1b7209449ac187097a27deb725c0cf7f",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.samurai",
+      "role": "samurai",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/武士.webp",
+      "newPath": "public/assets/characters/portraits/武士.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 290630,
+      "sha256": "29f7420bc2db8718218e30b650f92d3116e547dcc65f27758cc929796729222d",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.sage",
+      "role": "sage",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/智者.webp",
+      "newPath": "public/assets/characters/portraits/智者.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 604028,
+      "sha256": "e869c0b5219f7fedc0f23eb6bd23be60791221d186db4898836cbf02efe6cabd",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.augur",
+      "role": "augur",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Augur.webp",
+      "newPath": "public/assets/characters/portraits/Augur.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 201904,
+      "sha256": "d9fb05547ceb5513d68d994b26b3eeb38bd583853d3c4a050c667156ab8bf171",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "portrait.onmyoji",
+      "role": "onmyoji",
+      "category": "portrait",
+      "originalPath": "public/assets/characters/portraits/Onmyoji.webp",
+      "newPath": "public/assets/characters/portraits/Onmyoji.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 74006,
+      "sha256": "43f354ec7a3050541eb90e3e4d6d54fd0fd2d0c949e1937e60d015966f056e01",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.form.bear",
+      "role": "druid",
+      "category": "character_form",
+      "originalPath": "public/assets/characters/forms/druid/巨熊.webp",
+      "newPath": "public/assets/characters/forms/druid/巨熊.webp",
+      "skills": [
+        "dru_transform"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 255004,
+      "sha256": "c1176f6a655fedabbb4327c77656e8e7387745626fa7edd8b593c93a8fa4bcd7",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.form.werewolf",
+      "role": "druid",
+      "category": "character_form",
+      "originalPath": "public/assets/characters/forms/druid/狼人.webp",
+      "newPath": "public/assets/characters/forms/druid/狼人.webp",
+      "skills": [
+        "dru_transform",
+        "dru_form_wolf"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 274640,
+      "sha256": "1f1547074a18d0a9287d6050a27294355b50883f4c9c63af1bdf3121539d579f",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.form.treant",
+      "role": "druid",
+      "category": "character_form",
+      "originalPath": "public/assets/characters/forms/druid/遠古樹精.webp",
+      "newPath": "public/assets/characters/forms/druid/遠古樹精.webp",
+      "skills": [
+        "dru_transform",
+        "dru_form_treant"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 329984,
+      "sha256": "4a3f6025ecbc1ce5a004aff0d0da43a32a1f2e8431c28f8593c3c9b3f8f33b15",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.summon.treant_1",
+      "role": "druid",
+      "category": "summon",
+      "originalPath": "public/assets/characters/summons/druid/小樹精1.webp",
+      "newPath": "public/assets/characters/summons/druid/小樹精1.webp",
+      "skills": [
+        "dru_summon_treant"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 377984,
+      "sha256": "131ee33ccdcc91c70a586f5f9c99c7e7cca592400576d0c697f0e1c8b26a7b89",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.summon.treant_2",
+      "role": "druid",
+      "category": "summon",
+      "originalPath": "public/assets/characters/summons/druid/小樹精2.webp",
+      "newPath": "public/assets/characters/summons/druid/小樹精2.webp",
+      "skills": [
+        "dru_summon_treant"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 332454,
+      "sha256": "877cd3db9c178a10a5cb7d49935923b551f2972e7c26defef15518f45b911761",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.summon.treant_3",
+      "role": "druid",
+      "category": "summon",
+      "originalPath": "public/assets/characters/summons/druid/小樹精3.webp",
+      "newPath": "public/assets/characters/summons/druid/小樹精3.webp",
+      "skills": [
+        "dru_summon_treant"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 349546,
+      "sha256": "5a150c648cedf813d423a56abd8571a240dc236a328d4ad1a2879191b0041b91",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.summon.wolf_1",
+      "role": "druid",
+      "category": "summon",
+      "originalPath": "public/assets/characters/summons/druid/幼狼1.webp",
+      "newPath": "public/assets/characters/summons/druid/幼狼1.webp",
+      "skills": [
+        "dru_summon_wolf"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 234898,
+      "sha256": "c9d4b772664e1d56b251dd13fedab48e76f48a874796dfcc3b11b9a3f084e8de",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.summon.wolf_2",
+      "role": "druid",
+      "category": "summon",
+      "originalPath": "public/assets/characters/summons/druid/幼狼2.webp",
+      "newPath": "public/assets/characters/summons/druid/幼狼2.webp",
+      "skills": [
+        "dru_summon_wolf"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 244386,
+      "sha256": "c73ea0cdd9dcafadca66e740ff6cd38e47d65425d4533a9d2ee349cf3a490cd8",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "druid.summon.wolf_3",
+      "role": "druid",
+      "category": "summon",
+      "originalPath": "public/assets/characters/summons/druid/幼狼3.webp",
+      "newPath": "public/assets/characters/summons/druid/幼狼3.webp",
+      "skills": [
+        "dru_summon_wolf"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 236308,
+      "sha256": "32af77f35cde18c513e742a50011f103c8d2787446ea0c00029ad9885b4758f0",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.alchemist.glass_acid_burst",
+      "role": "alchemist",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/alchemist/glass-acid-burst.png",
+      "newPath": "public/assets/combat-fx/alchemist/glass-acid-burst.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 225366,
+      "sha256": "4e4845d56e85d329c73f60e46ccaef0c86cb7bd6cb6a8b8c10ad1487394d73f5",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.alchemist.mixing_hand_left",
+      "role": "alchemist",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/alchemist/mixing-hand-left.png",
+      "newPath": "public/assets/combat-fx/alchemist/mixing-hand-left.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 163698,
+      "sha256": "731333452e0d86dff50c3424a843098fdbe09b9d7fd5d34120f5e4f4d62c1a11",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.alchemist.mixing_hand_right",
+      "role": "alchemist",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/alchemist/mixing-hand-right.png",
+      "newPath": "public/assets/combat-fx/alchemist/mixing-hand-right.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 168145,
+      "sha256": "eceef83eb78fdf54b2d247476b37df0df0b8da4a8f4b2efd29597f25a2b13975",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.alchemist.reagent_bottle",
+      "role": "alchemist",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/alchemist/reagent-bottle.png",
+      "newPath": "public/assets/combat-fx/alchemist/reagent-bottle.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 154009,
+      "sha256": "94b1d7e8f859b8c5f8028e76524982416b95abe3d04c2211c8bd651696460d60",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.alchemist.throwing_hand",
+      "role": "alchemist",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/alchemist/throwing-hand.png",
+      "newPath": "public/assets/combat-fx/alchemist/throwing-hand.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 213328,
+      "sha256": "c73514a1013b9656e61da8f1bcfd07a646fe046d866b1c5dd520dc6890d22d2e",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.alchemist.transmutation_orb",
+      "role": "alchemist",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/alchemist/transmutation-orb.png",
+      "newPath": "public/assets/combat-fx/alchemist/transmutation-orb.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 358428,
+      "sha256": "91725edc6d339cc0c4ffc5bb6d6c6e56c51804420c8c5c1a830b78023c9efa3b",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.archer.archer_special_1",
+      "role": "archer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/archer/archer-special-1.webp",
+      "newPath": "public/assets/combat-fx/archer/archer-special-1.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 90014,
+      "sha256": "a0a0afd5b3403b5d0670d54a56f1ca5e2483ca294aec14b76f91f3c780725613",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.archer.archer_special_2",
+      "role": "archer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/archer/archer-special-2.webp",
+      "newPath": "public/assets/combat-fx/archer/archer-special-2.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 319496,
+      "sha256": "8810f0642862e3a81dcea49d59840dd950c42c36566ff628eabab56eca231f20",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.archer.archer_special_3",
+      "role": "archer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/archer/archer-special-3.webp",
+      "newPath": "public/assets/combat-fx/archer/archer-special-3.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 412488,
+      "sha256": "6da9007301600f753ac9fd4683dd007ab8851a341f3b6d3ef59c97b6205b7481",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.archer.arrow_ground_impact",
+      "role": "archer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/archer/arrow-ground-impact.png",
+      "newPath": "public/assets/combat-fx/archer/arrow-ground-impact.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 265492,
+      "sha256": "c6baf54847dfae5c43a49cb0b3284c73358173367a0012aa8b1fdbb0c6fa2aa7",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.archer.first_person_bow_drawn",
+      "role": "archer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/archer/first-person-bow-drawn.png",
+      "newPath": "public/assets/combat-fx/archer/first-person-bow-drawn.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 814881,
+      "sha256": "2b0598b5b9123c2ce3683aab7fb0dd2751b7a5216f7e1a71ca4946d3b05648b1",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.archer.magic_arrow",
+      "role": "archer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/archer/magic-arrow.png",
+      "newPath": "public/assets/combat-fx/archer/magic-arrow.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 192956,
+      "sha256": "7313262c9373407b3dae69f8fc19581dcf7fe701bae61fbc4ccc008b29ecf595",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.assassin.fatal_slash",
+      "role": "assassin",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/assassin/fatal-slash.png",
+      "newPath": "public/assets/combat-fx/assassin/fatal-slash.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 599285,
+      "sha256": "da9f1e978624faa94cc37c6c5013551870d81dda3d9add2876c7da3a899cc089",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.assassin.shadow_step",
+      "role": "assassin",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/assassin/shadow-step.png",
+      "newPath": "public/assets/combat-fx/assassin/shadow-step.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1384166,
+      "sha256": "cfbb79dfcb58dd34ab7ae9856623b784458fc7296559bee3a32cf720c4374d7c",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.augur.augur1",
+      "role": "augur",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/augur/augur1.png",
+      "newPath": "public/assets/combat-fx/augur/augur1.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1130076,
+      "sha256": "42cc8df8ae98655a3f73fa00b274d51bc3452c287c4625623fbff9cb1e93c576",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.augur.augur2",
+      "role": "augur",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/augur/augur2.png",
+      "newPath": "public/assets/combat-fx/augur/augur2.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 638358,
+      "sha256": "83e9272ae244b618c8975fcd8ad27e4c23c5649131e46ba0dc76572c6a6827ab",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.bard.glowing_strings",
+      "role": "bard",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/bard/glowing-strings.png",
+      "newPath": "public/assets/combat-fx/bard/glowing-strings.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1456725,
+      "sha256": "6de94f0a6fbb67caf7fb76a9a99c6a40883d11affb215ffd488495b9a10ee1b4",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.bard.melody_ribbon",
+      "role": "bard",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/bard/melody-ribbon.png",
+      "newPath": "public/assets/combat-fx/bard/melody-ribbon.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1456381,
+      "sha256": "3ddf48b549228e69b6ac652732e70761e9d3dde8d54bc08051b03bb4d3ed311c",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.bard.pluck_streak",
+      "role": "bard",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/bard/pluck-streak.png",
+      "newPath": "public/assets/combat-fx/bard/pluck-streak.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 797696,
+      "sha256": "c3d178af1d3e2f288740c77798dde541d4799f7399c8b1939cd1944ed19cb8e1",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.druid.beast_claw_scratch",
+      "role": "druid",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/druid/beast-claw-scratch.svg",
+      "newPath": "public/assets/combat-fx/druid/beast-claw-scratch.svg",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "svg",
+      "sizeBytes": 23625,
+      "sha256": "d1bbb50351b662a7a63332812adece6e0f837ffc49d6bb798fb01cb446dae949",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.druid.entangling_roots",
+      "role": "druid",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/druid/entangling-roots.png",
+      "newPath": "public/assets/combat-fx/druid/entangling-roots.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2407819,
+      "sha256": "86c53f6aec74b9fccd563d2d23c7039b35e0cfcca6db99f3b70aa6be4d99ebdf",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.gladiator.古羅馬劍",
+      "role": "gladiator",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/gladiator/古羅馬劍.png",
+      "newPath": "public/assets/combat-fx/gladiator/古羅馬劍.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 882117,
+      "sha256": "89c15b8533b31da54291f942a0e4503953ef556762be79bc1abebdf64ea03658",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.mage.arcane_core",
+      "role": "mage",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/mage/arcane-core.png",
+      "newPath": "public/assets/combat-fx/mage/arcane-core.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2425066,
+      "sha256": "78c6f5d42b214e68dd1c2fff06f068d2ac91714f5efa2af041630216903f4bb5",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.onmyoji.Onmyoji_1",
+      "role": "onmyoji",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/onmyoji/Onmyoji-1.png",
+      "newPath": "public/assets/combat-fx/onmyoji/Onmyoji-1.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 3099792,
+      "sha256": "1cb3834941ae35b982b13080033f28133bd508662b3d0d85aadb7c94a1ebd6dd",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.onmyoji.Onmyoji_2",
+      "role": "onmyoji",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/onmyoji/Onmyoji-2.png",
+      "newPath": "public/assets/combat-fx/onmyoji/Onmyoji-2.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 600481,
+      "sha256": "16acfca0b632724c9d5f242d2ecb3f51b435e94f16599b94ccc49c4575602193",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.paladin.holy_shield",
+      "role": "paladin",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/paladin/holy-shield.png",
+      "newPath": "public/assets/combat-fx/paladin/holy-shield.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1879658,
+      "sha256": "70a70ba4cc608d6714d1514e5c8e79a38e934e10ac5407b561f4c1b411cccb44",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.sage.sage_error",
+      "role": "sage",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/sage/sage-error.png",
+      "newPath": "public/assets/combat-fx/sage/sage-error.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1204810,
+      "sha256": "6c52f8e0c9ea9b5b5978819fb6af2cfeedd56355e0a4b03b046f524f32e533ec",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.sage.sage_snap_1",
+      "role": "sage",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/sage/sage-snap-1.png",
+      "newPath": "public/assets/combat-fx/sage/sage-snap-1.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 365432,
+      "sha256": "9a2e521623431d5030c97c3bcdc197aae49bb5b074ee8de76c7c9271a67ad348",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.sage.sage_snap_2",
+      "role": "sage",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/sage/sage-snap-2.png",
+      "newPath": "public/assets/combat-fx/sage/sage-snap-2.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 389107,
+      "sha256": "baadd323995982d422e2bb103b0cb353001c779c52b4ad858e6fb742784cc01f",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.manifest",
+      "role": "samurai",
+      "category": "fx_manifest",
+      "originalPath": "public/assets/combat-fx/samurai/manifest.json",
+      "newPath": "public/assets/combat-fx/samurai/manifest.json",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "json",
+      "sizeBytes": 888,
+      "sha256": "393e7e05594bf4e78f9f9dfb0c1a3d2508bc03c8c3a13f2dfe4de4f73a8ffd2c",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.samurai_eye",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/samurai-eye.png",
+      "newPath": "public/assets/combat-fx/samurai/samurai-eye.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2895213,
+      "sha256": "910bcb1796d3356e24a30ad47df0d319c60beead5d1d7ba3fd1638dcd968bed6",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.samurai_skill1",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/samurai-skill1.png",
+      "newPath": "public/assets/combat-fx/samurai/samurai-skill1.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1610132,
+      "sha256": "a7c36fb26621077cc27fb719f9e1bf9c1632d657fa8071037c2096b1657e933f",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.samurai_skill2",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/samurai-skill2.png",
+      "newPath": "public/assets/combat-fx/samurai/samurai-skill2.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 473295,
+      "sha256": "800210c7b2f8560ab9921d5045679567e80ec32e6e5912d1108ee820e99e6163",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.soul_samurai_soul_active_256",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/soul/samurai_soul_active-256.webp",
+      "newPath": "public/assets/combat-fx/samurai/soul/samurai_soul_active-256.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 26138,
+      "sha256": "d69059793740b2944ab4ce52c2836c834526a442fc0eb97bf43464aa356a07d6",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.soul_samurai_soul_active_512",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/soul/samurai_soul_active-512.webp",
+      "newPath": "public/assets/combat-fx/samurai/soul/samurai_soul_active-512.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 85332,
+      "sha256": "e908186d2392dcec0e8dd16bb6fa896b822ad831bc8af6a9694c18edcf48542e",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.soul_samurai_soul_base_256",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/soul/samurai_soul_base-256.webp",
+      "newPath": "public/assets/combat-fx/samurai/soul/samurai_soul_base-256.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 32922,
+      "sha256": "78468a56f75c69ecd91f15e4898d99d7703f4da0f7ca3ddbff59302d938a4413",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.soul_samurai_soul_base_512",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/soul/samurai_soul_base-512.webp",
+      "newPath": "public/assets/combat-fx/samurai/soul/samurai_soul_base-512.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 104046,
+      "sha256": "8ca2645fb44cb78573b76697d03aa6d4370949238d70fbb9879014909f0eaf84",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.soul_samurai_soul_masks_256",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/soul/samurai_soul_masks-256.webp",
+      "newPath": "public/assets/combat-fx/samurai/soul/samurai_soul_masks-256.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 26774,
+      "sha256": "c36107a36fc2fa49f1ce950206dd3c5fa963840d06ee76383d68980a8cd19751",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.soul_samurai_soul_masks_512",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/soul/samurai_soul_masks-512.webp",
+      "newPath": "public/assets/combat-fx/samurai/soul/samurai_soul_masks-512.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 79706,
+      "sha256": "aca5191b13ff0603f99ccc446ba5184d1c66023facf3d42d42b842cd892098b1",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.soul_samurai_soul_ready_fx_256",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/soul/samurai_soul_ready_fx-256.webp",
+      "newPath": "public/assets/combat-fx/samurai/soul/samurai_soul_ready_fx-256.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 45676,
+      "sha256": "04379c15d77b049f001931c7628f81c85dddf73db401599ab7ed5c68bc477fd4",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.soul_samurai_soul_ready_fx_512",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/soul/samurai_soul_ready_fx-512.webp",
+      "newPath": "public/assets/combat-fx/samurai/soul/samurai_soul_ready_fx-512.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 140602,
+      "sha256": "bb505a7b2087bafc0fd30071388a74f0f97e2a88dec78fc7efa9746662e7aa6a",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.swallow_title",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/swallow-title.png",
+      "newPath": "public/assets/combat-fx/samurai/swallow-title.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2499213,
+      "sha256": "d796f5935dbd584b239ddd8a7ca70f795cf844fb8812895b2ebcb1a861a1ca7d",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.zan_full",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/zan-full.png",
+      "newPath": "public/assets/combat-fx/samurai/zan-full.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 112127,
+      "sha256": "437cfe3587d0ae8aa14716d8dbf55539f18826e96c9c96502867d4d5ebe8de86",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.samurai.zan_split",
+      "role": "samurai",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/samurai/zan-split.png",
+      "newPath": "public/assets/combat-fx/samurai/zan-split.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 116960,
+      "sha256": "f39cf50ec6794177eed0a19512a70b9479adff5028db085c317fc6753e6932eb",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.stargazer.星座",
+      "role": "stargazer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/stargazer/星座.png",
+      "newPath": "public/assets/combat-fx/stargazer/星座.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 347259,
+      "sha256": "90660ca53074c9b8995c903ad634bcf91aa8a433afde496209688018a51f2124",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.stargazer.星球",
+      "role": "stargazer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/stargazer/星球.png",
+      "newPath": "public/assets/combat-fx/stargazer/星球.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 454463,
+      "sha256": "37e3ff251c88f010023b2a2bc7d5192fe20bd1d8ae35f96a4a2adbe087a1214b",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.stargazer.星系",
+      "role": "stargazer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/stargazer/星系.png",
+      "newPath": "public/assets/combat-fx/stargazer/星系.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 473535,
+      "sha256": "e08277766f981303112be48078142586f9abcca988e5c3d869accb6a4d6df579",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.stargazer.瞄準鏡",
+      "role": "stargazer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/stargazer/瞄準鏡.png",
+      "newPath": "public/assets/combat-fx/stargazer/瞄準鏡.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1560805,
+      "sha256": "f45eafcafd8efb6ce6bb7eaf8a4d0b168885be090a57aba4b45494d3cd921885",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.stargazer.黑洞",
+      "role": "stargazer",
+      "category": "combat_fx",
+      "originalPath": "public/assets/combat-fx/stargazer/黑洞.png",
+      "newPath": "public/assets/combat-fx/stargazer/黑洞.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 517447,
+      "sha256": "d6f22eabc6d0f919b63a788d947e4454abdd3c51c947312c717de63f92a9fd64",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.acid_orb",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/acid-orb.png",
+      "newPath": "public/assets/combat-fx/common/acid-orb.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 331026,
+      "sha256": "982f703ac3ce5cb467fa6c539e9c5c638446e506198f083edd41069948af83d3",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.acid_splash",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/acid-splash.png",
+      "newPath": "public/assets/combat-fx/common/acid-splash.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 132813,
+      "sha256": "ac1946d9dd2856f34eb29e4b4fe681f3f153dceba6fd76073b078718ecea8cc0",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.arcane_energy_link",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/arcane-energy-link.png",
+      "newPath": "public/assets/combat-fx/common/arcane-energy-link.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 405961,
+      "sha256": "15151d3914e73dc18aa7436c2840b60fc668ac42c7e149c1b3a2f926da0d7f2e",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.fireball",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/fireball.png",
+      "newPath": "public/assets/combat-fx/common/fireball.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 121321,
+      "sha256": "098b88b9b91f838ea1db2f85ef935150de11cd1791534e8957781046b12d87a2",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.frost_slash",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/frost-slash.png",
+      "newPath": "public/assets/combat-fx/common/frost-slash.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1657669,
+      "sha256": "7ba8405e6f17f4be51bf963a9b43769f0783d6808a10b07306697532bdfb2e08",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.gold_coin_burst",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/gold-coin-burst.png",
+      "newPath": "public/assets/combat-fx/common/gold-coin-burst.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 509533,
+      "sha256": "b81d4e970c989a671a5c25f5c0fe5f1c689244e4df8749616a4961ca9280b6d2",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.ice_eruption",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/ice-eruption.png",
+      "newPath": "public/assets/combat-fx/common/ice-eruption.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 126766,
+      "sha256": "61dfebd5ca2f73aa4bb553959ff52d81ec7a68c26accfea0eea6b3c64b5b4dfe",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.ice_projectile_volley",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/ice-projectile-volley.png",
+      "newPath": "public/assets/combat-fx/common/ice-projectile-volley.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 573264,
+      "sha256": "ef268516507ed5245350b893b6cd0fce242ac7b1ccbc22f1a99e4e3738565a57",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.impact_spark",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/impact-spark.png",
+      "newPath": "public/assets/combat-fx/common/impact-spark.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 110892,
+      "sha256": "49c0200743d85222d2945364a4ba569e7d404985a6d38af828b80f93022064b0",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.meteor_shower",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/meteor-shower.png",
+      "newPath": "public/assets/combat-fx/common/meteor-shower.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1989897,
+      "sha256": "2519dadafff77f3b22f324875ee41967c908be92844d842741a97051b65a4c41",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.rock_impact",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/rock-impact.png",
+      "newPath": "public/assets/combat-fx/common/rock-impact.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 103266,
+      "sha256": "23cbad34f4e2caeda7c4fb05406d2ed776306ae99c7d7af99a886f40e1f3de5f",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.slash_texture",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/slash-texture.png",
+      "newPath": "public/assets/combat-fx/common/slash-texture.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 79418,
+      "sha256": "6e95e61897da06f9c1e71f4c62ec3564cea93d20004d1ac2c234eaadbd3c5437",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.sword_slash",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/sword-slash.png",
+      "newPath": "public/assets/combat-fx/common/sword-slash.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 125409,
+      "sha256": "0b5adcc4de50bea6120af46a4488db32a56c12114eecc8a85012aaa46f8d86d8",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.vine_strike",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/common/vine-strike.png",
+      "newPath": "public/assets/combat-fx/common/vine-strike.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 140844,
+      "sha256": "e5d7cb629b333e09a61e24c904c57603616a16fe6a4f24d43a9fc04abfb1d658",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.blood_energy_stream",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/enemies/blood-energy-stream.png",
+      "newPath": "public/assets/combat-fx/common/blood-energy-stream.png",
+      "skills": [
+        "mage:m_drain"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 443311,
+      "sha256": "4f4e81567c65f04104fb20c207bb34501f91240252ecce3bf9868df1a1cc196a",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.shadow_claw",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/enemies/shadow-claw.png",
+      "newPath": "public/assets/combat-fx/common/shadow-claw.png",
+      "skills": [
+        "druid:werewolf",
+        "druid:wolf_summon"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 60595,
+      "sha256": "cddc418e950cca4d02d414d58ae393449f22705f4bd3ae31c67f4cdf554b7dc4",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "combat_fx.common.blood_pierce",
+      "role": "shared",
+      "category": "combat_fx_common",
+      "originalPath": "public/assets/combat-fx/enemies/blood-pierce.png",
+      "newPath": "public/assets/combat-fx/common/blood-pierce.png",
+      "skills": [
+        "gladiator:g_sacrifice",
+        "gladiator:arena_exit"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 92660,
+      "sha256": "b3c8be2c958b6cfc90f1cf702227325384b1faf3b54cef71dc9b1545c3aa0084",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.dw_spindle",
+      "role": "dreamweaver",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/命運的紡錘.webp",
+      "newPath": "public/assets/equipment/exclusive/命運的紡錘.webp",
+      "skills": [
+        "dw_spindle"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 435158,
+      "sha256": "f65452b188d87cdc311e59a6d48216e3c38d9b4fe24d5138b2acec5023afe3e6",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.dw_loom",
+      "role": "dreamweaver",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/莫比烏斯的織機.webp",
+      "newPath": "public/assets/equipment/exclusive/莫比烏斯的織機.webp",
+      "skills": [
+        "dw_loom"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 657352,
+      "sha256": "29e855c82fe5b1588d80299bd5243260c8c2c657842fc33778690e240b3e98c7",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.dw_history",
+      "role": "dreamweaver",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/偽史古卷.webp",
+      "newPath": "public/assets/equipment/exclusive/偽史古卷.webp",
+      "skills": [
+        "dw_history"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 588272,
+      "sha256": "897fb70cd648d1d46210ed08bcc578a901e07d18b46d3de3f5a355e25f73f068",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sg_cloak",
+      "role": "stargazer",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/流浪占星師的斗篷.webp",
+      "newPath": "public/assets/equipment/exclusive/流浪占星師的斗篷.webp",
+      "skills": [
+        "sg_cloak"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 519880,
+      "sha256": "6faa219404603a12e7f2677034cf1ca4a053cea6618c0c1daabfbf03df5acb74",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sg_watch",
+      "role": "stargazer",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/赫密斯的星盤懷錶.webp",
+      "newPath": "public/assets/equipment/exclusive/赫密斯的星盤懷錶.webp",
+      "skills": [
+        "sg_watch"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 489006,
+      "sha256": "aa859fafa0c54349b82f3ec4078d9ea1c15ea732952ada083c2bea7a47549f25",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sg_eye",
+      "role": "stargazer",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/克卜勒的深空天眼.webp",
+      "newPath": "public/assets/equipment/exclusive/克卜勒的深空天眼.webp",
+      "skills": [
+        "sg_eye"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 546808,
+      "sha256": "1c9cf125459e44ad65d6f803f64b048e38b61589cd9b74c8aef2c5ce475c5714",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.g_xiphos",
+      "role": "gladiator",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/斯巴達破陣短劍.webp",
+      "newPath": "public/assets/equipment/exclusive/斯巴達破陣短劍.webp",
+      "skills": [
+        "g_xiphos"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 287712,
+      "sha256": "496af8e8aed2c48d3ef535dedabe909a0e992717fea892d3cbe6727d7784cfd1",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.g_cuirass",
+      "role": "gladiator",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/染血的赤銅戰鎧.webp",
+      "newPath": "public/assets/equipment/exclusive/染血的赤銅戰鎧.webp",
+      "skills": [
+        "g_cuirass"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 720282,
+      "sha256": "93d843bae3c9eaeed42da4c3331a20a78278cec4e8467167691db958e9fde389",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.g_cingulum",
+      "role": "gladiator",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/血砂角鬥士束帶.webp",
+      "newPath": "public/assets/equipment/exclusive/血砂角鬥士束帶.webp",
+      "skills": [
+        "g_cingulum"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 451668,
+      "sha256": "715ff1d0fb28c7ac27bfcf1618087c6e3d42a4e40fe3122dfd25923912b83142",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sa_oboro",
+      "role": "samurai",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/名刀・朧月.webp",
+      "newPath": "public/assets/equipment/exclusive/名刀・朧月.webp",
+      "skills": [
+        "sa_oboro"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 298512,
+      "sha256": "c6ccf4ac604c7b785206a0417526ab83fe9c8bdff168519fc60d2e6c2e784d00",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sa_haori",
+      "role": "samurai",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/殘心羽織.webp",
+      "newPath": "public/assets/equipment/exclusive/殘心羽織.webp",
+      "skills": [
+        "sa_haori"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 607992,
+      "sha256": "e0b97b16ed961775794b9614e63e7cfca561e629ef7687d266f2f49068ab9b02",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sa_murasame",
+      "role": "samurai",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/妖刀・村雨.webp",
+      "newPath": "public/assets/equipment/exclusive/妖刀・村雨.webp",
+      "skills": [
+        "sa_murasame"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 340974,
+      "sha256": "db5a3ca7c80a06048ce703d9055f965dc9ab3d8bfebd512f7926014fa1008493",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sge_lens",
+      "role": "sage",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/演算透鏡.webp",
+      "newPath": "public/assets/equipment/exclusive/演算透鏡.webp",
+      "skills": [
+        "sge_lens"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 429936,
+      "sha256": "2d2c4f030e9fc2ba9a32ebbb2fa62b1e9369e9346e5563a74c56f107812ec26e",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sge_rule",
+      "role": "sage",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/慣性計算尺.webp",
+      "newPath": "public/assets/equipment/exclusive/慣性計算尺.webp",
+      "skills": [
+        "sge_rule"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 453926,
+      "sha256": "dda5decfc03139f16c149dbb8ba81020257e4b70bf6e0bd3ac0aaf2cab127c86",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.sge_template",
+      "role": "sage",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/解題範本.webp",
+      "newPath": "public/assets/equipment/exclusive/解題範本.webp",
+      "skills": [
+        "sge_template"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 639494,
+      "sha256": "53ff0cae8ad363cd0a5a84fa3447c84613012007368e0781de0246447d84139b",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.pal_hammer",
+      "role": "paladin",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/晨曦誓約重錘.webp",
+      "newPath": "public/assets/equipment/exclusive/晨曦誓約重錘.webp",
+      "skills": [
+        "pal_hammer"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 530166,
+      "sha256": "1fd2f9019a3d5df0793a8319d5347c5096ad7b99e2b5bbe9f10e51e254227a85",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.pal_cuirass",
+      "role": "paladin",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/受難代贖者聖鎧.webp",
+      "newPath": "public/assets/equipment/exclusive/受難代贖者聖鎧.webp",
+      "skills": [
+        "pal_cuirass"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 823262,
+      "sha256": "a33d5314c32faccd59e87bd1b1527cf15d77eac190c5155b8b20d42c8526a329",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.pal_banner",
+      "role": "paladin",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/庇護之光軍旗.webp",
+      "newPath": "public/assets/equipment/exclusive/庇護之光軍旗.webp",
+      "skills": [
+        "pal_banner"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 486866,
+      "sha256": "534a7fd4b35fb7c743701a5ecc2b5bc4925076068a50b489e3adfaa0d1346d39",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.aug_amethyst",
+      "role": "augur",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/無瑕紫晶球.webp",
+      "newPath": "public/assets/equipment/exclusive/無瑕紫晶球.webp",
+      "skills": [
+        "aug_amethyst"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 652168,
+      "sha256": "356f63f323079c089dc88ca96bfa57b03607dffeff89c627fca9ddc58e98314a",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.aug_gilded_box",
+      "role": "augur",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/鎏金諭示牌盒.webp",
+      "newPath": "public/assets/equipment/exclusive/鎏金諭示牌盒.webp",
+      "skills": [
+        "aug_gilded_box"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 598684,
+      "sha256": "58b55129f9b2c78f04e66408260ff3ec9bf23177fd0951d902fd314d696139e7",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.aug_forbidden_tome",
+      "role": "augur",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/禁忌厄運聖契.webp",
+      "newPath": "public/assets/equipment/exclusive/禁忌厄運聖契.webp",
+      "skills": [
+        "aug_forbidden_tome"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 591988,
+      "sha256": "ea976fe44221ebc2197be957627d3f206e18411dfe8045679af42593df8753e1",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.onm_brush",
+      "role": "onmyoji",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/硃砂引靈筆.webp",
+      "newPath": "public/assets/equipment/exclusive/硃砂引靈筆.webp",
+      "skills": [
+        "onm_brush"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 497854,
+      "sha256": "f3ce20c63ccba303365a473601ec4c9df1fbffdad21cffd5e0eee7558d44f2f3",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.onm_kariginu",
+      "role": "onmyoji",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/退魔水引狩衣.webp",
+      "newPath": "public/assets/equipment/exclusive/退魔水引狩衣.webp",
+      "skills": [
+        "onm_kariginu"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 742762,
+      "sha256": "19e00962f4b43926b8bc5561a31706aa768afc52119fdccd3f7ee5ab17da15ef",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.onm_mirror",
+      "role": "onmyoji",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/八咫靈犀鏡.webp",
+      "newPath": "public/assets/equipment/exclusive/八咫靈犀鏡.webp",
+      "skills": [
+        "onm_mirror"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 617900,
+      "sha256": "ddf6946f90edd5d9d16fca54e9bb7f9821e67750fa58795e7ca1e1b0b9d7b18d",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.w_sword",
+      "role": "warrior",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/鋼鐵聖劍.webp",
+      "newPath": "public/assets/equipment/exclusive/鋼鐵聖劍.webp",
+      "skills": [
+        "w_sword"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 222762,
+      "sha256": "d5a2b9dbfbee106d1db56d8c6ceac95a80ea14b3876c0bb5e286c8e468d8c74d",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.w_thorn_shield",
+      "role": "warrior",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/荊棘重盾.webp",
+      "newPath": "public/assets/equipment/exclusive/荊棘重盾.webp",
+      "skills": [
+        "w_thorn_shield"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 592586,
+      "sha256": "84a0769cd78db5e66609499bd86ed176521680664095ccbc88b1bbdb37b92ae3",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.w_greatsword",
+      "role": "warrior",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/雙手劍.webp",
+      "newPath": "public/assets/equipment/exclusive/雙手劍.webp",
+      "skills": [
+        "w_greatsword"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 334786,
+      "sha256": "9c8bad31b3a70342eb1d886df39c7214c0e141ee34a74704d14cfcde0b8aee1c",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.m_wand",
+      "role": "mage",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/虛空魔杖.webp",
+      "newPath": "public/assets/equipment/exclusive/虛空魔杖.webp",
+      "skills": [
+        "m_wand"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 282256,
+      "sha256": "be1bffe3b85a5f2c532a77ab1627f899dbc39df0dcafa9212f23f5f79126459e",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.m_amulet",
+      "role": "mage",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/大魔導護符.webp",
+      "newPath": "public/assets/equipment/exclusive/大魔導護符.webp",
+      "skills": [
+        "m_amulet"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 427904,
+      "sha256": "20a7f24534cc35c254c94f5a8ca746b7f48b8dc0b044e5e0ae01fd6ed3d8afa6",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.m_robe",
+      "role": "mage",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/嗜血法袍.webp",
+      "newPath": "public/assets/equipment/exclusive/嗜血法袍.webp",
+      "skills": [
+        "m_robe"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 684492,
+      "sha256": "d15b9844b82c55eca0c357c499af1dc6b7c03a99da3a575a199a3091c2644f91",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.a_bow",
+      "role": "archer",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/破甲獵弓.webp",
+      "newPath": "public/assets/equipment/exclusive/破甲獵弓.webp",
+      "skills": [
+        "a_bow"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 252970,
+      "sha256": "ab0f71c98d55407491871f946a2b4ea165290a965c5e37a0c6d96371efacbccc",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.a_cloak",
+      "role": "archer",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/靈巧披風.webp",
+      "newPath": "public/assets/equipment/exclusive/靈巧披風.webp",
+      "skills": [
+        "a_cloak"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 460734,
+      "sha256": "8ca043a12698e3fd1cb024ab5996a6535eb5a332158d946f9602840985cb993a",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.a_crossbow",
+      "role": "archer",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/改良型重弩.webp",
+      "newPath": "public/assets/equipment/exclusive/改良型重弩.webp",
+      "skills": [
+        "a_crossbow"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 498582,
+      "sha256": "757951328ea0746cffc7374e67f58facf2b7b45d751b97ccf14e502b9a2750e7",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.s_blade",
+      "role": "assassin",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/染毒刺刃.webp",
+      "newPath": "public/assets/equipment/exclusive/染毒刺刃.webp",
+      "skills": [
+        "s_blade"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 307848,
+      "sha256": "19437be9f003af1844b759d903e9faddc85b5b9112ffa6760be8fc1e32809dca",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.s_armor",
+      "role": "assassin",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/暗影皮甲.webp",
+      "newPath": "public/assets/equipment/exclusive/暗影皮甲.webp",
+      "skills": [
+        "s_armor"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 558626,
+      "sha256": "44c0ed0cfe09cc256c2725c7ce008b665e2430cbc451d03b4f3c4c1a13cacddb",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.s_boots",
+      "role": "assassin",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/赫米斯之靴.webp",
+      "newPath": "public/assets/equipment/exclusive/赫米斯之靴.webp",
+      "skills": [
+        "s_boots"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 373562,
+      "sha256": "5c8bc1fe39e3a67294cd3e782b7da64ae79a9369b314c373eb6d38bc456076d7",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.b_harp",
+      "role": "bard",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/精靈木豎琴.webp",
+      "newPath": "public/assets/equipment/exclusive/精靈木豎琴.webp",
+      "skills": [
+        "b_harp"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 552456,
+      "sha256": "b8724d38f0ea7747d45992c8279ffd9b2258dba26f9c374adc418b1940cde4a2",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.b_robe",
+      "role": "bard",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/祝福絲綢袍.webp",
+      "newPath": "public/assets/equipment/exclusive/祝福絲綢袍.webp",
+      "skills": [
+        "b_robe"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 650016,
+      "sha256": "c72b28057e9cbef4c2c59b17e453efe197a8e5de409c469e1378ee4565a7ff53",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.b_violin",
+      "role": "bard",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/妖精木提琴.webp",
+      "newPath": "public/assets/equipment/exclusive/妖精木提琴.webp",
+      "skills": [
+        "b_violin"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 430710,
+      "sha256": "8c5cb577b0c486caaad7a097cf828f1386351eafff15625fdddafc23ab068391",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.alc_flask",
+      "role": "alchemist",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/賢者燒瓶.webp",
+      "newPath": "public/assets/equipment/exclusive/賢者燒瓶.webp",
+      "skills": [
+        "alc_flask"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 549110,
+      "sha256": "64455ffda55b11a67fbc8c9efc20f281909af4558f43e0b4ccad1ccb96382949",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.alc_robe",
+      "role": "alchemist",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/防護生化袍.webp",
+      "newPath": "public/assets/equipment/exclusive/防護生化袍.webp",
+      "skills": [
+        "alc_robe"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 643986,
+      "sha256": "6235d5674b45eb1a11eaef5d6e38493562960395c64fb86ad6a123fc83738816",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.alc_burette",
+      "role": "alchemist",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/精密滴管.webp",
+      "newPath": "public/assets/equipment/exclusive/精密滴管.webp",
+      "skills": [
+        "alc_burette"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 214068,
+      "sha256": "ec4b555ddec02722a51b8e9fca7452b1ad0ca58155233da78c9dc3de89ee33c5",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.dru_amulet",
+      "role": "druid",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/荒野守護符.webp",
+      "newPath": "public/assets/equipment/exclusive/荒野守護符.webp",
+      "skills": [
+        "dru_amulet"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 430300,
+      "sha256": "34f7d84eec0bc18467a14c47541cdd1ca92e4b21871b77784b0ce4f8b1daa713",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.dru_resonance",
+      "role": "druid",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/自然共鳴.webp",
+      "newPath": "public/assets/equipment/exclusive/自然共鳴.webp",
+      "skills": [
+        "dru_resonance"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 436682,
+      "sha256": "778496304b3bbfaa5ca94965d78c838c7855f44c55d02a6542d5769cefb509b8",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.exclusive.dru_beast",
+      "role": "druid",
+      "category": "equipment_icon",
+      "originalPath": "public/assets/equipment/exclusive/野獸招喚.webp",
+      "newPath": "public/assets/equipment/exclusive/野獸招喚.webp",
+      "skills": [
+        "dru_beast"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 635702,
+      "sha256": "10127e9bab1d551ae70e9c9a948d736735d0c4517f4fdd561cbe838340378824",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.warrior",
+      "role": "warrior",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/戰士.png",
+      "newPath": "public/assets/equipment/source-sheets/戰士.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1672200,
+      "sha256": "642b10ae08b9ea8f2e436ee1d71d637723f9c8cfd93c17a481af584e92c1164c",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.mage",
+      "role": "mage",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/法師.png",
+      "newPath": "public/assets/equipment/source-sheets/法師.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1985365,
+      "sha256": "de79915308bbf87ae1640799b17eb903b99c19c0a70ffee0501b93e18cc3c31d",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.archer",
+      "role": "archer",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/弓箭手.png",
+      "newPath": "public/assets/equipment/source-sheets/弓箭手.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1787921,
+      "sha256": "f4e36e097354af834f0ee4f54a14597210cfd02ff872efd9c5b87bba87fcedce",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.assassin",
+      "role": "assassin",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/刺客.png",
+      "newPath": "public/assets/equipment/source-sheets/刺客.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1851311,
+      "sha256": "60d85dbe68234ab0f9036be54b05e96588f2244c058eea955d7449d11520493d",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.bard",
+      "role": "bard",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/吟遊詩人.png",
+      "newPath": "public/assets/equipment/source-sheets/吟遊詩人.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2451684,
+      "sha256": "4461f2893fda4b2489de4106f135423ee89b7006797d7db7f2a7b5cd106f6fb5",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.alchemist",
+      "role": "alchemist",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/煉金術士.png",
+      "newPath": "public/assets/equipment/source-sheets/煉金術士.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2079251,
+      "sha256": "fc6ed11a334666c3480bb1af90c1ba9ddd84c549a10e8c6c2d9dacdab89382b3",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.druid",
+      "role": "druid",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/德魯伊.png",
+      "newPath": "public/assets/equipment/source-sheets/德魯伊.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2195469,
+      "sha256": "555355b7eb7ac757edfe977a586322f20c2fd771d9c6e050dee7ebe721b42343",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.paladin",
+      "role": "paladin",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/聖騎士.png",
+      "newPath": "public/assets/equipment/source-sheets/聖騎士.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2724593,
+      "sha256": "bf2f221595c84c5a48770b7552d1369b9364a58f515e278bb22662c89cfd32a3",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.gladiator",
+      "role": "gladiator",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/角鬥士.png",
+      "newPath": "public/assets/equipment/source-sheets/角鬥士.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2091179,
+      "sha256": "0f6b1e12f428a8fb31c2a9fcbc23cbebc5e768430cadcbb7a54767351d648e09",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.stargazer",
+      "role": "stargazer",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/觀星者.png",
+      "newPath": "public/assets/equipment/source-sheets/觀星者.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2225982,
+      "sha256": "edd4e9b032ea6a7fd81b9c5bdb31e0922057a15cc73fe47ae460cbd633fefdfd",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.dreamweaver",
+      "role": "dreamweaver",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/織夢術士.png",
+      "newPath": "public/assets/equipment/source-sheets/織夢術士.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2397376,
+      "sha256": "2bc932092a9d3652560acd664bcaaf50d7f77558f7a23eda456366fcfb9c42a8",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.samurai",
+      "role": "samurai",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/武士.png",
+      "newPath": "public/assets/equipment/source-sheets/武士.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1846317,
+      "sha256": "c071fc4256b866ba53069c30a9f14275c38226974f6563a387bd7a88c4b68c02",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.sage",
+      "role": "sage",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/智者.png",
+      "newPath": "public/assets/equipment/source-sheets/智者.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2202705,
+      "sha256": "8f9e6d86b56156f7d126a94a1859b9a49a9aaecfb2ae6798565e491f57978ea5",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.augur",
+      "role": "augur",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/卜者.png",
+      "newPath": "public/assets/equipment/source-sheets/卜者.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2777287,
+      "sha256": "bb6c59fd9e2eed1e994d914f72c1ef46dede7d06adc0511d6697fc3b8991bdeb",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "equipment.source_sheet.onmyoji",
+      "role": "onmyoji",
+      "category": "equipment_source_sheet",
+      "originalPath": "public/assets/equipment/source-sheets/陰陽師.png",
+      "newPath": "public/assets/equipment/source-sheets/陰陽師.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2694772,
+      "sha256": "c95cb9fb405f964f0274a0b0725cde155f5665e48f0ce72218d69ec5c4c212f3",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.中毒",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/中毒.webp",
+      "newPath": "public/assets/icons/status/中毒.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 14376,
+      "sha256": "dc17f50fcab4575e4d0d7983890d847b776a11f8674e64f6588b00bcc0b80fc5",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.休眠",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/休眠.webp",
+      "newPath": "public/assets/icons/status/休眠.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 19748,
+      "sha256": "b6b3f1e33692134d936cc3b892ea6e8f7cdb7014612d169199bc17ea8f08b50e",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.凶兆逆位",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/凶兆逆位.png",
+      "newPath": "public/assets/icons/status/凶兆逆位.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 659363,
+      "sha256": "7acf649e2662e4e8f131655068cbcfa527b4e3902f55df5c36a471d6ed0e594f",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.命債",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/命債.webp",
+      "newPath": "public/assets/icons/status/命債.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 21192,
+      "sha256": "975d95a253e87cc0f3239afd390fe2e6a0bf40a270759295b1d26ec789ceae9f",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.命運加護",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/命運加護.webp",
+      "newPath": "public/assets/icons/status/命運加護.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 40232,
+      "sha256": "c0a48b3f6fa476a195c142e23cf514dfb7df5297a5d8f6e3636b6f47eaccb533",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.嗜血戰歌",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/嗜血戰歌.png",
+      "newPath": "public/assets/icons/status/嗜血戰歌.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2244143,
+      "sha256": "44ad7ab35479fefe458414df59d8e89417abc0ffff0efe45f9cc50fb739a5def",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.寒冷",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/寒冷.webp",
+      "newPath": "public/assets/icons/status/寒冷.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 12452,
+      "sha256": "70fdd1e05b77cbcaa82dd532fe09c8a7fdcc6f8005d0ffff799cf0513380f768",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.巨熊型態",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/巨熊型態.png",
+      "newPath": "public/assets/icons/status/巨熊型態.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 884600,
+      "sha256": "c9b5f42c0929ca3f853db44a4e3e93d7ca23ad344909e7ee6be453f7f252eee3",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.攻擊降低",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/攻擊降低.png",
+      "newPath": "public/assets/icons/status/攻擊降低.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 442756,
+      "sha256": "e5dbd38bcc4fb65f9e3a7cc129c3374ce7c8d002e307a90ac156ac0d7c5c2ee0",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.方程特性",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/方程特性.webp",
+      "newPath": "public/assets/icons/status/方程特性.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 22718,
+      "sha256": "5a6ecb3468b3cb199e3d1287231eb833992ee9bbe348c5918b7805edf5518627",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.易傷",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/易傷.webp",
+      "newPath": "public/assets/icons/status/易傷.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 27892,
+      "sha256": "f5aa5d53ae3ff6cbc6b7e4032a70b14ddcec72bee748caa4314c20640764b850",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.星系追擊",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/星系追擊.webp",
+      "newPath": "public/assets/icons/status/星系追擊.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 45430,
+      "sha256": "6262b94bfdaa4edef5d1b65507461fdb99b6fbee12f3072d453addde864e0d00",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.星芒破障",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/星芒破障.png",
+      "newPath": "public/assets/icons/status/星芒破障.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 835971,
+      "sha256": "1e76da1ab34e6933bf4a5f68cfe5658851c1b7c0d65eacf62cb1633fdc2f8c24",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.晶甲共鳴",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/晶甲共鳴.png",
+      "newPath": "public/assets/icons/status/晶甲共鳴.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1126240,
+      "sha256": "c053fdcbf040daba60896bfb42ef7756c1b6e73e80117da2e53fa318392e78ee",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.暈眩",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/暈眩.png",
+      "newPath": "public/assets/icons/status/暈眩.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1001380,
+      "sha256": "fa1e817244da5f8e2b48a982c1d7723cc0d47c91e3a97a6b36a5731f1b898210",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.榮耀戰歌-蓄力中",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/榮耀戰歌-蓄力中.png",
+      "newPath": "public/assets/icons/status/榮耀戰歌-蓄力中.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 643346,
+      "sha256": "5acce1a9a36c90dea47ba4bc84a88ad726bf5f1edb2917a6aeda3936a99d9ae1",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.死鬥宣告",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/死鬥宣告.png",
+      "newPath": "public/assets/icons/status/死鬥宣告.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 999062,
+      "sha256": "269af8858a88ed7bcaeefc6a1b782b6654b1c5f6c4ba7971c6e39e0036783a60",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.殘心",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/殘心.png",
+      "newPath": "public/assets/icons/status/殘心.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 152553,
+      "sha256": "f13b5846db048ca55db8e381ad1fa1586ad6c99d2934d2b57ba33582be8071ee",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.流血",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/流血.webp",
+      "newPath": "public/assets/icons/status/流血.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 8900,
+      "sha256": "29ff01e5f31ee2f4e98da71e00286b3589302f18b63aa45ab4992f5c5354b582",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.深淵腐化",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/深淵腐化.png",
+      "newPath": "public/assets/icons/status/深淵腐化.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1221254,
+      "sha256": "0ffa83eb7f41fe9056bd79a332d507daa4f01efb0e6f2ecd1cb2c094a3c7f3d1",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.減傷",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/減傷.webp",
+      "newPath": "public/assets/icons/status/減傷.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 20602,
+      "sha256": "190d52d4a3aff932969ff27c2ef0fe7e36d72abf4eb5dcc041cf89e816d3b134",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.燃燒",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/燃燒.webp",
+      "newPath": "public/assets/icons/status/燃燒.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 14952,
+      "sha256": "b2e415e4e217ddea340203474adae72edd4baef22b39539a1533ca3afdba02d7",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.狂熱",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/狂熱.webp",
+      "newPath": "public/assets/icons/status/狂熱.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 37424,
+      "sha256": "383a4de586218638ea23a8fa9ce7da52cf46b3204492cd0126698a855233e7cb",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.狼人型態",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/狼人型態.png",
+      "newPath": "public/assets/icons/status/狼人型態.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1003297,
+      "sha256": "6ee6a6f54a1b620bded1289461693e9a3d14b774e6d864aa336ad8556f549cf1",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.破綻印記",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/破綻印記.webp",
+      "newPath": "public/assets/icons/status/破綻印記.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 27556,
+      "sha256": "35e69c9a69023445d8e00ce76070d28939867edf09a720e7a4e521c9acb8417a",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.神聖嘲諷",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/神聖嘲諷.png",
+      "newPath": "public/assets/icons/status/神聖嘲諷.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 915261,
+      "sha256": "d4c1d42cbdcf944742a9386e8910f60cdd4f3c746b0544b64c3323f9e310e3b9",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.符咒",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/符咒.webp",
+      "newPath": "public/assets/icons/status/符咒.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 23884,
+      "sha256": "128b9a28a69246d9574a4d5f371bc9a64d93a65e6c46546041f47e79a7a3dcd5",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.腐蝕",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/腐蝕.webp",
+      "newPath": "public/assets/icons/status/腐蝕.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 83440,
+      "sha256": "ca169143513d7ec4735bdccb7a94e2994f673f3c1a3ca9b513d6d9447a4a19b2",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.虛空掩護",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/虛空掩護.png",
+      "newPath": "public/assets/icons/status/虛空掩護.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 1187637,
+      "sha256": "8cc3d4b69aabf7de4dd420dd13dc750b7cd9b3c667d897feb58cfca3f25ddf26",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.護盾",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/護盾.webp",
+      "newPath": "public/assets/icons/status/護盾.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 19270,
+      "sha256": "823d9080b702f89166d2fe53c02b11e68905580fbc5137af40e4caf6efb8e5db",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.邊界鎖血",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/邊界鎖血.webp",
+      "newPath": "public/assets/icons/status/邊界鎖血.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 39942,
+      "sha256": "86e8af7745f7d37c58341608570b1b77eadaa92bbff2a449e74d5f4ad29d5e43",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.閃避加成",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/閃避加成.webp",
+      "newPath": "public/assets/icons/status/閃避加成.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 40220,
+      "sha256": "912b7ac3a80b513aa14a851a430387282fff4756c209a8dd5b7cdbccd500a8ab",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.隱身",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/隱身.webp",
+      "newPath": "public/assets/icons/status/隱身.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 37636,
+      "sha256": "372c4f503245832a8c7e21b6e75af987ed28102c031e3a865ecdb2c47dc9ef4d",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.骨折",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/骨折.webp",
+      "newPath": "public/assets/icons/status/骨折.webp",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "webp",
+      "sizeBytes": 6276,
+      "sha256": "98ec25f230d8df5e3e27cf0117c43fd4d3af097a8de232e8aacd17aa302c68c4",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "icon.status.鼓舞",
+      "role": "shared",
+      "category": "status_icon",
+      "originalPath": "public/assets/icons/status/鼓舞.png",
+      "newPath": "public/assets/icons/status/鼓舞.png",
+      "skills": [
+        "*"
+      ],
+      "sourceType": "local",
+      "format": "png",
+      "sizeBytes": 2326485,
+      "sha256": "f998ea3bc5d646b95b0333425ff816ab43d0a0f10e7b033841c7d2a46f4532b9",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": true,
+      "repairNote": "未壓縮大尺寸 PNG（>500KB），建議後續轉為最佳化 WebP（Phase 0 保留原檔）。",
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.alchemy_skill1",
+      "role": "alchemist",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/alchemy-skill1.mp3",
+      "newPath": "public/assets/sound/sfx/alchemy-skill1.mp3",
+      "skills": [
+        "alc_flask"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 147374,
+      "sha256": "50e36c024368a5d0cf895676079e01087c5fe9ff22f88d99ae5939dc94d414b0",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.archer_skill2",
+      "role": "archer",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/archer-skill2.mp3",
+      "newPath": "public/assets/sound/sfx/archer-skill2.mp3",
+      "skills": [
+        "a_rain"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 96174,
+      "sha256": "e7435c27671d608a3a2d319d11d489a192008066e89f48648b7d9f469f997161",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.assassin_pursuit",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/assassin-pursuit.mp3",
+      "newPath": "public/assets/sound/sfx/assassin-pursuit.mp3",
+      "skills": [
+        "assassin:follow_up",
+        "samurai:sa_tsubame"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 62693,
+      "sha256": "610719fe01f3f48e732b913c0287fa3adf6b8a8a04347d5b13f712f9149737da",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.bard_attack",
+      "role": "bard",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/bard-attack.mp3",
+      "newPath": "public/assets/sound/sfx/bard-attack.mp3",
+      "skills": [
+        "basic"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 163004,
+      "sha256": "fe61ac7ddb7638e144968f79b787dc4135fbcc245f51288cc55cfb991b3bd2a5",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.bard_skill1",
+      "role": "bard",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/bard-skill1.mp3",
+      "newPath": "public/assets/sound/sfx/bard-skill1.mp3",
+      "skills": [
+        "b_heal",
+        "b_nocturne"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 207978,
+      "sha256": "bb641290bd94f3adc886e2da91c327137648197c24ff766088d697f4a3f3d099",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.bard_skill2",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/bard-skill2.mp3",
+      "newPath": "public/assets/sound/sfx/bard-skill2.mp3",
+      "skills": [
+        "bard:b_buff",
+        "bard:b_frenzy",
+        "stargazer:sg_clock"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 110803,
+      "sha256": "378526696dd9631162ed114f8ced3d2ceb856f25824fbb240d5ae032dc4cbc02",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.dreamwaver_dream",
+      "role": "dreamweaver",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/dreamwaver-dream.mp3",
+      "newPath": "public/assets/sound/sfx/dreamwaver-dream.mp3",
+      "skills": [
+        "dw_butterfly",
+        "dw_false_dream"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 104685,
+      "sha256": "8c76dba09a55eef4408b2210a0af84f837e451ab38abddd6251ded2552f2d729",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.dreamwaver_nage",
+      "role": "dreamweaver",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/dreamwaver-nage.mp3",
+      "newPath": "public/assets/sound/sfx/dreamwaver-nage.mp3",
+      "skills": [
+        "outcome_negative"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 131239,
+      "sha256": "e59ae4dafafe26763518dbd1820c23dfb3389308c20aa2dfc46e814229c3f7c7",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.dreamwaver_pa",
+      "role": "dreamweaver",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/dreamwaver-pa.mp3",
+      "newPath": "public/assets/sound/sfx/dreamwaver-pa.mp3",
+      "skills": [
+        "basic"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 35328,
+      "sha256": "6779410178aa742e22d4515b243e7bd5fa0243caa378bfcee71f69ed241b8e4a",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.dreamwaver_posi",
+      "role": "dreamweaver",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/dreamwaver-posi.mp3",
+      "newPath": "public/assets/sound/sfx/dreamwaver-posi.mp3",
+      "skills": [
+        "outcome_positive"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 48480,
+      "sha256": "8a5af8caa8e086aa361990b4bae8466a5b7007d78d2c076895858d55359bc31c",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.dreamwaver_rope",
+      "role": "dreamweaver",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/dreamwaver-rope.mp3",
+      "newPath": "public/assets/sound/sfx/dreamwaver-rope.mp3",
+      "skills": [
+        "basic"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 26112,
+      "sha256": "576d988843327dd1b94275be3226b1aba869feaaf254ceddc2f8f26ea9989e38",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.druid_transform_treant",
+      "role": "druid",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/druid-transform-treant.mp3",
+      "newPath": "public/assets/sound/sfx/druid-transform-treant.mp3",
+      "skills": [
+        "dru_transform",
+        "dru_form_treant"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 29184,
+      "sha256": "d18266136fc2778c754c4028262e7ed09cc02c8dde08c8bd967e3a634106a0e8",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.druid_transform_wolf",
+      "role": "druid",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/druid-transform-wolf.mp3",
+      "newPath": "public/assets/sound/sfx/druid-transform-wolf.mp3",
+      "skills": [
+        "dru_transform",
+        "dru_form_wolf"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 150528,
+      "sha256": "10b10f41a562aa6752feb3c7de9855896343ccd1d22b4aeca0b626da143fe239",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.druid_treant_action",
+      "role": "druid",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/druid-treant-action.mp3",
+      "newPath": "public/assets/sound/sfx/druid-treant-action.mp3",
+      "skills": [
+        "treant_basic",
+        "dru_summon_treant"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 23040,
+      "sha256": "b185799bfa0d28def0d563e91dccb23b465120f91bde33d2d0a8389afaae9e3d",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.druid_wolf_action_short",
+      "role": "druid",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/druid-wolf-action-short.mp3",
+      "newPath": "public/assets/sound/sfx/druid-wolf-action-short.mp3",
+      "skills": [
+        "wolf_summon"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 25005,
+      "sha256": "973cb5bb9331b1099a64b1c63a812977bf7cdb7816ecbcc51a6896bf72d2e748",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.druid_wolf_action",
+      "role": "druid",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/druid-wolf-action.mp3",
+      "newPath": "public/assets/sound/sfx/druid-wolf-action.mp3",
+      "skills": [
+        "werewolf_basic",
+        "dru_summon_wolf"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 55680,
+      "sha256": "df63fe142c6aa9d50e95f4c64154905531d299da58544e6ae8174e682aefc00a",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.fight",
+      "role": "archer",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/fight.mp3",
+      "newPath": "public/assets/sound/sfx/fight.mp3",
+      "skills": [
+        "a_rain"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 56842,
+      "sha256": "8d8af6ef366df84a27209260f8722b094191b72742832971fe4a62c13ca57bfc",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.Gladitor_back_2",
+      "role": "gladiator",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/Gladitor-back-2.mp3",
+      "newPath": "public/assets/sound/sfx/Gladitor-back-2.mp3",
+      "skills": [
+        "arena_exit"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 297840,
+      "sha256": "04aa4e72d6006110d707ec3bac8cde55cad6070290fa80cdff2fae787ed715c9",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.glass",
+      "role": "alchemist",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/glass.mp3",
+      "newPath": "public/assets/sound/sfx/glass.mp3",
+      "skills": [
+        "basic",
+        "alc_flask"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 10560,
+      "sha256": "1323ea197de83c85c9e4f3576219af4e7fcd4d7381bb23b2704740b1d4abd8bc",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.healing",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/healing.mp3",
+      "newPath": "public/assets/sound/sfx/healing.mp3",
+      "skills": [
+        "warrior:w_shield",
+        "paladin:pal_glory",
+        "paladin:pal_grace",
+        "mage:m_drain",
+        "bard:b_heal"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 81084,
+      "sha256": "c917467401e7f734803bafc46e41cfbf55838e119a5e1f27f2db5fd87b1497e8",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.mage_basic_short",
+      "role": "mage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/mage-basic-short.mp3",
+      "newPath": "public/assets/sound/sfx/mage-basic-short.mp3",
+      "skills": [
+        "unused_variant"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 53805,
+      "sha256": "7a01ff6f602e0ca48941392a8cb85ffc3fa02d4844899aa5d0adced1ded839b8",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.mage_basic",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/mage-basic.mp3",
+      "newPath": "public/assets/sound/sfx/mage-basic.mp3",
+      "skills": [
+        "mage:basic",
+        "onmyoji:basic"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 257280,
+      "sha256": "034c62f28fc94fde1c62d2c64b03ca05256b76531c0daae843d427b96ec1576f",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.mage_skill_1",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/mage-skill-1.mp3",
+      "newPath": "public/assets/sound/sfx/mage-skill-1.mp3",
+      "skills": [
+        "mage:m_blast",
+        "onmyoji:onm_talisman",
+        "onmyoji:onm_all_talismans"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 206471,
+      "sha256": "f349c87caca6779c8cc2aa6fb1e8f1d23b70fb31b573e01e0b052fa3408aabb9",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.mage_skill_2",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/mage-skill-2.mp3",
+      "newPath": "public/assets/sound/sfx/mage-skill-2.mp3",
+      "skills": [
+        "mage:m_drain",
+        "onmyoji:onm_detonate"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 259134,
+      "sha256": "797c65f7fb3b29b3ca087b36e12a839cf91456be675e223bd5da01220f6b07ce",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.parry",
+      "role": "samurai",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/parry.mp3",
+      "newPath": "public/assets/sound/sfx/parry.mp3",
+      "skills": [
+        "sa_parry",
+        "sa_counter"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 55170,
+      "sha256": "fa9362b07f04f98b9589192ebd3d7ea5efd4182ce05bebb90cfe59c8816002d8",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_attack",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage-attack.mp3",
+      "newPath": "public/assets/sound/sfx/sage-attack.mp3",
+      "skills": [
+        "basic"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 41280,
+      "sha256": "e704755b29f694248fba9663d1f6f10c714d52d5ae0488ba1b2548ccf576f10e",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_gear",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage-gear.mp3",
+      "newPath": "public/assets/sound/sfx/sage-gear.mp3",
+      "skills": [
+        "unused_variant"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 163004,
+      "sha256": "5904c77d3c6eecd06bf4edb359954b3efd23eb8e522e32a1ba131446797852cb",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_skill1_1",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage-skill1-1.mp3",
+      "newPath": "public/assets/sound/sfx/sage-skill1-1.mp3",
+      "skills": [
+        "sge_deduce"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 321024,
+      "sha256": "a494d195ba2e77df853ad6f897854bced13a114897c37fd01413ab90ace89af8",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_skill1_2",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage-skill1-2.mp3",
+      "newPath": "public/assets/sound/sfx/sage-skill1-2.mp3",
+      "skills": [
+        "sge_deduce"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 40960,
+      "sha256": "532c12c80f5180bc871d838c6d85a45ed6a09f8e82a4f04c570d92ad2282b12e",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_skill2",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage-skill2.mp3",
+      "newPath": "public/assets/sound/sfx/sage-skill2.mp3",
+      "skills": [
+        "sge_induce"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 95434,
+      "sha256": "e589b621f1a60abe3a8f27ca1d561f11789426715dd30f02a4d303b6270065ed",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_cal",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage_cal.mp3",
+      "newPath": "public/assets/sound/sfx/sage_cal.mp3",
+      "skills": [
+        "sge_equation"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 349440,
+      "sha256": "39a98376388da7e6764f2940872169403a55c4e27ab01006c857c3c7e477413b",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_func",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage_func.mp3",
+      "newPath": "public/assets/sound/sfx/sage_func.mp3",
+      "skills": [
+        "sge_equation"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 165888,
+      "sha256": "0fe4d27b74c61a305bf7fb305afede6f8e7c8d327046148bd9298f68c7bae9bb",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_laser",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage_laser.mp3",
+      "newPath": "public/assets/sound/sfx/sage_laser.mp3",
+      "skills": [
+        "sage:sge_equation",
+        "stargazer:basic"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 38705,
+      "sha256": "74e3ef60198a7ea2002f038fa9068dee62bebfe0e4a5d7ad3f761873fc9038b6",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_pong",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage_pong.mp3",
+      "newPath": "public/assets/sound/sfx/sage_pong.mp3",
+      "skills": [
+        "basic",
+        "sge_induce",
+        "sge_equation"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 76320,
+      "sha256": "dd78edd892134f496abf1cf4ef5b06b84756d755192012dacb95aea4121b3ea9",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sage_snap",
+      "role": "sage",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sage_snap.mp3",
+      "newPath": "public/assets/sound/sfx/sage_snap.mp3",
+      "skills": [
+        "sge_equation"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 35108,
+      "sha256": "7dafd2c760717367d3184facab898b1cefc6efe13c38b25446da9fbfcba24153",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.samurai_skill",
+      "role": "samurai",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/samurai-skill.mp3",
+      "newPath": "public/assets/sound/sfx/samurai-skill.mp3",
+      "skills": [
+        "sa_cut"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 257280,
+      "sha256": "af51d01760531f08cede2a8e03748071093779ef8321a09df769fa9f7f56d9aa",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.samurai_skill2_intro",
+      "role": "samurai",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/samurai-skill2-intro.mp3",
+      "newPath": "public/assets/sound/sfx/samurai-skill2-intro.mp3",
+      "skills": [
+        "sa_tsubame"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 68160,
+      "sha256": "a3b2bc7760b3e26108c9326ae6fd4a3049069486325e57f8cea72bbfbbed1a27",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.stargazer_confir",
+      "role": "stargazer",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/stargazer-confir.mp3",
+      "newPath": "public/assets/sound/sfx/stargazer-confir.mp3",
+      "skills": [
+        "sg_observe"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 161280,
+      "sha256": "8965d5aed13c1406d0c432797d0aace6c800067fd5a5630aff26f6f7cb1b07e2",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.stargazer_obv",
+      "role": "stargazer",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/stargazer-obv.mp3",
+      "newPath": "public/assets/sound/sfx/stargazer-obv.mp3",
+      "skills": [
+        "sg_observe"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 38400,
+      "sha256": "13b5a83c560afaceac65387de803335f775003950eb6a8c12acffaaeafb8b520",
+      "isShared": false,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.swoosh",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/swoosh.mp3",
+      "newPath": "public/assets/sound/sfx/swoosh.mp3",
+      "skills": [
+        "archer:a_shot",
+        "alchemist:alc_flask",
+        "dreamweaver:basic"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 33792,
+      "sha256": "0681e6f903496c04fd661b3f44b09132a2555aed5bffd115356c75ea73bceda8",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sword_slash_heavy",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sword-slash-heavy.mp3",
+      "newPath": "public/assets/sound/sfx/sword-slash-heavy.mp3",
+      "skills": [
+        "warrior:w_strike",
+        "assassin:s_stab",
+        "gladiator:g_sacrifice",
+        "samurai:sa_tsubame"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 50688,
+      "sha256": "2e4742e14585772e8f0c2ea0834150df95f0c973f97b540a88370e109b0135e5",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    },
+    {
+      "assetId": "sfx.sword_slash_light",
+      "role": "shared",
+      "category": "sfx",
+      "originalPath": "public/assets/sound/sfx/sword-slash-light.mp3",
+      "newPath": "public/assets/sound/sfx/sword-slash-light.mp3",
+      "skills": [
+        "warrior:basic",
+        "paladin:basic",
+        "assassin:basic",
+        "gladiator:basic",
+        "samurai:basic",
+        "stargazer:basic"
+      ],
+      "sourceType": "local",
+      "format": "mp3",
+      "sizeBytes": 147456,
+      "sha256": "ca772bf2e8742b0644062f3b1e7a9f03344a3b1c9b5546d01d7d21cb9ae708db",
+      "isShared": true,
+      "missingOriginal": false,
+      "needsRepair": false,
+      "repairNote": null,
+      "licenseStatus": "原始專案自有素材（待確認外部生成／授權紀錄）"
+    }
+  ]
+}

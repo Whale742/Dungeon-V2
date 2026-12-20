@@ -1,0 +1,1062 @@
+{
+  "generatedAt": "2026-12-20T14:08:01.834Z",
+  "sourceRepo": "https://github.com/Whale742/dungeon.git",
+  "sourceBranch": "main",
+  "sourceCommit": "70243eadd5a9265312f4c29d0e08aedb66de6bcd",
+  "totalRoles": 15,
+  "totalExclusiveEquipments": 47,
+  "roles": [
+    {
+      "id": "warrior",
+      "zhName": "戰士",
+      "enName": "Warrior",
+      "damageType": "phys",
+      "baseStats": {
+        "hp": 120,
+        "atk": 8,
+        "def": 12
+      },
+      "portrait": "public/assets/characters/portraits/Warrior.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "基本斬擊",
+          "cd": 0
+        },
+        {
+          "id": "w_strike",
+          "name": "堅定斬擊",
+          "cd": 0
+        },
+        {
+          "id": "w_shield",
+          "name": "壁壘守護",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_warrior",
+        "name": "堅盾戰意",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "w_sword",
+          "name": "鋼鐵聖劍",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "w_thorn_shield",
+          "name": "荊棘重盾",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "w_armor",
+          "name": "荊棘重鎧",
+          "unique": false,
+          "hasIcon": false
+        },
+        {
+          "id": "w_greatsword",
+          "name": "雙手劍",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/warrior",
+      "moduleDir": "server/modules/roles/warrior",
+      "presentationDir": "public/js/presentation/roles/warrior",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "mage",
+      "zhName": "法師",
+      "enName": "Mage",
+      "damageType": "mag",
+      "baseStats": {
+        "hp": 80,
+        "atk": 15,
+        "def": 0
+      },
+      "portrait": "public/assets/characters/portraits/Mage.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "微光魔力",
+          "cd": 0
+        },
+        {
+          "id": "m_blast",
+          "name": "奧術爆破",
+          "cd": 2
+        },
+        {
+          "id": "m_drain",
+          "name": "生命汲取",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_mage",
+        "name": "魔力共鳴",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "m_wand",
+          "name": "虛空魔杖",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "m_amulet",
+          "name": "大魔導護符",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "m_robe",
+          "name": "嗜血法袍",
+          "unique": false,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/mage",
+      "moduleDir": "server/modules/roles/mage",
+      "presentationDir": "public/js/presentation/roles/mage",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "archer",
+      "zhName": "弓箭手",
+      "enName": "Archer",
+      "damageType": "phys",
+      "baseStats": {
+        "hp": 80,
+        "atk": 14,
+        "def": 2
+      },
+      "portrait": "public/assets/characters/portraits/Archer.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "基本箭矢",
+          "cd": 0
+        },
+        {
+          "id": "a_rain",
+          "name": "封鎖箭雨（物理群攻）",
+          "cd": 1
+        },
+        {
+          "id": "a_shot",
+          "name": "標記射擊（魔法）",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_archer",
+        "name": "疾風步法",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "a_bow",
+          "name": "破甲獵弓",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "a_cloak",
+          "name": "靈巧披風",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "a_archangel_bow",
+          "name": "大天使重弓",
+          "unique": false,
+          "hasIcon": false
+        },
+        {
+          "id": "a_crossbow",
+          "name": "改良型重弩",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/archer",
+      "moduleDir": "server/modules/roles/archer",
+      "presentationDir": "public/js/presentation/roles/archer",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "assassin",
+      "zhName": "刺客",
+      "enName": "Assassin",
+      "damageType": "phys",
+      "baseStats": {
+        "hp": 50,
+        "atk": 16,
+        "def": 0
+      },
+      "portrait": "public/assets/characters/portraits/Assassin.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "雙匕切削",
+          "cd": 0
+        },
+        {
+          "id": "s_stab",
+          "name": "暗影刺殺",
+          "cd": 1
+        },
+        {
+          "id": "s_smoke",
+          "name": "暗影爆襲",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_assassin",
+        "name": "絕命處決",
+        "type": "ACTIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "s_blade",
+          "name": "染毒刺刃",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "s_armor",
+          "name": "暗影皮甲",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "s_boots",
+          "name": "赫米斯之靴",
+          "unique": false,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/assassin",
+      "moduleDir": "server/modules/roles/assassin",
+      "presentationDir": "public/js/presentation/roles/assassin",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "bard",
+      "zhName": "吟遊詩人",
+      "enName": "Bard",
+      "damageType": "mag",
+      "baseStats": {
+        "hp": 70,
+        "atk": 9,
+        "def": 4
+      },
+      "portrait": "public/assets/characters/portraits/Bard.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "音波震盪",
+          "cd": 0
+        },
+        {
+          "id": "b_heal",
+          "name": "治癒頌歌",
+          "cd": 1
+        },
+        {
+          "id": "b_buff",
+          "name": "狂熱協奏",
+          "cd": 1
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_bard",
+        "name": "撫慰樂章",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "b_harp",
+          "name": "精靈木豎琴",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "b_robe",
+          "name": "祝福絲綢袍",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "b_violin",
+          "name": "妖精木提琴",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/bard",
+      "moduleDir": "server/modules/roles/bard",
+      "presentationDir": "public/js/presentation/roles/bard",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "alchemist",
+      "zhName": "鍊金術士",
+      "enName": "Alchemist",
+      "damageType": "mag",
+      "baseStats": {
+        "hp": 70,
+        "atk": 10,
+        "def": 3
+      },
+      "portrait": "public/assets/characters/portraits/Alchemist.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "強酸腐蝕瓶",
+          "cd": 0
+        },
+        {
+          "id": "alc_flask",
+          "name": "不穩定試劑瓶",
+          "cd": 0
+        },
+        {
+          "id": "alc_fate",
+          "name": "命運煉成試劑",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_alchemist",
+        "name": "高產萃取",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "alc_flask",
+          "name": "賢者燒瓶",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "alc_robe",
+          "name": "防護生化袍",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "alc_burette",
+          "name": "精密滴管",
+          "unique": false,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/alchemist",
+      "moduleDir": "server/modules/roles/alchemist",
+      "presentationDir": "public/js/presentation/roles/alchemist",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "druid",
+      "zhName": "德魯伊",
+      "enName": "Druid",
+      "damageType": "phys",
+      "baseStats": {
+        "hp": 85,
+        "atk": 10,
+        "def": 6
+      },
+      "portrait": "public/assets/characters/portraits/Druid.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "自然打擊（人形態）",
+          "cd": 0
+        },
+        {
+          "id": "dru_transform",
+          "name": "形態轉變",
+          "cd": 0
+        },
+        {
+          "id": "dru_summon_treant",
+          "name": "召喚小樹精",
+          "cd": 0
+        },
+        {
+          "id": "dru_summon_wolf",
+          "name": "召喚幼狼",
+          "cd": 0
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_druid",
+        "name": "自在化形",
+        "type": "ACTIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "dru_amulet",
+          "name": "荒野守護符",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "dru_resonance",
+          "name": "自然共鳴",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "dru_beast",
+          "name": "野獸招喚",
+          "unique": false,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/druid",
+      "moduleDir": "server/modules/roles/druid",
+      "presentationDir": "public/js/presentation/roles/druid",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "paladin",
+      "zhName": "聖騎士",
+      "enName": "Paladin",
+      "damageType": "phys",
+      "baseStats": {
+        "hp": 90,
+        "atk": 8,
+        "def": 10
+      },
+      "portrait": "public/assets/characters/portraits/Paladin.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "神聖打擊",
+          "cd": 0
+        },
+        {
+          "id": "pal_glory",
+          "name": "榮耀讚歌",
+          "cd": 2
+        },
+        {
+          "id": "pal_grace",
+          "name": "代受恩典",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_paladin",
+        "name": "聖光庇護",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "pal_hammer",
+          "name": "晨曦誓約重錘",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "pal_cuirass",
+          "name": "受難代贖者聖鎧",
+          "unique": true,
+          "hasIcon": true
+        },
+        {
+          "id": "pal_banner",
+          "name": "庇護之光軍旗",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/paladin",
+      "moduleDir": "server/modules/roles/paladin",
+      "presentationDir": "public/js/presentation/roles/paladin",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "gladiator",
+      "zhName": "角鬥士",
+      "enName": "Gladiator",
+      "damageType": "phys",
+      "baseStats": {
+        "hp": 85,
+        "atk": 12,
+        "def": 5
+      },
+      "portrait": "public/assets/characters/portraits/Gladiator.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "鬥士斬擊",
+          "cd": 0
+        },
+        {
+          "id": "g_sacrifice",
+          "name": "血戰邀約",
+          "cd": 0
+        },
+        {
+          "id": "g_arena",
+          "name": "死鬥宣告",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_gladiator",
+        "name": "鬥技場之王",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "g_xiphos",
+          "name": "斯巴達破陣短劍",
+          "unique": true,
+          "hasIcon": true
+        },
+        {
+          "id": "g_cuirass",
+          "name": "染血的赤銅戰鎧",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "g_cingulum",
+          "name": "血砂角鬥士束帶",
+          "unique": false,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/gladiator",
+      "moduleDir": "server/modules/roles/gladiator",
+      "presentationDir": "public/js/presentation/roles/gladiator",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "stargazer",
+      "zhName": "觀星者",
+      "enName": "Stargazer",
+      "damageType": "mag",
+      "baseStats": {
+        "hp": 70,
+        "atk": 11,
+        "def": 2
+      },
+      "portrait": "public/assets/characters/portraits/Stargazer.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "星光引導",
+          "cd": 0
+        },
+        {
+          "id": "sg_observe",
+          "name": "天體觀測・深空探索",
+          "cd": 1
+        },
+        {
+          "id": "sg_clock",
+          "name": "星軌干涉・時計重塑",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_stargazer",
+        "name": "界外星圖",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "sg_cloak",
+          "name": "流浪占星師的斗篷",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "sg_watch",
+          "name": "赫密斯的星盤懷錶",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "sg_eye",
+          "name": "克卜勒的深空天眼",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/stargazer",
+      "moduleDir": "server/modules/roles/stargazer",
+      "presentationDir": "public/js/presentation/roles/stargazer",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "dreamweaver",
+      "zhName": "織夢術士",
+      "enName": "Dreamweaver",
+      "damageType": "mag",
+      "baseStats": {
+        "hp": 75,
+        "atk": 10,
+        "def": 3
+      },
+      "portrait": "public/assets/characters/portraits/Dreamweaver.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "恍惚編織",
+          "cd": 0
+        },
+        {
+          "id": "dw_butterfly",
+          "name": "清醒夢・薛丁格之蝶",
+          "cd": 2
+        },
+        {
+          "id": "dw_false_dream",
+          "name": "偽造殘夢",
+          "cd": 3
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_dreamweaver",
+        "name": "美夢成真",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "dw_spindle",
+          "name": "命運的紡錘",
+          "unique": true,
+          "hasIcon": true
+        },
+        {
+          "id": "dw_loom",
+          "name": "莫比烏斯的織機",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "dw_history",
+          "name": "偽史古卷",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/dreamweaver",
+      "moduleDir": "server/modules/roles/dreamweaver",
+      "presentationDir": "public/js/presentation/roles/dreamweaver",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "samurai",
+      "zhName": "武士",
+      "enName": "Samurai",
+      "damageType": "phys",
+      "baseStats": {
+        "hp": 80,
+        "atk": 13,
+        "def": 6
+      },
+      "portrait": "public/assets/characters/portraits/武士.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "普通攻擊",
+          "cd": 0
+        },
+        {
+          "id": "sa_cut",
+          "name": "一刀兩斷",
+          "cd": 1
+        },
+        {
+          "id": "sa_tsubame",
+          "name": "秘劍・燕返",
+          "cd": 0
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_samurai",
+        "name": "名刀鑑賞",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "sa_oboro",
+          "name": "名刀・朧月",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "sa_haori",
+          "name": "殘心羽織",
+          "unique": true,
+          "hasIcon": true
+        },
+        {
+          "id": "sa_murasame",
+          "name": "妖刀・村雨",
+          "unique": false,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/samurai",
+      "moduleDir": "server/modules/roles/samurai",
+      "presentationDir": "public/js/presentation/roles/samurai",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "sage",
+      "zhName": "智者",
+      "enName": "Sage",
+      "damageType": "phys",
+      "baseStats": {
+        "hp": 70,
+        "atk": 14,
+        "def": 0
+      },
+      "portrait": "public/assets/characters/portraits/智者.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "基礎演算",
+          "cd": 0
+        },
+        {
+          "id": "sge_deduce",
+          "name": "原子坍縮",
+          "cd": 1
+        },
+        {
+          "id": "sge_induce",
+          "name": "慣性取樣",
+          "cd": 1
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_sage",
+        "name": "守勢推演",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "sge_lens",
+          "name": "演算透鏡",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "sge_rule",
+          "name": "慣性計算尺",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "sge_template",
+          "name": "解題範本",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/sage",
+      "moduleDir": "server/modules/roles/sage",
+      "presentationDir": "public/js/presentation/roles/sage",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "augur",
+      "zhName": "卜者",
+      "enName": "Augur",
+      "damageType": "mag",
+      "baseStats": {
+        "hp": 70,
+        "atk": 10,
+        "def": 3
+      },
+      "portrait": "public/assets/characters/portraits/Augur.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "水晶折光",
+          "cd": 0
+        },
+        {
+          "id": "aug_bind",
+          "name": "命運繫結",
+          "cd": 1
+        },
+        {
+          "id": "aug_reckon",
+          "name": "命運清算・凶兆逆位",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_augur",
+        "name": "洞悉虛妄",
+        "type": "PASSIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "aug_amethyst",
+          "name": "無瑕紫晶球",
+          "unique": false,
+          "hasIcon": true
+        },
+        {
+          "id": "aug_gilded_box",
+          "name": "鎏金諭示牌盒",
+          "unique": true,
+          "hasIcon": true
+        },
+        {
+          "id": "aug_forbidden_tome",
+          "name": "禁忌厄運聖契",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/augur",
+      "moduleDir": "server/modules/roles/augur",
+      "presentationDir": "public/js/presentation/roles/augur",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    },
+    {
+      "id": "onmyoji",
+      "zhName": "陰陽師",
+      "enName": "Onmyoji",
+      "damageType": "mag",
+      "baseStats": {
+        "hp": 70,
+        "atk": 12,
+        "def": 0
+      },
+      "portrait": "public/assets/characters/portraits/Onmyoji.webp",
+      "skills": [
+        {
+          "id": "basic",
+          "name": "引符術",
+          "cd": 0
+        },
+        {
+          "id": "onm_talisman",
+          "name": "五鬼攝魂符",
+          "cd": 0
+        },
+        {
+          "id": "onm_detonate",
+          "name": "急急如律令・百符引爆",
+          "cd": 2
+        }
+      ],
+      "leaderSkill": {
+        "id": "leader_onmyoji",
+        "name": "萬符歸宗",
+        "type": "ACTIVE"
+      },
+      "exclusiveEquipments": [
+        {
+          "id": "onm_brush",
+          "name": "硃砂引靈筆",
+          "unique": true,
+          "hasIcon": true
+        },
+        {
+          "id": "onm_kariginu",
+          "name": "退魔水引狩衣",
+          "unique": true,
+          "hasIcon": true
+        },
+        {
+          "id": "onm_mirror",
+          "name": "八咫靈犀鏡",
+          "unique": true,
+          "hasIcon": true
+        }
+      ],
+      "docsDir": "docs/roles/onmyoji",
+      "moduleDir": "server/modules/roles/onmyoji",
+      "presentationDir": "public/js/presentation/roles/onmyoji",
+      "docsFiles": [
+        "overview.md",
+        "skills.md",
+        "passives.md",
+        "resources.md",
+        "leader-skill.md",
+        "equipment.md",
+        "interactions.md",
+        "presentation.md",
+        "sources.md",
+        "verification-cases.md"
+      ]
+    }
+  ]
+}

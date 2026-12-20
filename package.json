@@ -1,0 +1,15 @@
+{
+  "name": "dungeon-abyss-v2",
+  "version": "0.0.1-phase0",
+  "private": true,
+  "type": "module",
+  "description": "Dungeon Abyss 2.0 — Phase 0 Role Asset Archive & Clean Modular Architecture Initialization",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "verify:phase0": "node scripts/verify-phase0-archive.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

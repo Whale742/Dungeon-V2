@@ -1,0 +1,60 @@
+.battlefield-player-effects{position:fixed!important;inset:0;z-index:15000;pointer-events:none;background:transparent!important;overflow:hidden;color:var(--player-fx-color,#bcefff)}
+.battlefield-player-effects.battlefield-universe{background:#000!important}
+.battlefield-geometry{display:none}
+.battlefield-player-number{text-align:center}
+.battlefield-group-splash{position:absolute;translate:-50% -50%;object-fit:contain;pointer-events:none}
+.battlefield-hit-host{position:absolute;width:100px;height:100px;transform:translate(-50%,-50%);pointer-events:none}
+.battlefield-hit-host .archer-arrow-impact{animation:player-arrow-impact .3s ease-out both}
+@keyframes player-arrow-impact{from{opacity:0;scale:.35}20%{opacity:.9;scale:1}to{opacity:0;scale:1.6}}
+.battlefield-projectile{position:absolute;transform:translate(-50%,-50%);width:70px;height:4px;background:currentColor;box-shadow:0 0 8px currentColor}
+.battlefield-rain-field{position:absolute;inset:auto;height:145px;transform:translate(-50%,-50%)}
+.battlefield-rain-field .archer-falling-arrow{height:var(--rain-arrow-length,95px);top:calc(50% - var(--rain-arrow-length,95px))}
+.battlefield-arrow-rain[data-reduced-motion=true] .archer-falling-arrow:before{display:none}
+.battlefield-projectile:has(.presentation-ammo-arrow){width:86px;height:86px;background:transparent;box-shadow:none}
+.battlefield-projectile.bottle{width:24px;height:38px;background:none;box-shadow:none}
+.battlefield-projectile.arrow{width:120px;height:120px;background:none;box-shadow:none}
+.archer-projectile-art{width:100%;height:100%;object-fit:contain;transform:rotate(-119deg)}
+.battlefield-rain-field .archer-falling-arrow:has(img){width:calc(var(--rain-arrow-length,95px)*.7)}
+.battlefield-rain-field .archer-falling-arrow:has(img):before{display:none}
+.battlefield-rain-field .archer-falling-arrow img{width:100%;height:100%;object-fit:contain;transform:rotate(-29deg)}
+.archer-painted-ground{position:absolute;left:50%;top:80%;width:clamp(70px,10vw,130px);height:110px;object-fit:contain;transform:translate(-50%,-50%)}
+.archer-painted-impact{width:100%;height:100%;object-fit:contain;animation:player-arrow-impact .26s ease-out both}
+.battlefield-trap-art{position:absolute;width:120px;height:120px;object-fit:contain;transform:translate(-50%,-50%)}
+.battlefield-projectile.healing,.battlefield-projectile.reagent{width:23px;height:23px;border-radius:50%;background:currentColor}
+.battlefield-first-bow{position:absolute;left:50%;bottom:0;width:min(68vw,560px);height:min(32vh,320px);object-fit:contain;object-position:center bottom;transform:translateX(-50%)}
+.battlefield-throw-hand{position:absolute;left:50%;bottom:0;width:min(65vw,320px);height:min(28vh,270px);object-fit:contain;object-position:center bottom;transform:translateX(-50%)}
+.battlefield-alchemy-mix{position:absolute;left:50%;bottom:3vh;width:min(85vw,380px);height:min(27vh,240px);transform:translateX(-50%)}
+.mix-hand{position:absolute;bottom:0;width:50%;height:85%;object-fit:contain}.mix-hand.left{left:0}.mix-hand.right{right:0}
+.mix-orb{position:absolute;left:25%;top:0;width:50%;height:55%;object-fit:contain}
+[data-mixture=failure] .mix-orb{filter:hue-rotate(225deg) saturate(.75)}
+.battlefield-projectile.bottle{width:65px;height:80px}
+.battlefield-projectile.healing,.battlefield-projectile.reagent{width:75px;height:75px;background:none;box-shadow:none;border-radius:0}
+.alchemy-projectile-art{width:100%;height:100%;object-fit:contain}
+.battlefield-role-art{position:absolute;width:clamp(85px,16vw,210px);height:clamp(85px,22vh,210px);object-fit:contain;transform:translate(-50%,-50%)}
+.battlefield-magazine{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%);display:flex;gap:14px;padding:15px;background:#132032dd;border-radius:8px}
+.battlefield-trap-note{position:absolute;left:50%;top:75%;transform:translateX(-50%);padding:8px 12px;border:1px solid #e8be72;background:#18212ded;color:#fef3c7;font-size:20px}
+.battlefield-trap-spikes{position:absolute;width:65px;height:28px;transform:translate(-50%,-50%);background:repeating-linear-gradient(70deg,transparent 0 10px,#a2bd92 11px 14px,transparent 15px 20px);border-bottom:2px solid #ddd39c}
+.battlefield-player-effects .skill-production-title{position:absolute;top:max(25px,env(safe-area-inset-top));left:50%;right:auto;width:85%;transform:translateX(-50%);color:#e8d8b0;font-size:clamp(14px,2vw,17px);max-width:85%;white-space:normal;text-align:center}
+.battlefield-player-effects[data-action-id=basic] .skill-production-title{display:none}
+.battlefield-player-effects .samurai-world{background:transparent}
+.battlefield-player-effects .samurai-player,.battlefield-player-effects .samurai-boss{visibility:hidden}
+.battlefield-parry{border-color:#d7f4ff!important;box-shadow:0 0 25px #86cfff!important}
+.battlefield-parry:after{content:'╳';position:absolute;inset:0;color:#e0f7ff;font-size:64px;text-align:center;line-height:64px}
+.phase5-art{position:absolute;width:clamp(90px,18vw,240px);height:clamp(90px,24vh,240px);object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
+.phase5-art.phase5-paper{width:clamp(32px,5vw,64px);height:clamp(52px,9vh,100px)}
+.phase5-art.phase5-decree{width:120px;height:140px}
+.phase5-art.phase5-roots{width:clamp(110px,20vw,255px);height:clamp(130px,27vh,270px)}
+.phase5-art.phase5-spark{width:clamp(60px,10vw,120px);height:clamp(60px,14vh,120px)}
+.phase5-art.phase5-link{width:140px;height:60px}
+.phase5-art.phase5-triumph{width:100px;height:80px}
+.phase5-paper[data-element=blind]{filter:drop-shadow(0 0 8px #ef4444)}
+.phase5-paper[data-element=seal]{filter:drop-shadow(0 0 8px #ef4444)}
+.phase5-paper[data-element=corrode]{filter:drop-shadow(0 0 8px #facc15)}
+.phase5-paper[data-element=confuse]{filter:drop-shadow(0 0 8px #c084fc)}
+.phase5-paper[data-element=drain]{filter:drop-shadow(0 0 8px #ffffff)}
+.phase5-art.phase5-companion{width:80px;height:80px;border-radius:12px}
+.phase5-augur .shade,.phase5-augur .orb-caption,.phase5-augur .caption{display:none}
+.phase5-augur-anchor{position:absolute;width:0;height:0;pointer-events:none}
+.phase5-augur-anchor .omen-mark{left:-24px;top:-50px;width:48px;height:72px}
+
+.battlefield-outcome-note{top:max(60px,10vh);width:max-content;max-width:85vw;box-sizing:border-box;font-size:clamp(12px,1.5vw,16px);text-align:center}
