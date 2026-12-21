@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dungeon Abyss 2.0 — 深淵公會大廳展示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="phase-recruitment">
+  <!-- Main 2D Cinematic Viewport -->
+  <div class="viewport-stage" id="viewportStage">
+    <!-- 2D Spatial Camera World (200vw x 200vh):
+         (0, 100vh)  = Guild Desk (Recruitment Notice)
+         (0, 0)      = Grand Guild Hall (Lobby)
+         (100vw, 0)  = Hall of Heroes (15-Class Roster Scene — Rightward Pan) -->
+    <div class="camera-rig" id="cameraRig">
+      <!-- CELL (0, 0): Grand Abyssal Guild Hall (16:9 locked coordinate canvas) -->
+      <section class="scene-frame scene-lobby" aria-label="深淵公會大廳場景">
+        <div class="scene-aspect-box" id="lobbyAspectBox">
+          <img
+            class="scene-bg-img"
+            src="../assets/lobby/lobby-hall.jpg"
+            alt="深淵公會大廳：左側遠征作戰桌、中央深淵秘門、右側英靈碑廊"
+          />
+
+          <!-- Ambient lighting blooms synced to the painted light sources -->
+          <div class="ambient-glow ambient-glow--table" aria-hidden="true"></div>
+          <div class="ambient-glow ambient-glow--gate" aria-hidden="true"></div>
+          <div class="ambient-glow ambient-glow--codex" aria-hidden="true"></div>
+
+          <!-- CUTOUT OBJECT BUTTON 1: Expedition War Table (新建房間) -->
+          <button
+            type="button"
+            class="scene-object-btn obj-create"
+            id="hotspotCreate"
+            data-action="create"
+            aria-label="新建房間：點擊遠征作戰桌以開啟新冒險"
+          >
+            <img
+              class="scene-object-img"
+              src="../assets/lobby/obj-war-table.png"
+              alt=""
+              draggable="false"
+            />
+            <span class="object-hit-mask" aria-hidden="true"></span>
+            <span class="object-caption">
+              <span class="caption-title">新建房間</span>
+              <span class="caption-sub">遠征作戰桌</span>
+            </span>
+          </button>
+
+          <!-- CUTOUT OBJECT BUTTON 2: Abyssal Dungeon Gate (加入房間) -->
+          <button
+            type="button"
+            class="scene-object-btn obj-join"
+            id="hotspotJoin"
+            data-action="join"
+            aria-label="加入房間：點擊深淵秘門並輸入 6 位房號"
+          >
+            <img
+              class="scene-object-img"
+              src="../assets/lobby/obj-abyssal-gate.png"
+              alt=""
+              draggable="false"
+            />
+            <span class="object-hit-mask" aria-hidden="true"></span>
+            <span class="object-caption">
+              <span class="caption-title">加入房間</span>
+              <span class="caption-sub">深淵秘門</span>
+            </span>
+          </button>
+
+          <!-- CUTOUT OBJECT BUTTON 3: Hall of Heroes Codex Alcove (角色一覽 -> 向右運鏡) -->
+          <button
+            type="button"
+            class="scene-object-btn obj-roster"
+            id="hotspotRoster"
+            data-action="roster"
+            aria-label="角色一覽：點擊英靈碑廊向右運鏡進入英靈殿堂"
+          >
+            <img
+              class="scene-object-img"
+              src="../assets/lobby/obj-hero-codex.png"
+              alt=""
+              draggable="false"
+            />
+            <span class="object-hit-mask" aria-hidden="true"></span>
+            <span class="object-caption">
+              <span class="caption-title">角色一覽</span>
+              <span class="caption-sub">英靈碑廊</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CELL (100vw, 0): Hall of Heroes — Dedicated Full-Screen Class Roster Scene -->
+      <section class="scene-frame scene-roster" id="rosterScene" aria-label="英靈殿堂 · 十五職業一覽">
+        <div class="scene-aspect-box roster-bg-box" id="rosterBgBox">
+          <img
+            class="scene-bg-img"
+            src="../assets/lobby/roster-hall.jpg"
+            alt="深淵英靈殿堂石室場景"
+          />
+          <div class="roster-spotlight" aria-hidden="true"></div>
+        </div>
+
+        <div class="roster-scene-overlay">
+          <header class="roster-topbar">
+            <div class="roster-topbar-left">
+              <button
+                type="button"
+                class="abyss-ui-btn abyss-ui-btn--secondary roster-back-btn"
+                id="btnBackToLobby"
+              >
+                <span>返回公會大廳</span>
+              </button>
+              <div class="roster-heading-block">
+                <h2 class="roster-scene-title">英靈殿堂 · 十五職業一覽</h2>
+                <p class="roster-scene-sub">封存原畫立繪、基礎三圍、Phase 0.5 正式技能與專屬裝備典藏</p>
+              </div>
+            </div>
+
+            <div class="roster-topbar-right">
+              <span class="roster-counter" id="rosterCounter">01 / 15</span>
+            </div>
+          </header>
+
+          <div class="roster-stage-grid">
+            <!-- Left: Staggered 15-Class Honeycomb Matrix (GDD §3.3 DEC-23) -->
+            <div class="roster-honeycomb-col">
+              <div class="honeycomb-grid" id="honeycombGrid" role="listbox" aria-label="十五個職業列表"></div>
+            </div>
+
+            <!-- Center: Monumental Full-Body Standing Illustration Showcase -->
+            <div class="roster-hero-col">
+              <div class="hero-stage-card">
+                <div class="hero-illust-stage" id="heroIllustStage">
+                  <div class="hero-back-aura" aria-hidden="true"></div>
+                  <div class="hero-floor-pedestal" aria-hidden="true"></div>
+                  <img
+                    id="detailIllustration"
+                    class="hero-illust-img"
+                    src="../../public/assets/characters/illustration/coming%20soon.png"
+                    alt="未知職業剪影"
+                  />
+                  <div class="hero-mystery-overlay" id="heroMysteryOverlay">
+                    <span class="mystery-qmark" aria-hidden="true">?</span>
+                    <span class="mystery-badge" id="mysteryBadgeText">SELECT A CLASS</span>
+                  </div>
+                </div>
+                <div class="hero-identity-strip">
+                  <div class="detail-title-row">
+                    <h3 class="detail-name" id="detailName">請選擇職業</h3>
+                    <span class="detail-en" id="detailEnName">Select a Class</span>
+                    <span class="dmg-tag" id="detailDmgType">未選擇</span>
+                  </div>
+                  <p class="detail-lore" id="detailLore"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: 9-Sliced Bronze Dossier (Stats, Formal Skills, Exclusive Equipment) -->
+            <aside class="abyss-ui-panel roster-dossier-col" aria-label="職業詳細規格">
+              <div class="dossier-section">
+                <h4 class="detail-section-title">基礎三圍</h4>
+                <div class="stat-bars" id="detailStatBars"></div>
+              </div>
+
+              <div class="dossier-section">
+                <h4 class="detail-section-title">正式技能（無隊長技）</h4>
+                <ul class="skill-list" id="detailSkillList"></ul>
+              </div>
+
+              <div class="dossier-section">
+                <h4 class="detail-section-title">專屬裝備圖鑑</h4>
+                <div class="equip-slot-grid" id="detailEquipGrid"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Atmospheric Transition Seams (Horizontal: Desk <-> Lobby, Vertical: Lobby <-> Roster) -->
+      <div class="camera-seam-fog camera-seam-fog--horizontal" aria-hidden="true"></div>
+      <div class="camera-seam-fog camera-seam-fog--vertical" aria-hidden="true"></div>
+
+      <!-- CELL (0, 100vh): Guild Master's Carved Dark Oak Desk (Recruitment Notice backdrop) -->
+      <section class="scene-frame scene-desk" aria-label="公會木桌與燭光背景">
+        <div class="scene-aspect-box" id="deskAspectBox">
+          <img
+            class="scene-bg-img"
+            src="../assets/lobby/guild-desk.jpg"
+            alt="深淵公會暗橡木書桌、燃燒的黃銅燭台與鴉羽筆"
+          />
+          <div class="desk-candle-flicker" aria-hidden="true"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Ambient Dust & Ember Particles Canvas (2D Camera Velocity Parallax) -->
+    <canvas class="particles-canvas" id="particlesCanvas" aria-hidden="true"></canvas>
+
+    <!-- Subtle Vignette -->
+    <div class="cinematic-vignette" aria-hidden="true"></div>
+
+    <!-- STAGE 1 OVERLAY: Parchment Recruitment Notice (招募令) -->
+    <div class="recruitment-overlay" id="recruitmentOverlay" role="dialog" aria-modal="true" aria-labelledby="charterHeading">
+      <div class="parchment-carrier" id="parchmentCarrier">
+        <img
+          class="parchment-bg"
+          src="../assets/lobby/parchment-scroll.png"
+          alt=""
+          aria-hidden="true"
+        />
+
+        <div class="parchment-content">
+          <div class="charter-crest" aria-hidden="true">
+            <svg viewBox="0 0 64 24" width="64" height="24" fill="none">
+              <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.2" />
+              <polygon points="32,3 40,12 32,21 24,12" stroke="currentColor" stroke-width="1.4" />
+              <circle cx="32" cy="12" r="2.2" fill="currentColor" />
+              <line x1="42" y1="12" x2="62" y2="12" stroke="currentColor" stroke-width="1.2" />
+            </svg>
+          </div>
+
+          <h1 class="charter-title" id="charterHeading">深淵探索招募令</h1>
+          <p class="charter-subtitle">DUNGEON ABYSS II · 遠征公會契約書</p>
+
+          <p class="charter-body">
+            凡踏入黑鐵長廊者，毋須過往名冊，亦不問出身來歷。<br />
+            憑六位秘紋房號集結一至四位同行者，共赴未知深淵。<br />
+            請於下方墨線署下此行代號，蓋印後方可抬首入殿。
+          </p>
+
+          <form class="charter-form" id="charterForm" novalidate>
+            <label class="charter-label" for="adventurerNameInput">冒險者署名</label>
+            <div class="ink-input-row">
+              <input
+                type="text"
+                id="adventurerNameInput"
+                class="ink-input"
+                maxlength="14"
+                autocomplete="off"
+                placeholder="請輸入代號（例如：灰燼守望者）"
+                required
+              />
+              <button type="button" class="quill-random-btn" id="btnRandomName" title="隨機擬定冒險者代號">
+                羽筆擬名
+              </button>
+            </div>
+            <p class="charter-error" id="charterError" role="alert" aria-live="polite"></p>
+
+            <div class="charter-submit-wrap">
+              <button type="submit" class="abyss-ui-btn abyss-ui-btn--primary charter-submit-btn" id="btnSignCharter">
+                <span>簽署並蓋印入會</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="charter-footer-note">
+            <span>無帳號制 · 即開即玩</span>
+            <span>十五職皆可擇一隨行</span>
+          </div>
+
+          <!-- Crimson Wax Seal Stamp Layer -->
+          <div class="wax-seal-rig" id="waxSealRig" aria-hidden="true">
+            <span class="wax-impact-ring"></span>
+            <img class="wax-seal-img" src="../assets/lobby/wax-seal.png" alt="深淵公會火漆印章" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 2 OVERLAY: Lobby Top HUD & Bottom Hint (visible only in Lobby) -->
+    <header class="lobby-hud" id="lobbyHud" aria-label="公會大廳資訊列">
+      <div class="hud-left">
+        <div class="hud-badge">
+          <img class="hud-seal-mini" src="../assets/lobby/wax-seal.png" alt="" aria-hidden="true" />
+          <div class="hud-identity">
+            <span class="hud-game-name">Dungeon Abyss 2.0</span>
+            <span class="hud-adventurer">署名冒險者：<strong id="hudPlayerName">無名旅人</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="hud-actions" aria-label="大廳快捷操作">
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" id="btnReplayIntro">
+          <span>重看招募令</span>
+        </button>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" id="btnToggleAudio" aria-pressed="true">
+          <span>音效：開</span>
+        </button>
+        <a class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" href="../gui-lab/index.html">
+          <span>GUI Lab</span>
+        </a>
+      </nav>
+    </header>
+
+    <footer class="lobby-guide-bar" id="lobbyGuideBar" aria-live="polite">
+      <span>滑過或點選場景物件進入：</span>
+      <button type="button" class="guide-link" data-trigger="create">遠征作戰桌（新建房間）</button>
+      <button type="button" class="guide-link" data-trigger="join">深淵秘門（加入房間）</button>
+      <button type="button" class="guide-link" data-trigger="roster">英靈碑廊（向右進入角色一覽）</button>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: Create Room (新建房間) -->
+  <div class="modal-backdrop" id="modalCreate" hidden role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle">
+    <div class="abyss-ui-panel modal-panel modal-panel--compact">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="modalCreateTitle">遠征作戰桌 · 新建房間</h2>
+          <p class="modal-sub">獨立六位英數房號實例（無帳號制，保存 7 天）</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
+      </div>
+
+      <div class="room-code-stage">
+        <span class="room-code-label">本次遠征房號</span>
+        <div class="room-code-slots" id="generatedRoomSlots" aria-label="產生的 6 位房號"></div>
+        <div class="room-code-tools">
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-mini-btn" id="btnCopyRoomCode">
+            <span>複製房號</span>
+          </button>
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-mini-btn" id="btnRerollRoomCode">
+            <span>重擲房號</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="party-preview">
+        <div class="party-slot is-host">
+          <span class="party-seat">席次 I · 房主</span>
+          <strong id="createHostName">冒險者</strong>
+        </div>
+        <div class="party-slot">
+          <span class="party-seat">席次 II</span>
+          <span>等待同行者加入</span>
+        </div>
+        <div class="party-slot">
+          <span class="party-seat">席次 III</span>
+          <span>等待同行者加入</span>
+        </div>
+        <div class="party-slot">
+          <span class="party-seat">席次 IV</span>
+          <span>等待同行者加入</span>
+        </div>
+      </div>
+
+      <p class="modal-status-msg" id="createRoomMsg" aria-live="polite"></p>
+
+      <div class="modal-footer">
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
+          <span>返回大廳</span>
+        </button>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn" id="btnConfirmCreateRoom">
+          <span>進入選角備戰</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Join Room (加入房間) -->
+  <div class="modal-backdrop" id="modalJoin" hidden role="dialog" aria-modal="true" aria-labelledby="modalJoinTitle">
+    <div class="abyss-ui-panel modal-panel modal-panel--compact">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="modalJoinTitle">深淵秘門 · 加入房間</h2>
+          <p class="modal-sub">輸入同行者分享的 6 位英數混合房號</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
+      </div>
+
+      <form id="joinRoomForm" class="join-form" novalidate>
+        <div class="join-slot-row" id="joinSlotRow" aria-label="6 位房號輸入格"></div>
+        <input
+          type="text"
+          id="joinCodeHiddenInput"
+          class="join-code-input"
+          maxlength="6"
+          autocomplete="off"
+          placeholder="輸入 6 位英數房號（例如：AB7K9M）"
+        />
+        <p class="modal-status-msg" id="joinRoomMsg" aria-live="polite"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
+            <span>返回大廳</span>
+          </button>
+          <button type="submit" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn">
+            <span>推開深淵秘門</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./lobby.js"></script>
+</body>
+</html>
