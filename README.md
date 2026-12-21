@@ -2,8 +2,8 @@
 
 多人合作回合制地下城 RPG **Dungeon Abyss 2.0** 的全新獨立專案。
 
-> **目前開發階段**：**`Phase 0.5 — Role Design Decisions Completed`**（待使用者驗收後進入 `Phase 1 — Game Design & Core Gameplay Loop`）  
-> **實作狀態**：`NOT_IMPLEMENTED` — 本專案尚未開始任何正式核心引擎、職業程式碼、網頁前端、GUI、動畫播放器或資料庫實作，不具可遊玩狀態。
+> **目前開發階段**：**`Phase 1F — Design Documentation & Role Compatibility Audit Completed, Awaiting User Decisions`**（已完成 Phase 1A～1E 文件整合與 15 職業相容性稽核；待使用者逐項拍板矛盾與數值，尚未完成 Phase 1 驗收）  
+> **實作狀態**：`NOT_IMPLEMENTED` — 本專案尚未開始任何正式核心引擎、職業程式碼、網頁前端、GUI、動畫播放器、正式測試程式或資料庫實作，不具可遊玩狀態。
 
 ---
 
@@ -26,6 +26,8 @@
 
 ---
 
-## 3. 下一階段預計方向（尚未開始）
+## 3. Phase 1F 文件整合與稽核成果
 
-**`Phase 1 — Game Design & Core Gameplay Loop`**：確認剩餘 `PENDING_DESIGN` 職業項目與 `TDD-001` ～ `TDD-013` 核心引擎規則，並設計全新遊戲主循環、多人機制、探索地圖與敵人系統。
+- **完整設計整合**：[docs/GDD.md](docs/GDD.md)、[docs/TDD.md](docs/TDD.md)（`TDD-001` ～ `TDD-020`）、[docs/DECISIONS.md](docs/DECISIONS.md)（`DEC-01` ～ `DEC-43`）、[docs/LOGIC_ISSUES.md](docs/LOGIC_ISSUES.md)（`LI-01` ～ `LI-12`）。
+- **15 職業相容性稽核與待辦**：[docs/ROLE_COMPATIBILITY.md](docs/ROLE_COMPATIBILITY.md)、[docs/DESIGN_CONFLICTS.md](docs/DESIGN_CONFLICTS.md)（`DC-01` ～ `DC-17`）、[docs/BALANCE_PENDING.md](docs/BALANCE_PENDING.md)（`BAL-01` ～ `BAL-49`）、[docs/TEST_PLAN.md](docs/TEST_PLAN.md)、[docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md)、[docs/HANDOFF.md](docs/HANDOFF.md)。
+- **下一階段方向（等待使用者決策）**：依 [docs/HANDOFF.md](docs/HANDOFF.md) 建議順序逐批討論 `DC-01` ～ `DC-17`、`LI-01` ～ `LI-12`、`BAL-01` ～ `BAL-49` 與 `TDD-001` ～ `TDD-020`，完成 [docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md) 驗收後始得進入 Phase 2。

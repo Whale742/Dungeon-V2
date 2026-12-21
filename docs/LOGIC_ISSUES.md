@@ -1,12 +1,12 @@
 # Dungeon Abyss 2.0 — 遊戲邏輯規格議題總覽 (`LOGIC_ISSUES.md`)
 
-> **更新階段**：Phase 0.5（Role Design Decisions Completed）  
-> **原則**：本文件僅追蹤實質遊戲邏輯與系統設計；已排除舊版歷史文案差異（依正式程式定案）與 V1 技術遺留／過時測試問題。  
-> **注意**：標記為 `CONFIRMED` 代表設計規格已定案，**不代表程式碼已實作**（目前皆為 `NOT_IMPLEMENTED`）。
+> **更新階段**：`Phase 1F — Design Documentation & Role Compatibility Audit Completed, Awaiting User Decisions`  
+> **原則**：本文件僅追蹤實質遊戲邏輯與尚待確認之系統規則；已排除純舊版歷史文案差異與 V1 技術遺留。  
+> **注意**：`CONFIRMED` 僅代表設計規格已定案，**實作狀態全數為 `NOT_IMPLEMENTED`**。
 
 ---
 
-## 1. 已確認的規格變更 (`CONFIRMED` / `NOT_IMPLEMENTED`)
+## 1. Phase 0.5 已確認的職業規格變更 (`CONFIRMED` / `NOT_IMPLEMENTED`)
 
 | 決策 ID | 涉及範圍 | 確認之新版規格 | 對應原問題 |
 |---|---|---|---|
@@ -26,32 +26,44 @@
 
 ## 2. 已移除的舊版機制 (`REMOVED`)
 
-以下舊有機制已明確退出 Dungeon Abyss 2.0 正式規格（原碼與素材仍保留於 `archive/v1/` 作為 `HISTORICAL_REFERENCE`）：
-
 | 決策 ID | 移除機制 | 涵蓋原問題 ID |
 |---|---|---|
-| `DEC-09` | 全部 15 職業之主動與被動隊長技能（含地圖偵查、商店折扣、菁英金幣、事件專屬選項、額外變身、隊長技鎖定繼承；多人房主權限另議） | `KI-WAR-06`, `KI-MAG-05`, `KI-ARC-05`, `KI-ASN-03`, `KI-ASN-05`, `KI-DRU-04`, `KI-GLA-02`, `KI-STG-04`, `KI-ONM-01`, `KI-SYS-04` |
+| `DEC-09` | 全部 15 職業之主動與被動隊長技能（多人房主管理權限由 `DEC-21` 獨立定義） | `KI-WAR-06`, `KI-MAG-05`, `KI-ARC-05`, `KI-ASN-03`, `KI-ASN-05`, `KI-DRU-04`, `KI-GLA-02`, `KI-STG-04`, `KI-ONM-01`, `KI-SYS-04` |
 | `DEC-10` | 聖騎士指定隊友庇護、傷害與負面狀態強制攔截轉移、及綁定之 15% 專屬減傷與攔截轉盾 | `KI-PAL-04`, `KI-SYS-01` |
 | `DEC-12` | 定義為「裝備效果減半」的腐蝕機制（個人、全隊、敵方腐蝕減益、腐蝕重算與免減半特例） | `KI-ASN-04`, `KI-AUG-03` |
+| `DEC-27` | 重鑄與附魔系統（暫時移除，原 `TDD-012` 改標 `REMOVED`） | `KI-MAG-05`（重鑄部分） |
 
 ---
 
 ## 3. 尚待確認的實際遊戲機制 (`PENDING_DESIGN`)
 
-以下項目因 V1 正式程式缺乏定義或移除舊機制後需補齊規格，**不得自行填造**，留待使用者確認：
+### 3.1 Phase 0.5 既有待確認項目（維持 `PENDING_DESIGN`，未經正式確認不自行填造）
 
 | 編號 | 職業／系統 | 項目說明 | 狀態 |
 |---|---|---|---|
-| `LI-01` | `alchemist` | **普攻移除腐蝕後之中毒參數**：DEC-12 確認普攻移除腐蝕並「僅保留機率中毒」，但 V1 正式程式 `Room.js:5883-5911` 原僅有腐蝕與 15% 送藥、無中毒參數，需使用者確認中毒機率、傷害與回合數。 | `PENDING_DESIGN` |
-| `LI-02` | `warrior` | **專屬裝備 `w_thorn_shield`（荊棘重盾）**：V1 正式程式無任何屬性或被動，需確認移除或重新設計。 | `PENDING_DESIGN` |
-| `LI-03` | `assassin` | **專屬裝備 `s_boots`（赫米斯之靴）**：V1 正式程式無任何屬性或被動，需確認移除或重新設計。 | `PENDING_DESIGN` |
-| `LI-04` | `sage` | **專屬裝備 `sge_template`（解題範本）**：V1 正式程式未實作，需確認移除或重新設計。 | `PENDING_DESIGN` |
-| `LI-05` | `paladin` | **新版 `pal_grace` 嘲諷數值與持續時間**：方向已確認改為提高嘲諷（DEC-10），具體數值與目標選擇公式待討論（連動 `TDD-006`）。 | `PENDING_DESIGN` |
-| `LI-06` | 通用系統 | **`battleStartShield` 持續時間與 `regenPerRound` 治療管線**：V1 開戰護盾第 1 回合末被清、回合回復未統一走治療管線（原 `KI-SYS-02`），待 `TDD-003` 確認。 | `PENDING_DESIGN` |
-| `LI-07` | 通用系統 | **通用裝備未讀取欄位**（`starlight_earring`、`hymn_scepter`、`frost_ring`，原 `KI-SYS-03`）：通用裝備系統將於 Phase 1 重設計，待決定是否保留。 | `PENDING_DESIGN` |
+| `LI-01` | `alchemist` | **普攻移除腐蝕後之中毒參數**：`DEC-12` 確認改為僅保留機率中毒；V1 正式程式 `Room.js:5883-5911` 無中毒參數，須由使用者最終定案機率、傷害與回合數。 | `PENDING_DESIGN` |
+| `LI-02` | `warrior` | **專屬裝備 `w_thorn_shield`（荊棘重盾）**：V1 正式程式無屬性／被動，須確認最終重設計方案（含唯一性、反傷類型與 `w_counter` 雙重計數交互）或移除。 | `PENDING_DESIGN` |
+| `LI-03` | `assassin` | **專屬裝備 `s_boots`（赫米斯之靴）**：V1 正式程式無屬性／被動，須確認最終重設計方案（含閃避與隱身免傷區分、獲得匿蹤語意與唯一性）或移除。 | `PENDING_DESIGN` |
+| `LI-04` | `sage` | **專屬裝備 `sge_template`（解題範本）**：V1 正式程式未實作，須確認最終重設計方案（含運算元範圍對期望傷害、X 成長與特性分布之平衡影響）或移除。 | `PENDING_DESIGN` |
+| `LI-05` | `paladin` | **新版 `pal_grace` 嘲諷數值與持續時間**：方向已確認改為提高嘲諷權重（`DEC-10`），具體倍率、持續時間與仇恨公式待 `TDD-006` / `BAL-32` 討論。 | `PENDING_DESIGN` |
+| `LI-06` | 通用系統 | **`battleStartShield` 持續時間與 `regenPerRound` 治療管線**：須對齊 Phase 1 護盾池帳本與統一治療管線（`TDD-003`）。 | `PENDING_DESIGN` |
+| `LI-07` | 通用系統 | **舊通用裝備未讀取欄位**（`starlight_earring`、`hymn_scepter`、`frost_ring`）：Phase 1C 重設計通用裝備與詞條池時確認去留（`TDD-010`）。 | `PENDING_DESIGN` |
+
+### 3.2 Phase 1A～1F 新增待確認遊戲邏輯項目
+
+| 編號 | 系統／職業 | 項目說明 | 狀態 |
+|---|---|---|---|
+| `LI-08` | 房間／中途加入 (`DEC-22`) | **原玩家本人重選角色與被替換死亡角色之資源處理**：是否允許原玩家本人重新選角；營地替換死亡角色後，原角色身上裝備、金幣、背包物品與 EXP 如何移交或歸入隊伍背包。 | `PENDING_DESIGN` |
+| `LI-09` | 背包系統 (`DEC-29`) | **背包已滿處理規則**：隊伍背包（固定 20 格）或個人背包已滿時，新戰利品／鍊金免費藥水採臨時溢位清單、現場丟棄或自動售出。 | `PENDING_DESIGN` |
+| `LI-10` | 探索／刺客＆弓箭手 | **探索陷阱遭遇之去留**：傳統 2D 地圖已移除（`DEC-24`），須確認新版「隨機事件／特殊設施」是否保留陷阱傷害事件，以決定刺客 100% 閃避陷阱與弓箭手 40% 陷阱閃避被動之掛載點。 | `PENDING_DESIGN` |
+| `LI-11` | `bard`（Phase 1F 稽核發現） | **`b_frenzy` 傷害公式與 Phase 0.5 文件差異（`BRD-07`）**：V1 `stats.js:74` 為 `7 + 2 * M`，而 `docs/roles/bard/skills.md:28` 記載 `Math.round(11 + M)`，須使用者確認權威公式。 | `PENDING_DESIGN` |
+| `LI-12` | `onmyoji`（Phase 1F 稽核發現） | **陰陽師技能公式、CD 與裝備屬性文件差異（`ONM-01`～`03`）**：V1 `stats.js:78` & `role-config.js:50-51,77-79` 與 `docs/roles/onmyoji/` 在 `onm_talisman` 公式（`2+1.5M` vs `8+M`）、`onm_detonate` CD（`2` vs `1`）及三件專屬裝備屬性／唯一性存在差異，須使用者確認。 | `PENDING_DESIGN` |
 
 ---
 
-## 4. TDD 待討論事項 (`PENDING_DESIGN`)
+## 4. 關聯待辦索引
 
-核心引擎通用規則均彙整於 [TDD.md](TDD.md) 之 `Pending Technical Design Decisions` 章節（`TDD-001` ～ `TDD-013` 與補充系統項目），此階段不自行定案。
+- **跨系統與職業實質矛盾**：[DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)
+- **15 職業完整稽核細節**：[ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)
+- **9 批次待定數值與公式**：[BALANCE_PENDING.md](BALANCE_PENDING.md)
+- **技術契約待設計（`TDD-001` ～ `TDD-020`）**：[TDD.md](TDD.md)

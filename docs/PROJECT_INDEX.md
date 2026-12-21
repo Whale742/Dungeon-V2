@@ -1,7 +1,7 @@
 # Dungeon Abyss 2.0 — 專案索引 (`PROJECT_INDEX.md`)
 
-> **目前階段**：`Phase 0.5 — Role Design Decisions Completed`（職業規格定案與文件同步完成，等待驗收進入 Phase 1）。  
-> **實作狀態**：`NOT_IMPLEMENTED`（尚未開始任何正式核心引擎、職業模組、前端、GUI 或資料庫實作）。
+> **目前階段**：`Phase 1F — Design Documentation & Role Compatibility Audit Completed, Awaiting User Decisions`（Phase 1A～1E 設計整合與 15 職業相容性稽核完成，等待使用者逐項討論定案）。  
+> **實作狀態**：`NOT_IMPLEMENTED`（尚未開始任何正式核心引擎、職業模組、前端、GUI、測試程式或資料庫實作）。
 
 ---
 
@@ -23,7 +23,7 @@
 | `supabase/migrations/` | 未來資料庫遷移保留目錄 | 目錄保留（`NOT_IMPLEMENTED`） |
 | `scripts/` | 靜態完整性驗證腳本（`verify-phase0-archive.mjs`） | 驗證工具已建 |
 | `tests/` | 未來 V2 自動化測試目錄 | 目錄保留（`NOT_IMPLEMENTED`） |
-| `docs/` | Phase 0.5 已同步定案之規格文件、15 職業規格、決策、邏輯議題與待討論清單 | **已完成 Phase 0.5 同步** |
+| `docs/` | Phase 1F 完整設計文件、決策、15 職業規格與相容性稽核、矛盾與待定數值清單 | **已完成 Phase 1F 整合與稽核** |
 
 ---
 
@@ -31,15 +31,21 @@
 
 - [README.md](../README.md) — 專案總覽與目前開發階段
 - [AGENTS.md](../AGENTS.md) — AI Agent 與工程師開發規範
-- [docs/GDD.md](GDD.md) — 遊戲設計文件（Phase 0.5 已確認規則 vs Phase 1 待討論系統）
-- [docs/TDD.md](TDD.md) — 技術架構與 `Pending Technical Design Decisions`（`TDD-001` ～ `TDD-013`）
-- [docs/DECISIONS.md](DECISIONS.md) — 完整決策紀錄（`DEC-01` ～ `DEC-20`）
-- [docs/LOGIC_ISSUES.md](LOGIC_ISSUES.md) — 新版邏輯規格變更、已移除機制與待確認項目
+- [docs/HANDOFF.md](HANDOFF.md) — **當前進度交接、未確認議題與下輪討論順序**
+- [docs/GDD.md](GDD.md) — 遊戲設計文件（Phase 1A～1E 完整遊戲主循環與系統規格）
+- [docs/TDD.md](TDD.md) — 技術架構、共通戰鬥／持久化契約與 `Pending Technical Design Decisions`（`TDD-001` ～ `TDD-020`）
+- [docs/DECISIONS.md](DECISIONS.md) — 完整決策紀錄（`DEC-01` ～ `DEC-43`）
+- [docs/ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) — **全部 15 個職業之 Phase 1 相容性稽核報告**
+- [docs/DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md) — 跨系統設計矛盾與 V1 程式碼／文件差異清單（`DC-01` ～ `DC-17`）
+- [docs/LOGIC_ISSUES.md](LOGIC_ISSUES.md) — 尚待確認之實際遊戲邏輯議題（`LI-01` ～ `LI-12`）
+- [docs/BALANCE_PENDING.md](BALANCE_PENDING.md) — 9 批次待定數值、公式與平衡清單（`BAL-01` ～ `BAL-49`）
+- [docs/PHASE_1_ACCEPTANCE.md](PHASE_1_ACCEPTANCE.md) — Phase 1 最終驗收項目清單
+- [docs/TEST_PLAN.md](TEST_PLAN.md) — 新版測試與驗收策略規格（無實作碼）
 - [docs/KNOWN_ISSUES.md](KNOWN_ISSUES.md) — Phase 0 原始稽核問題追溯與最終狀態對照表
-- [docs/DEPENDENCIES.md](DEPENDENCIES.md) — 新版職業跨系統依賴（已剔除移除項目）
+- [docs/DEPENDENCIES.md](DEPENDENCIES.md) — 職業跨系統依賴清單
 - [docs/MIGRATION_SCOPE.md](MIGRATION_SCOPE.md) — 保留、排除、移除與延後清單
 - [docs/MISSING_ASSETS.md](MISSING_ASSETS.md) — 缺失、去重與待最佳化素材清單
-- [docs/ROLE_MANIFEST.json](ROLE_MANIFEST.json) — **Phase 0.5 新版 15 職業與正式技能索引**（與已移除歷史技能分離）
+- [docs/ROLE_MANIFEST.json](ROLE_MANIFEST.json) — Phase 0.5 新版 15 職業與正式技能索引（與已移除歷史技能分離）
 - [docs/presentations/SHARED_PRESENTATION.md](presentations/SHARED_PRESENTATION.md) — 共用演出系統與音效參考
 - [docs/gui/README.md](gui/README.md) — GUI System 邊界規劃
 - [archive/v1/provenance/PROVENANCE.md](../archive/v1/provenance/PROVENANCE.md) — V1 來源版本追溯（唯讀）
