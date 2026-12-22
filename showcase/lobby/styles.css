@@ -204,6 +204,16 @@ body.camera-roster .camera-rig {
   top: 0;
 }
 
+.scene-roster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: #fff;
+  opacity: var(--roster-strike-flash, 0);
+  pointer-events: none;
+}
+
 .scene-desk {
   left: 0;
   top: 100vh;
@@ -262,6 +272,21 @@ body.camera-roster .camera-rig {
     rgba(9, 11, 14, 0.92) 50%,
     rgba(9, 11, 14, 0) 100%
   );
+}
+
+/* Pixel-aligned with the 1344 × 756 desk artwork. */
+.desk-quill {
+  position: absolute;
+  left: 76.4137%;
+  top: 28.0423%;
+  width: 14.881%;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(2px 3px 2px rgba(9, 7, 5, 0.7));
+}
+
+.desk-quill.is-in-flight {
+  visibility: hidden;
 }
 
 .desk-candle-flicker {
@@ -622,6 +647,32 @@ body.phase-roster .roster-scene-overlay {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
+.roster-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.roster-mode-btn,
+.roster-replay-btn {
+  min-width: 120px;
+  height: 40px;
+  font-size: 0.82rem;
+  border-width: 14px 20px;
+  border-image-width: 14px 20px;
+  padding: 0 12px;
+}
+
+.roster-mode-btn[aria-pressed="false"] {
+  opacity: 0.78;
+  filter: saturate(0.55) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+.roster-replay-btn[hidden] {
+  display: none;
+}
+
 .roster-counter {
   padding: 5px 14px;
   font-family: var(--font-mono);
@@ -832,6 +883,7 @@ body.phase-roster .roster-scene-overlay {
 
 .hero-illust-stage {
   position: relative;
+  isolation: isolate;
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -839,6 +891,10 @@ body.phase-roster .roster-scene-overlay {
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 10px;
+}
+
+.hero-illust-stage :is(.hero-back-aura, .hero-floor-pedestal) {
+  filter: opacity(calc(1 - var(--roster-strike-flash, 0)));
 }
 
 /* Warm sanctuary backlight so both armored heroes and black silhouette pop cleanly */
@@ -908,6 +964,83 @@ body.phase-roster .roster-scene-overlay {
     drop-shadow(0 0 12px rgba(200, 166, 116, 0.34))
     drop-shadow(0 0 28px rgba(150, 115, 72, 0.24));
 }
+
+.hero-illust-img.is-hidden-for-live2d {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+
+.hero-action-badge {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  z-index: 6;
+  transform: translate(-50%, -6px);
+  padding: 3px 14px;
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--bronze-highlight);
+  background-color: rgba(10, 13, 18, 0.84);
+  border: 1px solid rgba(200, 166, 116, 0.45);
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease, transform 240ms var(--ease-tactile);
+}
+
+.hero-action-badge.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* =========================================================
+   LIVE2D PORTRAIT STAGE
+   ========================================================= */
+.roster-topbar,
+.roster-honeycomb-col,
+.roster-dossier-col,
+.hero-identity-strip {
+  position: relative;
+  z-index: 1;
+  transition: opacity 420ms var(--ease-cinematic), transform 460ms var(--ease-cinematic);
+}
+
+.live2d-stage-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  transition: opacity 320ms ease;
+}
+
+.live2d-stage-layer[hidden] {
+  display: none;
+}
+
+.live2d-stage-layer.is-entrance {
+  z-index: 11;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.live2d-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: calc(1 - var(--roster-strike-flash, 0));
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.live2d-canvas--bg { z-index: 1; }
+.live2d-canvas--mesh { z-index: 2; }
+.live2d-canvas--fg { z-index: 3; }
 
 .hero-illust-img.is-entering {
   animation: heroIllustEnter 340ms var(--ease-cinematic);
@@ -1191,6 +1324,10 @@ body.phase-roster .roster-scene-overlay {
   transition: opacity 400ms ease;
 }
 
+.recruitment-overlay[hidden] {
+  display: none;
+}
+
 body:not(.phase-recruitment) .recruitment-overlay {
   pointer-events: none;
   opacity: 0;
@@ -1298,9 +1435,11 @@ body:not(.phase-recruitment) .recruitment-overlay {
 }
 
 .ink-input-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 46px;
   border-bottom: 2px solid rgba(68, 46, 28, 0.72);
   padding-bottom: 4px;
 }
@@ -1316,6 +1455,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
   font-weight: 700;
   padding: 6px 4px;
   outline: none;
+  transition: opacity 220ms ease;
 }
 
 .ink-input::placeholder {
@@ -1340,7 +1480,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
   border-radius: 3px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 140ms ease, transform 120ms ease;
+  transition: background-color 140ms ease, transform 120ms ease, opacity 220ms ease;
 }
 
 .quill-random-btn:hover {
@@ -1349,6 +1489,72 @@ body:not(.phase-recruitment) .recruitment-overlay {
 
 .quill-random-btn:active {
   transform: translateY(1px);
+}
+
+/* Feather Quill Handwriting Signature Stage */
+.signature-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 0 6px 3px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.charter-form.is-signing .ink-input,
+.charter-form.is-signing .quill-random-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.charter-form.is-signing .charter-submit-wrap {
+  opacity: 0.28;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.charter-form.is-signing .signature-stage {
+  opacity: 1;
+}
+
+.signature-ink-text {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  color: #211209;
+  text-shadow: 0 1px 0 rgba(89, 67, 45, 0.35), 0 0 1px rgba(33, 18, 9, 0.45);
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  will-change: clip-path;
+}
+
+.quill-pen-rig {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform;
+}
+
+.quill-pen-rig img {
+  position: absolute;
+  /* Anchor the unscaled sprite to its nib at (4, 140). */
+  top: -140px;
+  left: -4px;
+  width: 200px;
+  height: 144px;
+  user-select: none;
+  filter: drop-shadow(3px 6px 4px rgba(23, 15, 10, 0.48));
 }
 
 .charter-error {
@@ -1364,11 +1570,12 @@ body:not(.phase-recruitment) .recruitment-overlay {
   margin-top: 8px;
   display: flex;
   justify-content: center;
+  transition: opacity 260ms ease;
 }
 
 .charter-submit-btn {
-  width: 304px;
-  height: 62px;
+  width: 240px;
+  height: 60px;
 }
 
 .charter-footer-note {
@@ -1452,7 +1659,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 15;
+  z-index: 25;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1522,8 +1729,8 @@ body.phase-lobby .lobby-hud {
   min-width: 112px;
   height: 40px;
   font-size: 0.82rem;
-  border-width: 18px 20px;
-  border-image-width: 18px 20px;
+  border-width: 14px 20px;
+  border-image-width: 14px 20px;
   padding: 0 12px;
 }
 
@@ -1807,4 +2014,8 @@ body.phase-lobby .lobby-guide-bar {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.scene-roster:has(> .live2d-stage-layer.is-entrance) :is(.hero-back-aura, .hero-floor-pedestal) {
+  opacity: 0;
 }

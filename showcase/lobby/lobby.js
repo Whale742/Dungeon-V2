@@ -138,7 +138,7 @@
       id: 'paladin', zhName: '聖騎士', enName: 'Paladin', damageType: 'phys',
       hp: 90, atk: 8, def: 10,
       portrait: '../../public/assets/characters/portraits/Paladin.webp',
-      illustration: '../../public/assets/characters/illustration/Paladin.png',
+      illustration: '../../public/assets/characters/illustration/paladin-roster.png',
       lore: '以榮耀讚歌築起團隊聖光壁壘，並以聖光嘲諷吸引敵方怒火的誓約騎士。',
       skills: [
         { name: '神聖打擊', cd: 0 },
@@ -155,7 +155,7 @@
       id: 'gladiator', zhName: '角鬥士', enName: 'Gladiator', damageType: 'phys',
       hp: 85, atk: 12, def: 5,
       portrait: '../../public/assets/characters/portraits/Gladiator.webp',
-      illustration: '../../public/assets/characters/illustration/Gladiator.png',
+      illustration: '../../public/assets/characters/illustration/gladiator-roster.png',
       lore: '免疫常規負面狀態的血戰狂徒，將治療與護盾轉化為鼓舞戰意，並可宣告 1v1 死鬥領域。',
       skills: [
         { name: '鬥士斬擊', cd: 0 },
@@ -172,7 +172,7 @@
       id: 'stargazer', zhName: '觀星者', enName: 'Stargazer', damageType: 'mag',
       hp: 70, atk: 11, def: 2,
       portrait: '../../public/assets/characters/portraits/Stargazer.webp',
-      illustration: '../../public/assets/characters/illustration/Stargazer.png',
+      illustration: '../../public/assets/characters/illustration/stargazer-roster.png',
       lore: '俯瞰星軌運行的深空觀測者，能延後結算關鍵瞬間、重塑冷卻時計並為隊友指引星象。',
       skills: [
         { name: '星光引導', cd: 0 },
@@ -224,7 +224,7 @@
       id: 'sage', zhName: '智者', enName: 'Sage', damageType: 'phys',
       hp: 70, atk: 14, def: 0,
       portrait: '../../public/assets/characters/portraits/智者.webp',
-      illustration: '../../public/assets/characters/illustration/智者.png',
+      illustration: '../../public/assets/characters/illustration/sage-roster.png',
       lore: '以數理方程拆解戰場的異端學者，於假設與取樣間構建算式，在求解階段引發自動方程結算。',
       skills: [
         { name: '基礎演算', cd: 0 },
@@ -259,7 +259,7 @@
       id: 'onmyoji', zhName: '陰陽師', enName: 'Onmyoji', damageType: 'mag',
       hp: 70, atk: 12, def: 0,
       portrait: '../../public/assets/characters/portraits/Onmyoji.webp',
-      illustration: '../../public/assets/characters/illustration/Onmyoji.png',
+      illustration: '../../public/assets/characters/illustration/onmyoji-roster.png',
       lore: '以硃砂引靈於敵身層層貼附攝魂咒符，並於先手時機高喝急急如律令引爆百符連鎖。',
       skills: [
         { name: '引符術', cd: 0 },
@@ -283,6 +283,8 @@
     phase: 'recruitment', // 'recruitment' | 'transitioning' | 'lobby' | 'roster'
     adventurerName: '',
     audioEnabled: true,
+    live2dEnabled: true, // Default: Dynamic Live2D mode
+    cinemaOpenedAt: 0,
     generatedRoomCode: '',
     selectedRoleIdx: null, // null = unselected initial state (uses coming soon.png)
     cameraPanVx: 0,
@@ -350,6 +352,42 @@
     clickOsc.stop(now + 0.11);
   }
 
+  function playQuillScratchSfx(durationMs) {
+    if (!state.audioEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    try {
+      const durSec = Math.max(0.4, durationMs / 1000);
+      const sampleRate = ctx.sampleRate;
+      const buf = ctx.createBuffer(1, Math.floor(sampleRate * durSec), sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / sampleRate;
+        // Modulate soft parchment grain scratch in rhythmic handwriting strokes
+        const strokeEnv = 0.35 + 0.65 * Math.pow(Math.abs(Math.sin(t * 15)), 1.6);
+        const fade = Math.min(1, t / 0.08) * Math.min(1, (durSec - t) / 0.12);
+        data[i] = (Math.random() * 2 - 1) * 0.09 * strokeEnv * fade;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 2600;
+      filter.Q.value = 1.8;
+
+      const gain = ctx.createGain();
+      gain.gain.value = 0.55;
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    } catch {
+      // ignore audio context issue
+    }
+  }
+
   function playHoverChime() {
     if (!state.audioEnabled) return;
     const ctx = ensureAudioCtx();
@@ -372,18 +410,31 @@
   const $ = (id) => document.getElementById(id);
   const el = {
     lobbyAspectBox: $('lobbyAspectBox'),
+    recruitmentOverlay: $('recruitmentOverlay'),
     parchmentCarrier: $('parchmentCarrier'),
     charterForm: $('charterForm'),
     nameInput: $('adventurerNameInput'),
     btnRandomName: $('btnRandomName'),
     charterError: $('charterError'),
     btnSignCharter: $('btnSignCharter'),
+    deskAspectBox: $('deskAspectBox'),
+    deskQuill: $('deskQuill'),
+    signatureInkText: $('signatureInkText'),
+    quillPenRig: $('quillPenRig'),
     waxSealRig: $('waxSealRig'),
     hudPlayerName: $('hudPlayerName'),
     btnReplayIntro: $('btnReplayIntro'),
     btnToggleAudio: $('btnToggleAudio'),
     btnBackToLobby: $('btnBackToLobby'),
+    btnToggleLive2D: $('btnToggleLive2D'),
+    btnReplayEntrance: $('btnReplayEntrance'),
     rosterCounter: $('rosterCounter'),
+    rosterScene: $('rosterScene'),
+    live2dStageLayer: $('live2dStageLayer'),
+    live2dBgFx: $('live2dBgFx'),
+    live2dMesh: $('live2dMesh'),
+    live2dFgFx: $('live2dFgFx'),
+    heroActionBadge: $('heroActionBadge'),
     modalCreate: $('modalCreate'),
     modalJoin: $('modalJoin'),
     generatedRoomSlots: $('generatedRoomSlots'),
@@ -414,8 +465,120 @@
   // =========================================================
   // 2D CAMERA TRANSITIONS: DESK -> UP LOBBY <-> RIGHT ROSTER
   // =========================================================
+  let recruitmentTimers = [];
+  let quillFrameId = 0;
+
+  function clearRecruitmentTimers() {
+    recruitmentTimers.forEach((id) => clearTimeout(id));
+    recruitmentTimers = [];
+    if (quillFrameId) {
+      cancelAnimationFrame(quillFrameId);
+      quillFrameId = 0;
+    }
+  }
+
+  function animateQuillWriting(playerName, onComplete) {
+    el.signatureInkText.textContent = playerName;
+    el.charterForm.classList.add('is-signing');
+    el.parchmentCarrier.dataset.stage = 'writing';
+
+    function finish() {
+      quillFrameId = 0;
+      el.deskQuill.classList.remove('is-in-flight');
+      el.quillPenRig.hidden = true;
+      el.signatureInkText.style.clipPath = 'inset(0)';
+      el.parchmentCarrier.dataset.stage = 'paused';
+      onComplete();
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+
+    el.signatureInkText.style.clipPath = 'inset(0 100% 0 0)';
+    el.deskQuill.classList.add('is-in-flight');
+    el.quillPenRig.hidden = false;
+
+    const charCount = Math.max(2, [...playerName].length);
+    const writeMs = Math.min(1950, Math.max(1350, charCount * 280));
+    const strokes = Math.max(5, charCount * 2.4);
+    const start = performance.now();
+    let scratchPlayed = false;
+
+    function move(from, to, progress, arc = 0) {
+      const p = progress * progress * (3 - 2 * progress);
+      const x = from.x + (to.x - from.x) * p;
+      const y = from.y + (to.y - from.y) * p - arc * Math.sin(Math.PI * p);
+      const angle = from.angle + (to.angle - from.angle) * p;
+      const scale = from.scale + (to.scale - from.scale) * p;
+      el.quillPenRig.style.transform =
+        `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg) scale(${scale})`;
+    }
+
+    function step(now) {
+      const elapsed = Math.max(0, now - start);
+      const desk = el.deskAspectBox.getBoundingClientRect();
+      const overlay = el.recruitmentOverlay.getBoundingClientRect();
+      const text = el.signatureInkText.getBoundingClientRect();
+      const deskScale = desk.width / 1344;
+      const writingScale = Math.min(0.85, deskScale * 0.66);
+
+      // Artwork coordinates refer to the nib at rest and the center of the bottle opening.
+      const deskX = desk.left - overlay.left;
+      const deskY = desk.top - overlay.top;
+      const rest = { x: deskX + 1031 * deskScale, y: deskY + 352 * deskScale, angle: 0, scale: deskScale };
+      const ink = { x: deskX + 1058 * deskScale, y: deskY + 188 * deskScale, angle: -53, scale: writingScale };
+      const aboveInk = { ...ink, y: ink.y - 24 * deskScale, angle: -47 };
+      const line = { x: text.left - overlay.left, y: text.bottom - overlay.top - 3, angle: -12, scale: writingScale };
+      const lineEnd = { ...line, x: line.x + text.width };
+
+      const writeStart = 1250;
+      const writeEnd = writeStart + writeMs;
+      if (elapsed < 430) {
+        move(rest, aboveInk, elapsed / 430, 18);
+      } else if (elapsed < 550) {
+        move(aboveInk, ink, (elapsed - 430) / 120);
+      } else if (elapsed < 710) {
+        move(ink, ink, 0);
+      } else if (elapsed < 830) {
+        move(ink, aboveInk, (elapsed - 710) / 120);
+      } else if (elapsed < writeStart) {
+        move(aboveInk, line, (elapsed - 830) / (writeStart - 830), 30);
+      } else if (elapsed < writeEnd) {
+        if (!scratchPlayed) {
+          scratchPlayed = true;
+          playQuillScratchSfx(writeMs);
+        }
+        const u = (elapsed - writeStart) / writeMs;
+        const p = u * u * (3 - 2 * u);
+        const stroke = u * strokes * 2 * Math.PI;
+        const motion = Math.sin(Math.PI * u) * Math.sin(stroke);
+        const nib = {
+          ...line,
+          x: line.x + text.width * p,
+          y: line.y + motion * 4,
+          angle: line.angle + motion * 6,
+        };
+        move(nib, nib, 0);
+        el.signatureInkText.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;
+      } else if (elapsed < writeEnd + 460) {
+        el.signatureInkText.style.clipPath = 'inset(0)';
+        move(lineEnd, rest, (elapsed - writeEnd) / 460, 58);
+      } else {
+        finish();
+        return;
+      }
+
+      quillFrameId = requestAnimationFrame(step);
+    }
+
+    step(start);
+  }
+
   function triggerRecruitmentSequence(playerName) {
     if (state.phase !== 'recruitment') return;
+    clearRecruitmentTimers();
     state.phase = 'transitioning';
     state.adventurerName = playerName;
     el.hudPlayerName.textContent = playerName;
@@ -425,31 +588,49 @@
     el.btnSignCharter.disabled = true;
     el.btnRandomName.disabled = true;
 
-    // 1. Wax seal slams onto parchment
-    el.waxSealRig.classList.remove('is-slamming');
-    void el.waxSealRig.offsetWidth;
-    el.waxSealRig.classList.add('is-slamming');
+    // 1. Dip the quill in ink and sign the parchment.
+    animateQuillWriting(playerName, () => {
+      // 2. Deliberate beat (~750ms) after writing completes so the signed name rests visibly before stamping
+      const stampDelay = 750;
 
-    setTimeout(() => {
-      playStampImpactSfx();
-      el.parchmentCarrier.classList.add('is-stamped');
-    }, 115);
+      recruitmentTimers.push(
+        setTimeout(() => {
+          el.parchmentCarrier.dataset.stage = 'stamped';
+          el.waxSealRig.classList.remove('is-slamming');
+          void el.waxSealRig.offsetWidth;
+          el.waxSealRig.classList.add('is-slamming');
 
-    // 2. Parchment glides downward + upward camera pan to Grand Guild Hall
-    setTimeout(() => {
-      playArchivedAudio(sfxPaperClose);
-      el.parchmentCarrier.classList.add('is-sliding-out');
-      document.body.classList.add('camera-lobby');
-      state.cameraPanVy = 7.5;
-    }, 760);
+          recruitmentTimers.push(
+            setTimeout(() => {
+              playStampImpactSfx();
+              el.parchmentCarrier.classList.add('is-stamped');
+            }, 115)
+          );
 
-    // 3. Arrive in Guild Hall
-    setTimeout(() => {
-      state.cameraPanVy = 0;
-      state.phase = 'lobby';
-      document.body.classList.remove('phase-recruitment');
-      document.body.classList.add('phase-lobby');
-    }, 2050);
+          // 3. After wax seal settles (~980ms), parchment glides downward + upward camera pan to Grand Guild Hall
+          recruitmentTimers.push(
+            setTimeout(() => {
+              el.parchmentCarrier.dataset.stage = 'sliding-out';
+              playArchivedAudio(sfxPaperClose);
+              el.parchmentCarrier.classList.add('is-sliding-out');
+              document.body.classList.add('camera-lobby');
+              state.cameraPanVy = 7.5;
+            }, 980)
+          );
+
+          // 4. Arrive in Guild Hall & cleanly hide recruitment overlay
+          recruitmentTimers.push(
+            setTimeout(() => {
+              state.cameraPanVy = 0;
+              state.phase = 'lobby';
+              document.body.classList.remove('phase-recruitment');
+              document.body.classList.add('phase-lobby');
+              el.recruitmentOverlay.hidden = true;
+            }, 2280)
+          );
+        }, stampDelay)
+      );
+    });
   }
 
   function panRightToRoster() {
@@ -468,11 +649,18 @@
       state.cameraPanVx = 0;
       state.phase = 'roster';
       document.body.classList.add('phase-roster');
+      if (state.live2dEnabled && ROLES[state.selectedRoleIdx]) {
+        showAnimatedRole(ROLES[state.selectedRoleIdx], false);
+      }
     }, 1050);
   }
 
   function panLeftToLobby() {
     if (state.phase !== 'roster') return;
+    setEntranceLayout(false);
+    if (live2dStage) live2dStage.clear();
+    el.live2dStageLayer.hidden = true;
+    el.detailIllustration.classList.remove('is-hidden-for-live2d');
     state.phase = 'transitioning';
     playArchivedAudio(sfxSwoosh);
 
@@ -488,15 +676,23 @@
   }
 
   function resetToRecruitmentIntro() {
+    clearRecruitmentTimers();
     closeAllModals();
     state.phase = 'recruitment';
     state.cameraPanVx = 0;
     state.cameraPanVy = 0;
     el.lobbyAspectBox.style.transform = '';
 
+    el.recruitmentOverlay.hidden = false;
     document.body.classList.remove('phase-lobby', 'phase-roster', 'camera-lobby', 'camera-roster');
     document.body.classList.add('phase-recruitment');
 
+    el.parchmentCarrier.dataset.stage = 'idle';
+    el.charterForm.classList.remove('is-signing');
+    el.signatureInkText.textContent = '';
+    el.signatureInkText.style.clipPath = 'inset(0 100% 0 0)';
+    el.deskQuill.classList.remove('is-in-flight');
+    el.quillPenRig.hidden = true;
     el.parchmentCarrier.classList.remove('is-sliding-out', 'is-stamped');
     el.waxSealRig.classList.remove('is-slamming');
     el.nameInput.readOnly = false;
@@ -659,7 +855,9 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (!el.modalCreate.hidden || !el.modalJoin.hidden) {
+      if (live2dStage?.playMode === 'entrance') {
+        live2dStage.finishEntranceNow();
+      } else if (!el.modalCreate.hidden || !el.modalJoin.hidden) {
         closeAllModals();
       } else if (state.phase === 'roster') {
         panLeftToLobby();
@@ -775,7 +973,7 @@
         }
         btn.addEventListener('click', () => {
           state.selectedRoleIdx = idx;
-          renderRosterDetail(idx);
+          renderRosterDetail(idx, true);
         });
         row.appendChild(btn);
       }
@@ -852,7 +1050,91 @@
       .join('');
   }
 
-  function renderRosterDetail(idx) {
+  // =========================================================
+  // Roster portrait and entrance.
+  let live2dStage = null;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setEntranceLayout(playing) {
+    const stage = el.live2dStageLayer;
+    const container = playing ? el.rosterScene : el.heroIllustStage;
+    if (stage.parentElement !== container) container.append(stage);
+    stage.classList.toggle('is-entrance', playing);
+  }
+
+  function showAnimatedRole(role, playEntrance) {
+    if (!live2dStage) return;
+    const entrance = playEntrance && !reducedMotion.matches;
+    setEntranceLayout(false);
+    el.live2dStageLayer.hidden = true;
+    el.detailIllustration.classList.remove('is-hidden-for-live2d');
+    live2dStage.loadRole(role.id, entrance, () => {
+      el.live2dStageLayer.hidden = false;
+      el.detailIllustration.classList.add('is-hidden-for-live2d');
+    }, (error) => {
+      setEntranceLayout(false);
+      el.live2dStageLayer.hidden = true;
+      el.detailIllustration.classList.remove('is-hidden-for-live2d');
+      console.warn('職業動畫載入失敗，顯示原始立繪。', role.id, error);
+    });
+  }
+
+  function initLive2DStage() {
+    if (!window.AbyssLive2DStage) return;
+    live2dStage = new window.AbyssLive2DStage({
+      hostEl: el.live2dStageLayer,
+      bgFxCanvas: el.live2dBgFx,
+      meshCanvas: el.live2dMesh,
+      fgFxCanvas: el.live2dFgFx,
+      isAudioEnabled: () => state.audioEnabled,
+      getPortraitRect: () => el.heroIllustStage.getBoundingClientRect(),
+      onEntranceChange: setEntranceLayout,
+      onStageFlash: (alpha) => {
+        if (alpha && !reducedMotion.matches) {
+          el.rosterScene.style.setProperty('--roster-strike-flash', alpha);
+        } else {
+          el.rosterScene.style.removeProperty('--roster-strike-flash');
+        }
+      },
+      onActionLabel: (label) => {
+        if (!label) {
+          el.heroActionBadge.classList.remove('is-visible');
+          return;
+        }
+        el.heroActionBadge.textContent = label;
+        el.heroActionBadge.classList.add('is-visible');
+      }
+    });
+  }
+
+  el.btnToggleLive2D.addEventListener('click', () => {
+    state.live2dEnabled = !state.live2dEnabled;
+    el.btnToggleLive2D.setAttribute('aria-pressed', String(state.live2dEnabled));
+    el.btnToggleLive2D.querySelector('span').textContent = state.live2dEnabled ? '動態立繪：開' : '靜態立繪';
+
+    const hasRole = state.selectedRoleIdx !== null && state.selectedRoleIdx < ROLES.length;
+    el.btnReplayEntrance.hidden = !(state.live2dEnabled && hasRole);
+
+    if (!state.live2dEnabled) {
+      setEntranceLayout(false);
+      if (live2dStage) live2dStage.setEnabled(false);
+      el.live2dStageLayer.hidden = true;
+      el.detailIllustration.classList.remove('is-hidden-for-live2d');
+      el.heroActionBadge.classList.remove('is-visible');
+    } else if (hasRole && live2dStage) {
+      const role = ROLES[state.selectedRoleIdx];
+      live2dStage.setEnabled(true);
+      showAnimatedRole(role, false);
+    }
+  });
+
+  el.btnReplayEntrance.addEventListener('click', () => {
+    if (!state.live2dEnabled || state.selectedRoleIdx === null || state.selectedRoleIdx >= ROLES.length) return;
+    const role = ROLES[state.selectedRoleIdx];
+    showAnimatedRole(role, true);
+  });
+
+  function renderRosterDetail(idx, fromUserClick = false) {
     const isUnselected = idx === null || idx === undefined;
     const isMystery = !isUnselected && idx >= ROLES.length;
 
@@ -863,6 +1145,12 @@
     });
 
     if (isUnselected || isMystery) {
+      setEntranceLayout(false);
+      if (live2dStage) live2dStage.clear();
+      el.live2dStageLayer.hidden = true;
+      el.btnReplayEntrance.hidden = true;
+      el.detailIllustration.classList.remove('is-hidden-for-live2d');
+      el.heroActionBadge.classList.remove('is-visible');
       el.heroIllustStage.classList.add('is-mystery');
       setIllustrationSrc(
         COMING_SOON_ILLUST,
@@ -876,7 +1164,7 @@
         el.detailName.textContent = '請選擇職業';
         el.detailEnName.textContent = 'Select a Class';
         el.detailDmgType.textContent = '尚未選擇';
-        el.detailLore.textContent = '點擊左側菱形蜂巢中的任一職業徽記，即可召現完整角色立繪、基礎三圍、正式技能與專屬裝備典藏。';
+        el.detailLore.textContent = '點擊左側菱形蜂巢中的任一職業徽記，即可召現動態 Live2D 角色立繪、入場演出、基礎三圍與專屬裝備。';
         renderPlaceholderDossier('--', '請先由左側選擇任一職業', '--', '未選擇');
       } else {
         el.rosterCounter.textContent = '?? / 15';
@@ -894,7 +1182,19 @@
     el.rosterCounter.textContent = `${String(idx + 1).padStart(2, '0')} / ${ROLES.length}`;
     el.heroIllustStage.classList.remove('is-mystery');
     el.heroMysteryOverlay.hidden = true;
+    el.btnReplayEntrance.hidden = !state.live2dEnabled;
+    el.heroActionBadge.textContent = '';
+    el.heroActionBadge.classList.remove('is-visible');
+
+    // Always keep static fallback updated cleanly
     setIllustrationSrc(role.illustration, `${role.zhName}角色立繪`);
+
+    if (state.live2dEnabled && live2dStage) {
+      showAnimatedRole(role, Boolean(fromUserClick));
+    } else {
+      el.live2dStageLayer.hidden = true;
+      el.detailIllustration.classList.remove('is-hidden-for-live2d');
+    }
 
     el.detailName.textContent = role.zhName;
     el.detailEnName.textContent = role.enName;
@@ -1014,8 +1314,9 @@
   }
 
   // Boot
+  initLive2DStage();
   initHoneycombRoster();
-  renderRosterDetail(null);
+  renderRosterDetail(null, false);
   startParticles();
   setTimeout(() => el.nameInput.focus(), 250);
 })();

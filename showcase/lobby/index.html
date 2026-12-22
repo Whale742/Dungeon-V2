@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body class="phase-recruitment">
   <!-- Main 2D Cinematic Viewport -->
@@ -124,7 +124,25 @@
             </div>
 
             <div class="roster-topbar-right">
-              <span class="roster-counter" id="rosterCounter">01 / 15</span>
+              <button
+                type="button"
+                class="abyss-ui-btn abyss-ui-btn--secondary roster-mode-btn"
+                id="btnToggleLive2D"
+                aria-pressed="true"
+                title="切換動態 Live2D 骨架與靜態立繪"
+              >
+                <span>動態立繪：開</span>
+              </button>
+              <button
+                type="button"
+                class="abyss-ui-btn abyss-ui-btn--secondary roster-replay-btn"
+                id="btnReplayEntrance"
+                hidden
+                title="重新播放目前職業的入場動畫"
+              >
+                <span>重播入場</span>
+              </button>
+              <span class="roster-counter" id="rosterCounter">-- / 15</span>
             </div>
           </header>
 
@@ -146,6 +164,17 @@
                     src="../../public/assets/characters/illustration/coming%20soon.png"
                     alt="未知職業剪影"
                   />
+                  <div
+                    class="live2d-stage-layer"
+                    id="live2dStageLayer"
+                    hidden
+                    aria-label="角色動態立繪舞台"
+                  >
+                    <canvas class="live2d-canvas live2d-canvas--bg" id="live2dBgFx" aria-hidden="true"></canvas>
+                    <canvas class="live2d-canvas live2d-canvas--mesh" id="live2dMesh" aria-hidden="true"></canvas>
+                    <canvas class="live2d-canvas live2d-canvas--fg" id="live2dFgFx" aria-hidden="true"></canvas>
+                  </div>
+                  <div class="hero-action-badge" id="heroActionBadge" aria-live="polite"></div>
                   <div class="hero-mystery-overlay" id="heroMysteryOverlay">
                     <span class="mystery-qmark" aria-hidden="true">?</span>
                     <span class="mystery-badge" id="mysteryBadgeText">SELECT A CLASS</span>
@@ -192,9 +221,10 @@
         <div class="scene-aspect-box" id="deskAspectBox">
           <img
             class="scene-bg-img"
-            src="../assets/lobby/guild-desk.jpg"
-            alt="深淵公會暗橡木書桌、燃燒的黃銅燭台與鴉羽筆"
+            src="../assets/lobby/guild-desk.jpg?v=2"
+            alt="深淵公會暗橡木書桌、燃燒的黃銅燭台與墨瓶"
           />
+          <img class="desk-quill" id="deskQuill" src="../../public/assets/showcase/lobby/guild-quill.png" alt="" />
           <div class="desk-candle-flicker" aria-hidden="true"></div>
         </div>
       </section>
@@ -207,8 +237,11 @@
     <div class="cinematic-vignette" aria-hidden="true"></div>
 
     <!-- STAGE 1 OVERLAY: Parchment Recruitment Notice (招募令) -->
-    <div class="recruitment-overlay" id="recruitmentOverlay" role="dialog" aria-modal="true" aria-labelledby="charterHeading">
-      <div class="parchment-carrier" id="parchmentCarrier">
+    <div class="recruitment-overlay" id="recruitmentOverlay" role="dialog" aria-labelledby="charterHeading">
+      <div class="quill-pen-rig" id="quillPenRig" aria-hidden="true" hidden>
+        <img src="../../public/assets/showcase/lobby/guild-quill.png" alt="" />
+      </div>
+      <div class="parchment-carrier" id="parchmentCarrier" data-stage="idle">
         <img
           class="parchment-bg"
           src="../assets/lobby/parchment-scroll.png"
@@ -250,12 +283,16 @@
               <button type="button" class="quill-random-btn" id="btnRandomName" title="隨機擬定冒險者代號">
                 羽筆擬名
               </button>
+
+              <div class="signature-stage">
+                <span class="signature-ink-text" id="signatureInkText"></span>
+              </div>
             </div>
             <p class="charter-error" id="charterError" role="alert" aria-live="polite"></p>
 
             <div class="charter-submit-wrap">
               <button type="submit" class="abyss-ui-btn abyss-ui-btn--primary charter-submit-btn" id="btnSignCharter">
-                <span>簽署並蓋印入會</span>
+                <span>簽署</span>
               </button>
             </div>
           </form>
@@ -266,8 +303,8 @@
           </div>
 
           <!-- Crimson Wax Seal Stamp Layer -->
-          <div class="wax-seal-rig" id="waxSealRig" aria-hidden="true">
-            <span class="wax-impact-ring"></span>
+          <div class="wax-seal-rig" id="waxSealRig">
+            <span class="wax-impact-ring" aria-hidden="true"></span>
             <img class="wax-seal-img" src="../assets/lobby/wax-seal.png" alt="深淵公會火漆印章" />
           </div>
         </div>
@@ -398,6 +435,10 @@
     </div>
   </div>
 
-  <script src="./lobby.js"></script>
+  <script src="../../public/assets/characters/roster-rigs/parts.js?v=4"></script>
+  <script src="./live2d-rigs.js?v=17"></script>
+  <script src="./roster-entrances.js?v=14"></script>
+  <script src="./live2d-engine.js?v=21"></script>
+  <script src="./lobby.js?v=16"></script>
 </body>
 </html>
