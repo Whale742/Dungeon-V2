@@ -1,33 +1,41 @@
 # 戰士 (`warrior`) — 技能完整規格
 
-> **規格狀態**：`CONFIRMED`（未實作：`NOT_IMPLEMENTED`）  
-> 所有傷害與護盾結算皆接入新版統一核心傷害與生命系統（詳見 `TDD.md` `TDD-001`、`TDD-003` `PENDING_DESIGN`）。  
-> 基礎計算變數：`P = ATK_base + PAtk_gear`（含 `warriorStacks`），`D = DEF`，`H = maxHp`。
+> **規格狀態**：`CONFIRMED`（`DEC-08`, `DEC-45`, `DEC-46`, `DEC-56` / 平衡待驗收：`PENDING_VALIDATION` / 實作狀態：`NOT_IMPLEMENTED`）  
+> 基礎計算變數：`P = ATK_base + PAtk_gear + warriorStacks`，`DEF = 有效防禦力`，`H = 戰士最大 HP`。
+
+---
 
 ## 1. 普通攻擊 — `basic`（基本斬擊）
-- **類型 / 冷卻 / 優先級 / 目標**：`OFFENSIVE` / `phys` / CD `0` / Priority `8` / 單體敵人（依目標 `instanceId`）
-- **基礎數值公式**：`Math.round(1 + 0.5 * P)`（初始 `5`），經統一傷害結算系統處理增益與防禦／抗性減傷。
-- **來源**：`archive/v1/role-logic/stats.js:57,66`、`Room.js:5853-5869`
+- **類型 / 傷害類型 / 目標**：`OFFENSIVE` / `phys` / 單體敵人（依 `instanceId`）
+- **AP / CD**：`1 AP` / `CD 0`（每個人回合最多 1 次）
+- **傷害公式**：`round(1 + 0.5P)`（初始 `P = 8` → `5`）
 
-## 2. 主動技能 1 — `w_strike`（堅定斬擊）
-- **類型 / 冷卻 / 優先級 / 目標**：`OFFENSIVE` / `phys` / CD `0` / Priority `8` / 單體敵人（依 `instanceId`）+ 自身增益
-- **前置狀態**：無論是否失衡，皆賦予自身 `warrior_resolve`（`堅定・減傷 60%`，持續 `3` 回合 `until = battleRound + 2`）。期間直接承傷套用 `0.4x` 減傷（非角鬥場／非 `ignoreReduction`），並累計 `warriorRoundDamage += hpDmg + tempAbsorbed`。
-- **隨機判定**：`20%` 機率觸發「揮砍失衡」（經卜者 `interveneNegative(p, '堅定斬擊・揮砍失衡', 20)` 可攔截）。
-- **正常（80%）公式**：`Math.round(4 + P + 0.5 * D)`（初始 `18`）→ `phys`。
-- **失衡（20%）公式**：`Math.round(1 + 0.5 * P)`（初始 `5`）→ `phys`；同時賦予下回合 `warriorVulnerableTurns = 1`（承傷 `1.20x`）。
-- **來源**：`archive/v1/role-logic/stats.js:68`、`Room.js:5944-5966,7774-7777`、`role-mechanics.js:639,674`
+---
 
-## 3. 觸發反擊 — `w_counter`（堅定反擊）
-- **觸發時機**：回合結束 `onRoundEnd`（`role-mechanics.js:1188-1189`）。
-- **條件**：戰士存活、未被敵方隔離戰場排除、持有 `warrior_resolve`、`warriorRoundDamage > 0` 且存在合法存活目標敵人。
-- **公式**：對指定／合法敵人實例（`instanceId`，不再硬綁舊版 `currentMonster`）造成 `warriorRoundDamage` 基礎 `phys` 反擊傷害（不套用主動攻擊乘區與命運加護），結算後歸零 `warriorRoundDamage = 0`。反擊目標選取規則於多敵人環境待 `TDD-004` / `TDD-009` 確認。
+## 2. 主動技能 1 — `w_strike`（奮力一擊／堅定斬擊）與被動反擊 `w_counter`（堅定反擊）
+- **類型 / 傷害類型 / 目標**：`OFFENSIVE` / `phys` / 單體敵人（依 `instanceId`）
+- **AP / CD**：`2 AP` / `CD 2`（個人回合初扣除）
+- **攻擊判定（`20%` 失敗屬卜者逆位干涉白名單）**：
+  - **`80%` 成功**：`round(4 + P + 0.5DEF)` 物理傷害（初始 `P = 8, DEF = 12` → `18`）。
+  - **`20%` 失敗（失衡）**：`round(1 + 0.5P)` 物理傷害，並保留**下一回合 `+20%` 易傷**（`warriorVulnerable`）。
+- **堅定減傷（兩種結果皆獲得）**：獲得 **`60%` 直接減傷**，持續 **完整 `2` 個全局回合（`200` 虛擬時間，自施加起算）**。
+- **堅定反擊（`w_counter`，反應技）**：
+  - **觸發時機**：堅定減傷有效期間內，於**固定全局結算點以 `0 AP`** 觸發（戰士須存活）。
+  - **基礎傷害**：期間內累積且**尚未返還**的「敵方實際 HP 損失 + 自身護盾吸收量」；**各筆傷害量只可返還一次**（結算後清空該次已返還累積；排除友軍、自傷、反傷、生命支付）。
+  - **目標選擇**：選取該次累積貢獻最多的**存活可攻擊敵人（`instanceId`）**；若無合法存活目標，則清除該次累積（並列貢獻採可重現固定序，見 `TDD-009`）。
+  - **傷害性質**：正常物理傷害（走統一傷害管線，吃防禦／抗性／易傷），**不可形成遞迴反擊**。
 
-## 4. 主動技能 2 — `w_shield`（壁壘守護）
-- **類型 / 冷卻 / 優先級 / 目標**：`DEFENSE` / CD `2`（龜裂時 `3`） / Priority `3` / 全體存活友軍
-- **公式**：`Math.round(0.4 * maxHp)`（初始 `48`，受命運加護加成），賦予所有存活友軍 `1` 回合 `kind='warrior'` 護盾（角鬥士轉為 `floor(baseShield / 2)` 鼓舞）。
-- **隨機判定**：`25%` 機率「盾牌龜裂」（經 `interveneNegative(..., 25)`），觸發時本次冷卻 `+1`（為 `3` 回合）。
+---
 
-## 5. 裝備變體技能 2 — `w_cleave`（狂怒重劈）
-- **條件**：裝備 `w_greatsword`（雙手劍），替換 `w_shield`。
-- **類型 / 冷卻 / 優先級 / 目標**：`OFFENSIVE` / `phys` / CD `2` / Priority `8` / 單體敵人（依 `instanceId`）
-- **公式**：`Math.round(8 + P + 0.75 * D)`（初始 `25`）→ `phys`。
+## 3. 主動技能 2 — `w_shield`（全隊護盾／壁壘守護）
+- **類型 / 目標**：`DEFENSE` / 全體存活隊友（含自身）
+- **AP / CD**：`3 AP` / `CD 2`（`25%` 機率發生護盾龜裂時延長為 `CD 3`；**龜裂屬卜者逆位干涉白名單**）
+- **護盾效果**：給予每名存活隊友 `round(0.4 × 戰士最大HP)` 具名護盾（初始 `H = 120` → `48`），持續 **完整 `1` 個全局回合（`100` 虛擬時間）**。
+- **角鬥士交互**：角鬥士依新版鼓舞規則轉換（盾量 `÷2`，繼承原 `100` 虛擬時間，總鼓舞上限 `+20`，`DEC-49`）。
+
+---
+
+## 4. 雙手劍替換二技 — `w_cleave`（狂怒重劈，裝備 `w_greatsword` 時替換 `w_shield`）
+- **類型 / 傷害類型 / 目標**：`OFFENSIVE` / `phys` / **單體敵人**（依 V1 `constants.js:988` 與 `Room.js:5982-5990` 確認為單體）
+- **AP / CD**：`2 AP` / `CD 2`（**與 `w_shield` 共用二技技能欄位 CD，戰中換裝不得重置冷卻**）
+- **傷害公式**：`round(8 + P + 0.75DEF)` 物理傷害（初始 `P = 8, DEF = 12` → `25`）

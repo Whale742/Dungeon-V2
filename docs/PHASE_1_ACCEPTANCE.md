@@ -1,43 +1,38 @@
 # Dungeon Abyss 2.0 — Phase 1 最終驗收準則 (`PHASE_1_ACCEPTANCE.md`)
 
-> **目前專案狀態**：`Phase 1F.1 — Core Combat Decisions & First Five Role Designs Consolidated`  
-> **實作狀態**：`NOT_IMPLEMENTED`（**Phase 1 與 Phase 1F 尚未全部完成**；目前僅完成第一批 5 個職業設計封存 `5 / 15`）  
+> **目前專案狀態**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`  
+> **實作狀態**：`NOT_IMPLEMENTED`（**15 / 15 職業主要設計均已整合完成，但 Phase 1 尚未最終結案**；所有平衡數值均處於 `PENDING_VALIDATION`，核心引擎技術契約 `TDD-001`～`TDD-020` 與跨職細部邊界仍待最終拍板）。  
 > **階段管控**：本文件列舉從 Phase 1 正式結案並獲准進入 Phase 2（核心引擎實作）前，必須逐項完成的驗收門檻。**未經使用者明確驗收並授權，嚴禁進入 Phase 2。**
 
 ---
 
-## 1. Phase 1F 本次已完成項目（文件整合與稽核）
+## 1. Phase 1F ～ 1F.2 已完成項目（文件整合、15 職業定案與最終相容性稽核）
 
-- [x] Phase 1A～1E 全部系統決策已整合至 [GDD.md](GDD.md)、[TDD.md](TDD.md) 與 [DECISIONS.md](DECISIONS.md)（`DEC-21` ～ `DEC-43`，完整保留 `DEC-01` ～ `DEC-20`）。
-- [x] 跨系統設計矛盾已盤點並收錄於 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)（`DC-01` ～ `DC-17`）。
-- [x] 全部 15 個職業已逐一比對 V1 原始程式碼與 Phase 1 新規則，完成 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
-- [x] 9 批次待定數值與公式已依相依順序收錄於 [BALANCE_PENDING.md](BALANCE_PENDING.md)（`BAL-01` ～ `BAL-49`）。
-- [x] 新版測試與驗收策略已建立於 [TEST_PLAN.md](TEST_PLAN.md)（無實作程式碼）。
-- [x] [LOGIC_ISSUES.md](LOGIC_ISSUES.md)、[PROJECT_INDEX.md](PROJECT_INDEX.md)、[HANDOFF.md](HANDOFF.md) 與 [README.md](../README.md) 已同步。
-- [x] `archive/v1/` 唯讀封存與正式目錄無執行碼邊界維持 100% 完整。
-
-## 1.5 Phase 1F.1 本次階段性封存已完成項目（`5 / 15` 職業）
-
-- [x] 核心戰鬥規則定案並同步至 `GDD.md`、`TDD.md`、`DECISIONS.md`（`DEC-44` ～ `DEC-47`）：移除通用雙爆、SPD／CTB／AP 延遲與雙軌回合、基礎 AP 3 與個人回合冷卻、全面移除超量治療轉盾。
-- [x] 第一批五個職業（刺客、角鬥士、武士、吟遊詩人、觀星者）新版規格完整封存至 `docs/roles/{role-id}/`、`DECISIONS.md`（`DEC-48` ～ `DEC-52`）與 `ROLE_MANIFEST.json`（均標記 `CONFIRMED / PENDING_VALIDATION / NOT_IMPLEMENTED`）。
-- [x] 已解決 `DC-06`（超量轉盾）、`DC-08`（角鬥場／刺客／復活雙暈）、`DC-14`/`LI-11`（`b_frenzy` 公式）與 `LI-03`（`s_boots`），並記錄新增矛盾 `DC-18`～`DC-23` 與細部邏輯邊界 `LI-13`～`LI-17`。
-- [x] 建立第一批五職業正式測試規劃與標準化數值驗收矩陣（[TEST_PLAN.md](TEST_PLAN.md)），以及 14 項跨職業相容性稽核（[ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)）。
+- [x] Phase 1A～1E 全部系統決策已整合至 [GDD.md](GDD.md)、[TDD.md](TDD.md) 與 [DECISIONS.md](DECISIONS.md)（`DEC-01` ～ `DEC-43`）。
+- [x] Phase 1F.1 核心戰鬥規則（`DEC-44`～`DEC-47`）與第一批 5 職業（刺客、角鬥士、武士、吟遊詩人、觀星者，`DEC-48`～`DEC-52`）完整封存且未被擅自改動。
+- [x] **Phase 1F.2 完成其餘 10 職業新版設計整合（`15 / 15`）**：織夢術士、煉金術士、德魯伊、戰士、聖騎士、法師、弓箭手、智者、卜者、陰陽師完整更新至 `docs/roles/{role-id}/`、`DECISIONS.md`（`DEC-53`～`DEC-62`）與 `ROLE_MANIFEST.json`。
+- [x] 完成跨職業最終相容性稽核（[ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)）：全 15 職業基礎屬性與 AP/CD/SPD 總表、傷害與生命保護排序草案、15×11 傷害來源反應矩陣、全 15 職資源生命週期矩陣、12 項時間與行動交互稽核、全 47 件專屬裝備稽核。
+- [x] 解決既有主要邏輯與矛盾：`DC-01`（15 職計時）、`DC-02`（15 職 AP 週期）、`DC-06`、`DC-07`、`DC-08`、`DC-14`～`DC-17`、`DC-23`、`LI-01`～`LI-05`、`LI-11`、`LI-12`。
+- [x] 建立全 15 職業 Golden Test 驗收規格（`docs/roles/{role-id}/verification-cases.md` 與 [TEST_PLAN.md](TEST_PLAN.md)）與全 15 職業設計層級平衡風險清單（[BALANCE_PENDING.md](BALANCE_PENDING.md) §十一）。
+- [x] `archive/v1/` 唯讀封存、227 項素材雜湊與正式目錄無執行碼邊界維持 100% 完整。
 
 ---
 
-## 2. Phase 1 正式結案前必達驗收項目（尚未完成 — 待逐項討論拍板）
+## 2. Phase 1 正式結案前必達驗收項目（尚未完成 — 待逐項確認）
 
-### 2.1 阻礙核心規格定案之矛盾拍板（[DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)）
-- [ ] `DC-01` ～ `DC-05`（`PARTIALLY_RESOLVED`）：完成其餘 10 職業之 CTB 計時、AP 週期、通用多段扣防（弓箭手／智者）、全 47 件專屬裝備部位映射與戰中換裝安全規則、`paladin_basic` 與鍊金反噬跨戰邊界。
-- [x] `DC-06`、`DC-08`、`DC-14`：已於 Phase 1F.1 正式解決（`DEC-47`, `DEC-48`, `DEC-49`, `DEC-51`）。
-- [ ] `DC-07`、`DC-09` ～ `DC-13`、`DC-15` ～ `DC-17`：德魯伊召喚物、死亡房主代理、營地替換資源、雲端版本與崩潰重演、並發鎖定，以及陰陽師 3 項 V1 程式碼／文件差異定案。
-- [ ] `DC-18` ～ `DC-23`（Phase 1F.1 新增）：武士燕返公式核對（`B+R=10` vs `8`）、`b_buff`+`sg_clock` 連環重置壓力、特殊生命保護優先序、`sg_cloak` 段數邊界與多全局結算排序、通用暴擊移除後 TDD 殘留同步、織夢／智者／卜者跨職相容定案。
+### 2.1 P0 核心引擎前必解跨職／契約議題（[DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md) & [TDD.md](TDD.md)）
+- [ ] `DC-20`：傷害與特殊生命保護優先序定案（武士招架 vs 織夢夢境；宇宙邊界 vs 樹人鎖血 vs 卜者命債到期致死）。
+- [ ] `DC-21`：多全局回合結算點觸發優先順序（`b_robe`、戰士反擊、武士反擊、`sg_cloak`、DOT/HOT、狂亂反噬）與 `sg_cloak` 段數邊界（`LI-17`）。
+- [ ] `DC-22`：`DEC-44` 移除通用雙爆後，同步清理／確認 TDD 殘留通用暴擊與敵方暴擊定義。
+- [ ] `TDD-001` ～ `TDD-020`（不含已移除 `TDD-012`）核心技術契約與技術棧選型（`TDD-020`）最終確認（含統一取整邊界、DEF 適用魔傷與否、多具名護盾池吸收順序、多開場優先排序與固定 Tie-break）。
 
-### 2.2 待確認邏輯議題與其餘 10 職業設計（[LOGIC_ISSUES.md](LOGIC_ISSUES.md)）
-- [ ] 完成其餘 **10 / 15 職業** 新版設計（下一位：**織夢術士 `dreamweaver`**，續接智者、卜者及其他 7 職）。
-- [ ] `LI-01`、`LI-02`、`LI-04` ～ `LI-10`、`LI-12` 及 Phase 1F.1 新增 `LI-13` ～ `LI-17` 定案（`LI-03`、`LI-11` 已解決）。
+### 2.2 P1 職業實作前必解細部邊界（[LOGIC_ISSUES.md](LOGIC_ISSUES.md) & [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)）
+- [ ] `DC-04`：通用裝備確切部位槽數與 47 件專屬裝備最終部位定案（含智者／卜者舊重複裝備疊加去留）。
+- [ ] `DC-18`：武士燕返有殘心段公式核對確認（V1 加算 `B+R=10` vs 簡寫 `8`）。
+- [ ] `DC-24`～`DC-27`：卜者逆位攔截智者三態機率區間分配、`sge_induce` 盾吸收確認、陰陽師新貼符超過 5 張有效集合邊界、織夢虛假夢境命名與 V2 難度倍率掛載。
+- [ ] `LI-06`～`LI-10`、`LI-13`～`LI-23` 細部職業與系統邊界確認。
+- [ ] `DC-09`～`DC-13`：死亡房主代理、營地替換資源、雲端版本升級相容、Event Log 重演冪等與隊伍背包並發鎖。
 
-### 2.3 核心數值與技術契約拍板
-- [ ] [BALANCE_PENDING.md](BALANCE_PENDING.md) 第一批至第六批（時間／AP、攻防結算、15 職業 SPD/AP/回合對照、狀態反應上限、仇恨與召喚物、成長與裝備部位）完成定案；第七至九批至少確立框架與首個冒險篇章基準。
-- [ ] [TDD.md](TDD.md) `TDD-001` ～ `TDD-020`（不含已移除 `TDD-012`）核心契約與技術棧選型（`TDD-020`）完成確認。
+### 2.3 P2 平衡模擬與最終放行
+- [ ] 於 Phase 2 核心引擎原型完成後，依 [TEST_PLAN.md](TEST_PLAN.md) §4 標準化數值矩陣與 [BALANCE_PENDING.md](BALANCE_PENDING.md) §十一高風險清單執行 15 職業平衡模擬驗證。
 - [ ] 使用者明確宣告 Phase 1 驗收通過並授權啟動 Phase 2。

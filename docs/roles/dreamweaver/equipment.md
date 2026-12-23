@@ -1,9 +1,15 @@
-# 織夢術士 (`dreamweaver`) — 職業專屬裝備（3 件）
+# 織夢術士 (`dreamweaver`) — 專屬裝備規格
 
-> 依 Phase 0.5 原則，以 V1 正式程式實際行為為準；已移除裝備腐蝕（DEC-12）。
+> **規格狀態**：`CONFIRMED`（`DEC-30`, `DEC-47`, `DEC-53` / 部位映射待 `TDD-010` 定案 / 實作狀態：`NOT_IMPLEMENTED`）  
+> **封存素材狀態**：3 件專屬裝備圖示均完整存在於 `public/assets/equipment/exclusive/`。
 
-| 裝備 ID | 名稱 | 槽位 | 新版確認行為 | 唯一 | 狀態 | 圖示 |
+| 裝備 ID | 正式名稱 | 建議部位（`PENDING_DESIGN`） | 唯一性 | 屬性加成 | 專屬被動效果（V2 定案） | 美術路徑 |
 |---|---|---|---|---|---|---|
-| `dw_spindle` | 命運的紡錘 | `CLASS_EXCLUSIVE` | 潛意識混淆機率 `50% → 75%` | `unique: true` | `CONFIRMED` | `public/assets/equipment/exclusive/命運的紡錘.webp` |
-| `dw_loom` | 莫比烏斯的織機 | `CLASS_EXCLUSIVE` | 全隊 `maxHp +20`（依 V1 正式程式定案）；友軍受噩夢傷害時回復 `floor(p.maxHp * 0.05 * count)` | 否（可疊加） | `CONFIRMED` | `public/assets/equipment/exclusive/莫比烏斯的織機.webp` |
-| `dw_history` | 偽史古卷 | `CLASS_EXCLUSIVE` | 織夢施加的夢境狀態持續回合 `+1` | `unique: true` | `CONFIRMED` | `public/assets/equipment/exclusive/偽史古卷.webp` |
+| `dw_spindle` | 命運的紡錘 | 武器 | `true`（不可疊加） | 魔攻 `+3` | 普攻附加混淆機率由 `50%` 提升至 `75%`。 | `public/assets/equipment/exclusive/命運的紡錘.webp` |
+| `dw_loom` | 莫比烏斯的織機 | 防具／飾品（待定） | 效果不可疊加 | 全隊最大 HP `+20`（不可疊加） | 惡夢（`nightmare`）造成**實際 HP 損失**時，符合原版條件的受傷存活隊友（即受惡夢實際扣血之該名存活隊友）治療其自身最大 HP 的 `5%`，**每名受治療者每全局回合上限 `15%`**；無超量轉盾（`DEC-47`）。裝上僅調整最大 HP 不額外治療，移除時超出上限截斷。 | `public/assets/equipment/exclusive/莫比烏斯的織機.webp` |
+| `dw_history` | 偽史古卷 | 飾品 | `true`（不可疊加） | 無 | 織夢術士施加的所有夢境與混淆持續時間增加 **完整 `1` 個全局回合（`+100` 虛擬時間）**（施放時快照）。 | `public/assets/equipment/exclusive/偽史古卷.webp` |
+
+## 變更與矛盾核對紀錄
+1. **`dw_spindle` 新增魔攻 `+3`**：V1 原碼無屬性加成，V2（`DEC-53`）正式新增魔攻 `+3` 並保留 `75%` 混淆機率。
+2. **`dw_loom` 解決 V1 文案與舊檔矛盾**：舊 `docs/roles/dreamweaver/skills.md:19` 誤寫「全隊回復」，實際 V1 `role-mechanics.js:628-631` 僅治療受惡夢傷害的該名存活隊友 `p`；V2 確認依原版條件治療該受傷存活隊友自身 `5% maxHp`，並新增每名受治療者每全局回合 `15%` 上限、全隊 `+20 maxHp` 不可疊加、移除超量轉盾及防戰中換裝刷血規則（解決 `DC-04` 織夢部分）。
+3. **`dw_history` 適配 V2 時間軸**：將原版 `+1 回合` 轉為 `+1 個完整全局回合（+100 虛擬時間）`。

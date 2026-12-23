@@ -1,6 +1,6 @@
 # Dungeon Abyss 2.0 — 遊戲邏輯規格議題總覽 (`LOGIC_ISSUES.md`)
 
-> **更新階段**：`Phase 1F.1 — Core Combat Decisions & First Five Role Designs Consolidated`  
+> **更新階段**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`  
 > **原則**：本文件僅追蹤實質遊戲邏輯與尚待確認之系統規則；已排除純舊版歷史文案差異與 V1 技術遺留。  
 > **注意**：`CONFIRMED` 僅代表設計規格已定案，**實作狀態全數為 `NOT_IMPLEMENTED`**。
 
@@ -43,11 +43,11 @@
 
 | 編號 | 職業／系統 | 項目說明 | 狀態 |
 |---|---|---|---|
-| `LI-01` | `alchemist` | **普攻移除腐蝕後之中毒參數**：`DEC-12` 確認改為僅保留機率中毒；V1 正式程式 `Room.js:5883-5911` 無中毒參數，須由使用者最終定案機率、傷害與回合數。 | `PENDING_DESIGN` |
-| `LI-02` | `warrior` | **專屬裝備 `w_thorn_shield`（荊棘重盾）**：V1 正式程式無屬性／被動，須確認最終重設計方案（含唯一性、反傷類型與 `w_counter` 雙重計數交互）或移除。 | `PENDING_DESIGN` |
+| `LI-01` | `alchemist` | **普攻移除腐蝕後之中毒參數**：已於 Phase 1F.2 依 `DEC-54` 定案為純魔法傷害 `round(5+0.5M)`，完全移除附加 DOT 與腐蝕。 | **`RESOLVED` (`DEC-54`)** |
+| `LI-02` | `warrior` | **專屬裝備 `w_thorn_shield`（荊棘重盾）**：已於 Phase 1F.2 依 `DEC-56` 定案為敵攻完全擊破自身一般護盾時反傷盾吸 50% 物傷（單上限 25、被動 CD 3 正常個人回合、無遞迴）。 | **`RESOLVED` (`DEC-56` / `PENDING_VALIDATION`)** |
 | `LI-03` | `assassin` | **專屬裝備 `s_boots`（赫米斯之靴）**：已於 Phase 1F.1 依 `DEC-48` 定案為 `SPD +5` 且完成第 3 次額外行動後獨立 `5%` 機率獲第 4 次額外行動（上限 4 次）。 | **`RESOLVED` (`DEC-48` / `PENDING_VALIDATION`)** |
-| `LI-04` | `sage` | **專屬裝備 `sge_template`（解題範本）**：V1 正式程式未實作，須確認最終重設計方案（含運算元範圍對期望傷害、X 成長與特性分布之平衡影響）或移除。 | `PENDING_DESIGN` |
-| `LI-05` | `paladin` | **新版 `pal_grace` 嘲諷數值與持續時間**：方向已確認改為提高嘲諷權重（`DEC-10`），具體倍率、持續時間與仇恨公式待 `TDD-006` / `BAL-32` 討論。 | `PENDING_DESIGN` |
+| `LI-04` | `sage` | **專屬裝備 `sge_template`（解題範本）**：已於 Phase 1F.2 依 `DEC-60` 補齊定案為初始運算元 `10～35`。 | **`RESOLVED` (`DEC-60` / `PENDING_VALIDATION`)** |
+| `LI-05` | `paladin` | **新版 `pal_grace` 嘲諷數值與持續時間**：已於 Phase 1F.2 依 `DEC-57` 定案為 2 完整全局回合、最終選標權重 `×3`、直傷減免 `15%`、到期承傷 `30%` 轉自盾（上限 `0.5H`）。 | **`RESOLVED` (`DEC-57` / `PENDING_VALIDATION`)** |
 | `LI-06` | 通用系統 | **`battleStartShield` 持續時間與 `regenPerRound` 治療管線**：須對齊 Phase 1 護盾池帳本與統一治療管線（`TDD-003`）。 | `PENDING_DESIGN` |
 | `LI-07` | 通用系統 | **舊通用裝備未讀取欄位**（`starlight_earring`、`hymn_scepter`、`frost_ring`）：Phase 1C 重設計通用裝備與詞條池時確認去留（`TDD-010`）。 | `PENDING_DESIGN` |
 
@@ -59,7 +59,7 @@
 | `LI-09` | 背包系統 (`DEC-29`) | **背包已滿處理規則**：隊伍背包（固定 20 格）或個人背包已滿時，新戰利品／鍊金免費藥水採臨時溢位清單、現場丟棄或自動售出。 | `PENDING_DESIGN` |
 | `LI-10` | 探索／刺客＆弓箭手 | **探索陷阱遭遇之去留**：傳統 2D 地圖已移除（`DEC-24`），須確認新版「隨機事件／特殊設施」是否保留陷阱傷害事件，以決定刺客 100% 閃避陷阱與弓箭手 40% 陷阱閃避被動之掛載點。 | `PENDING_DESIGN` |
 | `LI-11` | `bard`（Phase 1F 稽核發現） | **`b_frenzy` 傷害公式與 Phase 0.5 文件差異（`BRD-07`）**：已於 Phase 1F.1 依 `DEC-51` 正式確認採 `7 + 2M`。 | **`RESOLVED` (`DEC-51`)** |
-| `LI-12` | `onmyoji`（Phase 1F 稽核發現） | **陰陽師技能公式、CD 與裝備屬性文件差異（`ONM-01`～`03`）**：V1 `stats.js:78` & `role-config.js:50-51,77-79` 與 `docs/roles/onmyoji/` 在 `onm_talisman` 公式（`2+1.5M` vs `8+M`）、`onm_detonate` CD（`2` vs `1`）及三件專屬裝備屬性／唯一性存在差異，須使用者確認。 | `PENDING_DESIGN` |
+| `LI-12` | `onmyoji`（Phase 1F 稽核發現） | **陰陽師技能公式、CD 與裝備屬性文件差異（`ONM-01`～`03`）**：已於 Phase 1F.2 依 `DEC-62` 全面對齊 V1 程式定案（`onm_talisman` `round(2+1.5M)`、`onm_detonate` `CD 2`、三件專屬裝補回屬性／正確名稱與 `unique: true`）。 | **`RESOLVED` (`DEC-62`)** |
 
 ### 3.3 Phase 1F.1 新增待確認細部邏輯邊界（第一批五職業）
 
@@ -70,6 +70,17 @@
 | `LI-15` | `samurai` | **武士細部邊界清單**：燕返有殘心段公式 `B + R` (`10`) vs 簡寫 `8` 核對確認（`DC-18`）；敵方多段主動技能僅判一次狂刀時是否全段共用招架結果與反擊計數 `K` 計算方式。 | `PENDING_DESIGN` |
 | `LI-16` | `bard` | **吟遊詩人細部邊界清單**：重複施放 `b_frenzy` 刷新共同增益時，每筆獨立狂亂反噬記錄是否依各自原定到期時間支付（建議獨立不延後）；多個開場優先效果並存排序。 | `PENDING_DESIGN` |
 | `LI-17` | `stargazer` | **觀星者細部邊界清單**：`sg_cloak` 零傷害／全盾吸收是否計入段數 `N`、`N = 0` 能否觸發、目標死亡與並列選標規則（建議排除未造成實際生命損失事件，待確認）；多個全局回合結算點觸發優先順序。 | `PENDING_DESIGN` |
+
+### 3.4 Phase 1F.2 新增待確認細部邏輯邊界（第二批十職業）
+
+| 編號 | 職業／系統 | 項目說明 | 狀態 |
+|---|---|---|---|
+| `LI-18` | `archer` | **弓箭手細部邊界清單**：(1) 全戰場陷阱 `arrowTrap` 是否套用特殊扣防與敵方額外完整個人回合是否觸發；(2) 重弩爆裂箭自傷導致施術者途中死亡是否中止剩餘段；(3) V1 跳過行動清彈規則在 CTB 適用性；(4) `a_shot` 附加破綻是否維持 V1 無條件（不要求有效傷害 > 0）。 | `PENDING_DESIGN` |
+| `LI-19` | `sage` | **智者細部邊界清單**：(1) `sge_induce` 慣性取樣是否維持 V1 計入護盾吸收（`DC-25`）；(2) `sge_lens`/`sge_rule` 舊重複裝備疊加與新版固定槽位規則（`DC-04`）。 | `PENDING_DESIGN` |
+| `LI-20` | `augur` | **卜者細部邊界清單**：(1) 多卜者同觀測之穩定選取順序與命債空間不足時之轉移規則；(2) 智者三態逆位攔截機率區間分配（`DC-24`）；(3) 禁忌厄運聖契於無特定敵來源事件觸發時之多敵選標；(4) 命債到期致死與特殊致死保護（宇宙邊界／樹人鎖血）優先序（`DC-20`）。 | `PENDING_DESIGN` |
+| `LI-21` | `onmyoji` | **陰陽師細部邊界清單**：(1) 老化後新貼附符咒與 5 張重觸有效集合邊界（`DC-26`）；(2) 多施術者／戰中換裝 `onm_kariginu` 之老化增量來源快照規則。 | `PENDING_DESIGN` |
+| `LI-22` | `druid` | **德魯伊特殊事件邊界**：V1 `暗影魔狼族長` 變身狼人投降／即敗彩蛋與召喚投降特殊規則保留來源，待 Boss 篇章系統確認去留（`PENDING_VALIDATION`）。 | `PENDING_DESIGN` |
+| `LI-23` | `warrior` / `paladin` / `dreamweaver` | **坦克與夢境細部邊界**：(1) 戰士 `w_counter` 貢獻並列選標與失衡易傷計時軌；(2) 聖騎士四類具名護盾池吸收優先順序（`TDD-003`）；(3) 武士招架與織夢蝴蝶夢境之結算先後（`DC-20`）；(4) 詩人與織夢多開場優先排序（`TDD-014`）。 | `PENDING_DESIGN` |
 
 ---
 

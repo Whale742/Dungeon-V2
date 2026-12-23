@@ -1,4 +1,12 @@
-# 聖騎士 (`paladin`) — 被動技能規格
+# 聖騎士 (`paladin`) — 被動能力規格
 
-## 神聖嘲諷（`paladin_target_weight`）— 概念 `CONFIRMED` / 統一公式 `PENDING_DESIGN`
-- 聖騎士具備高於一般職業的基礎受擊權重（V1 為 `1.3x`），將與新版 `pal_grace` 一同納入統一嘲諷／仇恨系統（`TDD-006` `PENDING_DESIGN`）。
+> **規格狀態**：`CONFIRMED`（`DEC-10`, `DEC-57` / 實作狀態：`NOT_IMPLEMENTED`）
+
+## 1. 聖光守護者（基礎目標權重 `130%`）
+- 聖騎士於敵方一般權重目標選取中天生擁有 **`130%`** 基礎目標權重（相對於標準角色 `100%`）。
+- 施放 `pal_grace` 期間，於最終目標選取權重上再乘以 `3`（不構成強制嘲諷或強制攔截）。
+
+## 2. 具名護盾來源隔離與榮耀增傷被動
+- 聖騎士的四類護盾（`paladin_basic`、`paladin_glory_self`、`paladin_glory_team`、`paladin_grace_shield`）在護盾池帳本中維持獨立具名來源與獨立計時。
+- 任一角色身上只要仍保有至少 1 份有效榮耀盾（`paladin_glory_self` 或 `paladin_glory_team`），即享有傷害 `+20%`（不疊加），當最後一份有效榮耀盾歸零或到期即移除。
+- 上限檢查僅針對各單次授予量（如團隊榮耀盾上限 `H`、代受轉盾上限 `0.5H`）；普攻盾不設總盾上限。

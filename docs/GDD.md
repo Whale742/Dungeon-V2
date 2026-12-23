@@ -1,8 +1,8 @@
 # Dungeon Abyss 2.0 — Game Design Document (GDD)
 
-> **文件狀態**：`Phase 1F.1 — Core Combat Decisions & First Five Role Designs Consolidated`  
-> **實作狀態**：`NOT_IMPLEMENTED`（本文件為正式設計權威索引，不代表任何系統已開發或驗證完成；第一批 5 個職業主要設計已確認但仍待實戰／模擬驗收，其餘 10 個職業尚未完成新版設計）。  
-> **文件分工**：本文件定義遊戲定位、冒險主循環與 Phase 1A～1F.1 玩家面向系統規格；詳細決策沿革見 [DECISIONS.md](DECISIONS.md)（`DEC-01` ～ `DEC-52`），共通技術契約見 [TDD.md](TDD.md)，待定數值與公式見 [BALANCE_PENDING.md](BALANCE_PENDING.md)，跨系統矛盾見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)，15 職業相容性稽核見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
+> **文件狀態**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`  
+> **實作狀態**：`NOT_IMPLEMENTED`（本文件為正式設計權威索引，**15 / 15 職業主要設計均已整合定案，但全數維持 `PENDING_VALIDATION / NOT_IMPLEMENTED`**，不代表任何系統已開發或通過實戰／模擬驗收）。  
+> **文件分工**：本文件定義遊戲定位、冒險主循環與 Phase 1A～1F.2 玩家面向系統規格；詳細決策沿革見 [DECISIONS.md](DECISIONS.md)（`DEC-01` ～ `DEC-62`），共通技術契約見 [TDD.md](TDD.md)，待定數值與公式見 [BALANCE_PENDING.md](BALANCE_PENDING.md)，跨系統矛盾見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)，15 職業相容性與最終稽核矩陣見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
 
 ---
 
@@ -129,24 +129,24 @@ flowchart LR
 
 ---
 
-## 8. 15 個職業規格與相容性狀態索引
+## 8. 15 個職業規格與相容性狀態索引（`15 / 15` 主要設計定案 — `PENDING_VALIDATION / NOT_IMPLEMENTED`）
 
-全部 15 個職業之完整相容性稽核詳見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)；各職業獨立規格位於 `docs/roles/{role-id}/` 與 [ROLE_MANIFEST.json](ROLE_MANIFEST.json)。目前已完成第一批 5 個職業新版主要設計封存（`5 / 15`，標記 `CONFIRMED / PENDING_VALIDATION / NOT_IMPLEMENTED`），下一個預計討論職業為**織夢術士（`dreamweaver`）**。
+全部 15 個職業之完整基礎屬性、技能／資源生命週期、傷害來源反應矩陣與 47 件裝備稽核詳見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)；各職業獨立規格位於 `docs/roles/{role-id}/` 與 [ROLE_MANIFEST.json](ROLE_MANIFEST.json)。
 
-| # | 職業 | Module ID | 傷害類型 | 初始 SPD | 新版設計狀態（Phase 1F.1） | 實作狀態 | 稽核入口 |
-|---|---|---|---|---:|---|---|---|
-| 1 | 戰士 | `warrior` | `phys` | `PENDING` | Phase 0.5 基準（`LI-02` 待定，尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 2 | 法師 | `mage` | `mag` | `PENDING` | Phase 0.5 基準（尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 3 | 弓箭手 | `archer` | `phys` | `PENDING` | Phase 0.5 基準（尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 4 | **刺客** | `assassin` | `phys` | `115～125`（模擬建議 `120`） | **`CONFIRMED`（主要設計已確認，`PENDING_VALIDATION`）**（`DEC-48`） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 5 | **吟遊詩人** | `bard` | `mag` | `100` | **`CONFIRMED`（主要設計已確認，`PENDING_VALIDATION`）**（`DEC-51`） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 6 | 鍊金術士 | `alchemist` | `mag` | `PENDING` | Phase 0.5 基準（`LI-01` 待定，尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 7 | 德魯伊 | `druid` | `phys` | `PENDING` | Phase 0.5 基準（尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 8 | 聖騎士 | `paladin` | `phys` | `PENDING` | Phase 0.5 基準（`LI-05` 待定，尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 9 | **角鬥士** | `gladiator` | `phys` | `100` | **`CONFIRMED`（主要設計已確認，`PENDING_VALIDATION`）**（`DEC-49`） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 10 | **觀星者** | `stargazer` | `mag` | `90` | **`CONFIRMED`（主要設計已確認，`PENDING_VALIDATION`）**（`DEC-52`） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 11 | 織夢術士 | `dreamweaver` | `mag` | `PENDING` | 尚未定案（**下一個預計討論職業**） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 12 | **武士** | `samurai` | `phys` | `100` | **`CONFIRMED`（主要設計已確認，`PENDING_VALIDATION`）**（`DEC-50`） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 13 | 智者 | `sage` | `phys` | `PENDING` | Phase 0.5 基準（`LI-04` 待定，尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 14 | 卜者 | `augur` | `mag` | `PENDING` | Phase 0.5 基準（尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
-| 15 | 陰陽師 | `onmyoji` | `mag` | `PENDING` | Phase 0.5 基準（`LI-12` 待定，尚未進行 V2 新版討論） | `NOT_IMPLEMENTED` | [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) |
+| # | 職業 | Module ID | 傷害類型 | HP / ATK / DEF | 初始 SPD | AP | 開場優先 | 新版設計狀態（Phase 1F.2） | 實作狀態 |
+|---|---|---|---|---|---:|---:|---|---|---|
+| 1 | 戰士 | `warrior` | `phys` | `120 / 8 / 12` | `85` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-56`） | `NOT_IMPLEMENTED` |
+| 2 | 法師 | `mage` | `mag` | `80 / 15 / 0` | `90` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-58`） | `NOT_IMPLEMENTED` |
+| 3 | 弓箭手 | `archer` | `phys` | `80 / 14 / 2` | `110` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-59`） | `NOT_IMPLEMENTED` |
+| 4 | 刺客 | `assassin` | `phys` | `50 / 16 / 0` | `115～125`（建議 `120`） | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-48`） | `NOT_IMPLEMENTED` |
+| 5 | 吟遊詩人 | `bard` | `mag` | `70 / 9 / 4` | `100` | `3` | 是（無提琴） | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-51`） | `NOT_IMPLEMENTED` |
+| 6 | 煉金術士 | `alchemist` | `mag` | `70 / 10 / 3` | `95` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-54`） | `NOT_IMPLEMENTED` |
+| 7 | 德魯伊 | `druid` | `phys` | `85 / 10 / 6` | `100`（狼110/熊85/樹75） | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-55`） | `NOT_IMPLEMENTED` |
+| 8 | 聖騎士 | `paladin` | `phys` | `90 / 8 / 10` | `95` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-57`） | `NOT_IMPLEMENTED` |
+| 9 | 角鬥士 | `gladiator` | `phys` | `85 / 12 / 5` | `100` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-49`） | `NOT_IMPLEMENTED` |
+| 10 | 觀星者 | `stargazer` | `mag` | `70 / 11 / 2` | `90` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-52`） | `NOT_IMPLEMENTED` |
+| 11 | 織夢術士 | `dreamweaver` | `mag` | `75 / 10 / 3` | `80` | `3` | 是 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-53`） | `NOT_IMPLEMENTED` |
+| 12 | 武士 | `samurai` | `phys` | `80 / 13 / 6` | `100` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-50`） | `NOT_IMPLEMENTED` |
+| 13 | 智者 | `sage` | `phys` | `70 / 14 / 0` | `90` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-60`） | `NOT_IMPLEMENTED` |
+| 14 | 卜者 | `augur` | `mag` | `70 / 10 / 3` | `100` | `3` | 否（戰初自動觀測） | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-61`） | `NOT_IMPLEMENTED` |
+| 15 | 陰陽師 | `onmyoji` | `mag` | `70 / 12 / 0` | `110` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-62`） | `NOT_IMPLEMENTED` |

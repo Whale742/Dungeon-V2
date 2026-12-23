@@ -1,8 +1,20 @@
-# 卜者 (`augur`) — 專屬資源與狀態
+# 卜者 (`augur`) — 專屬資源與狀態生命週期
 
-| 資源 / 狀態 | 規則與清除時機 | HUD 需求 |
+> **規格狀態**：`CONFIRMED`（`DEC-36`, `DEC-45`, `DEC-61` / 實作狀態：`NOT_IMPLEMENTED`）
+
+## 1. 資源與狀態清單
+
+| 資源／狀態 | 計時軌與上限 | 死亡／戰後規則 |
 |---|---|---|
-| `observedTargetId` | 戰初自動挑選，`aug_bind` 切換 | 觀測連線與加護圖示 |
-| `augurCardState / augurIntervenedThisRound` | 每回合初重置干涉次數 | 諭示牌正逆位 |
-| `augurFateDebts` | FIFO 陣列，上限 60；戰後清空 | 血條尾端亮紅閃爍命債段 |
-| `augurResistanceBreak / reversedOmen` | 掛載於個別敵人實例 `instanceId`（2 回合） | 敵方破障／凶兆圖示 |
+| `observedTargetId`（觀測目標） | 戰初自動選定、目標死亡自動重選、不隨強化到期解除 | 卜者死亡暫停、戰後清除 |
+| `augurBindingBoost`（繫結強化） | 完整 `1` 全局回合（`100` 虛擬時間） | 死亡清除、戰後清除 |
+| `augurIntervenedThisGlobalRound` | 每全局回合最多 1 次，**固定全局結算點後刷新** | 低 AP／額外行動／CD 重置／重繫結均不刷新 |
+| `augurFateDebts`（命債佇列） | 總上限 `60`、單筆上限 `20`、每筆 `200`（聖契 `100`）虛擬時間 FIFO | **死亡清空、戰後清空** |
+| `augurResistanceBreak` / `reversedOmen` | 敵人 `instanceId`、完整 `2` 全局回合（`200` 虛擬時間） | 敵亡清除、戰後清除 |
+
+## 2. 跨生命週期規則
+- **正常個人回合 / 額外行動 / 額外完整個人回合**：不刷新干涉資格、不縮短命債／強化／減益。
+- **固定全局結算點**：刷新每卜者干涉資格；各筆命債依獨立到期虛擬時間點觸發生命支付。
+- **進出角鬥場**：場外卜者之命債、強化與干涉計時隨主時間軸暫停，退場恢復。
+- **戰中換裝**：換裝 `aug_forbidden_tome` 不溯及修改既有命債之到期時間（建立時快照）；裝卸 `aug_gilded_box`/`aug_forbidden_tome` 僅調整 `maxHp` 不免費治療。
+- **存讀檔**：序列化觀測目標 ID、強化剩餘時間、干涉旗標與每筆命債明細（餘額、到期時間）。

@@ -1,8 +1,8 @@
 # Dungeon Abyss 2.0 — Technical Design Document (TDD)
 
-> **文件狀態**：`Phase 1F.1 — Core Combat Decisions & First Five Role Designs Consolidated`  
-> **實作狀態**：`NOT_IMPLEMENTED`（尚未實作任何核心引擎、職業模組、前端、GUI、測試程式或資料庫遷移）。  
-> **權威分工**：本文件定義系統架構、模組責任邊界、共通戰鬥與持久化技術契約，以及待定案技術項目（`TDD-001` ～ `TDD-020`）。遊戲規則見 [GDD.md](GDD.md)，決策紀錄見 [DECISIONS.md](DECISIONS.md)（`DEC-01` ～ `DEC-52`），待定數值見 [BALANCE_PENDING.md](BALANCE_PENDING.md)，跨系統矛盾見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)。
+> **文件狀態**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`  
+> **實作狀態**：`NOT_IMPLEMENTED`（尚未實作任何核心引擎、職業模組、前端、GUI、測試程式或資料庫遷移；**設計整合完成不等於 TDD 待定項目已全部拍板**）。  
+> **權威分工**：本文件定義系統架構、模組責任邊界、共通戰鬥與持久化技術契約，以及待定案技術項目（`TDD-001` ～ `TDD-020`）。遊戲規則見 [GDD.md](GDD.md)，決策紀錄見 [DECISIONS.md](DECISIONS.md)（`DEC-01` ～ `DEC-62`），待定數值見 [BALANCE_PENDING.md](BALANCE_PENDING.md)，跨系統矛盾見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)，跨職矩陣見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
 
 ---
 
@@ -48,6 +48,13 @@
   - 隨行動提前附帶之攻擊加成必須透過**行動與觸發鏈上下文（Action / Trigger Chain Context）**管理，衍生之額外行動與追擊均繼承之，整個觸發鏈結束後清除，不得改寫為一般永久屬性且不可疊加。
 - **獨立 CTB 子戰鬥（如角鬥士 `g_arena`）**：
   - 支援凍結場外全部角色與敵人之 CTB、AP 與狀態計時，於子戰場內維持雙方原有行動進度與剩餘 AP，各完成一次個人回合（或其中一方死亡）後結束並同步恢復主時間軸。
+- **Phase 1F.2 新增職業引擎契約需求（`DEC-53` ～ `DEC-62`）**：
+  - **智者專屬 CTB 最小間隔鉤子（`DEC-60`）**：允許特定職業覆寫完成演算之正常個人回合延遲為 `max(一般 AP 延遲, 10000 / 有效 SPD)`，不得外洩套用至其他職業。
+  - **特殊扣防比例與乘算契約（`DEC-50`, `DEC-59`, `DEC-60`）**：支援技能層部分扣防（武士燕返 `50% DEF`、弓箭手箭雨 `25% DEF`、智者方程均分 `DEF / N`）與裝備無視防禦（如 `a_bow` `×0.75`）之乘算介面。
+  - **多實例獨立快照 DOT 與通用增益池（`DEC-54`）**：支援同類 DOT 無上限獨立實例（不刷新舊實例、固定全局結算點敵我統一觸發）以及 6 類通用增益（每類上限 5 層、與職業專屬資源／不可清除狀態嚴格分離）。
+  - **獨立比例 HP 調整與夢境轉換攔截點（`DEC-53`）**：支援以獨立倍率調整 `maxHp`/`hp` 並維持比例而不觸發治療／傷害事件；夢境轉換介入於命中／閃避／匿蹤之後、護盾與生命保護之前，並排除反傷／環境／獨立生命支付。
+  - **敵正常回合初鉤子與非強制權重倍乘（`DEC-57`, `DEC-59`, `DEC-62`）**：支援敵方正常個人回合初依序觸發全戰場陷阱（致死取消行動）與陰陽師 6 步符咒老化；支援聖騎士 `130%` 基礎權重與 `pal_grace` 最終權重 `×3`（僅適用一般選標）。
+  - **19 項中央 RNG 事件白名單與命名空間分離（`DEC-54`, `DEC-61`）**：所有可被卜者干涉之隨機事件必經中央 RNG 服務並攜帶明確事件 ID（未列入白名單預設禁止干涉）；技能與裝備 ID 必須分命名空間（如 `skill:alc_flask` vs `equip:alc_flask`）。
 
 ### 2.2 統一傷害、護盾池、治療與生命保護（`DEC-08`, `DEC-13`, `DEC-34`, `DEC-35`, `DEC-44`, `DEC-47`）
 - **傷害類型與來源分離**：類型僅分 `phys` / `mag` / `true`；來源獨立標記（`basic`、`active`、`follow_up`、`counter`、`reflect`、`dot`、`self`、`ally`、`environment` 等）；生命消耗為獨立資源支付（如狂亂反噬 10% 最大生命、命債到期），不受護盾、減傷與匿蹤影響，不觸發受擊反應。
@@ -104,7 +111,7 @@
 
 | ID | 系統 | 待討論事項 | 狀態 |
 |---|---|---|---|
-| `TDD-001` | Damage System | 完整傷害結算順序、DEF 適用範圍（是否適用魔傷）、多段扣 DEF 通用規則（武士燕返已定逐段扣 50% DEF）、最低傷害、穿透、抗性上限、增減傷乘區、特殊標籤（方程／架刀）、取整邊界；**既有通用暴擊率／暴擊傷害與敵方暴擊定義因 `DEC-44` 須同步重新確認** | `PENDING_DESIGN` |
+| `TDD-001` | Damage System | 完整傷害結算順序、DEF 適用範圍（是否適用魔傷）、多段扣 DEF 通用規則（武士 `50%`、弓箭手 `25%`、智者 `DEF/N` 已定，`PENDING_VALIDATION`）、最低傷害、穿透、抗性上限、增減傷乘區、特殊標籤（方程／架刀／夢境轉換）、取整邊界；**既有通用暴擊率／暴擊傷害與敵方暴擊定義因 `DEC-44` 須同步重新確認** | `PENDING_DESIGN` |
 | `TDD-002` | Damage Source | 傷害來源分類枚舉（普攻／主動／追擊／反擊／反傷／DOT／自傷／友傷／敵直擊／環境）、有效傷害段數計數邊界（`sg_cloak`：零傷／全盾吸收／N=0）與生命消耗資源支付介面（如狂亂反噬／命債） | `PENDING_DESIGN` |
 | `TDD-003` | HP & Shield System | 同類型護盾池帳本結構、吸收優先序、角鬥場暫停／恢復護盾介面、`battleStartShield`／`regenPerRound`（`LI-06`）、**超量治療轉盾已依 `DEC-47` 全面移除**、特殊生命保護（`boundary`／`bloodsong`／樹人鎖血／匿蹤免傷）與獨立生命消耗之優先順序 | `PENDING_DESIGN` |
 | `TDD-004` | Target System | 主／次／多目標、不可指定、獨立 CTB 子戰鬥隔離作用域（角鬥場內外時間同步、召喚物與 Boss 階段跨場事件）、目標提前死亡與普攻自動改標規則 | `PENDING_DESIGN` |
@@ -117,7 +124,7 @@
 | `TDD-011` | Enemy AI | 普怪權重決策、菁英／Boss 行為腳本、行動後重決策、行動預告公開欄位與失誤率（破綻印記）管線 | `PENDING_DESIGN` |
 | `TDD-012` | Reforge System | 重鑄與附魔系統已依 `DEC-27` 暫時移除 | `REMOVED` |
 | `TDD-013` | Event & Dungeon System | 混合生成資料結構、洞穴線索映射、多階段／連鎖事件狀態機與共同／個人確認協定 | `PENDING_DESIGN` |
-| `TDD-014` | CTB & AP System | 已確認標準 SPD 100、全局回合 100、`T=10000/SPD`、`Delay=(10000/SPD)*(AP/3)`、基礎 AP 3、個人回合冷卻（`DEC-45`/`DEC-46`）；**尚待定案**：SPD 上下限（`PENDING_VALIDATION`）、道具／換裝確切 AP、額外行動 AP／次數／CTB 邊界、多個開場優先效果排序、固定 Tie-break 規則與其餘 10 職舊優先級映射 | `PENDING_DESIGN` |
+| `TDD-014` | CTB & AP System | 已確認標準 SPD 100、全局回合 100、`T=10000/SPD`、`Delay=(10000/SPD)*(AP/3)`、基礎 AP 3、個人回合冷卻與全 15 職 SPD/AP（`DEC-45`～`DEC-62`）；**尚待定案**：SPD 上下限（`PENDING_VALIDATION`）、道具／換裝確切 AP、額外行動 AP／次數／CTB 邊界、多個開場優先效果排序（詩人 vs 織夢）、固定 Tie-break 規則 | `PENDING_DESIGN` |
 | `TDD-015` | Summon System | 召喚物獨立 CTB／SPD／AP 初始化、自動 AI、受擊規則、欄位上限與主人死亡／戰後清理契約 | `PENDING_DESIGN` |
 | `TDD-016` | Multiplayer & Control | 無帳號匿名控制憑證設計、斷線 120 秒移交、操作逾時自動普攻、死亡房主決策代理、同步點等待與背包並行領取鎖定 | `PENDING_DESIGN` |
 | `TDD-017` | Persistence & Recovery | 房號 7 天 TTL、戰後 Snapshot ＋ 戰中 Event Log 格式、事件提交原子邊界、崩潰重演防重複結算與冪等鍵 | `PENDING_DESIGN` |
