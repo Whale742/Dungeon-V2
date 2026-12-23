@@ -1,8 +1,8 @@
 # Dungeon Abyss 2.0 — Game Design Document (GDD)
 
-> **文件狀態**：`Phase 1F — Design Documentation & Role Compatibility Audit Completed, Awaiting User Decisions`  
-> **實作狀態**：`NOT_IMPLEMENTED`（本文件為正式設計權威索引，不代表任何系統已開發或驗證完成）。  
-> **文件分工**：本文件定義遊戲定位、冒險主循環與 Phase 1A～1E 玩家面向系統規格；詳細決策沿革見 [DECISIONS.md](DECISIONS.md)，共通技術契約見 [TDD.md](TDD.md)，待定數值與公式見 [BALANCE_PENDING.md](BALANCE_PENDING.md)，跨系統矛盾見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)，15 職業相容性稽核見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
+> **文件狀態**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`  
+> **實作狀態**：`NOT_IMPLEMENTED`（本文件為正式設計權威索引，**15 / 15 職業主要設計均已整合定案，但全數維持 `PENDING_VALIDATION / NOT_IMPLEMENTED`**，不代表任何系統已開發或通過實戰／模擬驗收）。  
+> **文件分工**：本文件定義遊戲定位、冒險主循環與 Phase 1A～1F.2 玩家面向系統規格；詳細決策沿革見 [DECISIONS.md](DECISIONS.md)（`DEC-01` ～ `DEC-62`），共通技術契約見 [TDD.md](TDD.md)，待定數值與公式見 [BALANCE_PENDING.md](BALANCE_PENDING.md)，跨系統矛盾見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)，15 職業相容性與最終稽核矩陣見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
 
 ---
 
@@ -100,14 +100,24 @@ flowchart LR
 
 ---
 
-## 6. Phase 1D — 新版核心戰鬥系統概覽 (`CONFIRMED` / 細則見 [TDD.md](TDD.md))
+## 6. Phase 1D & 1F.1 — 新版核心戰鬥系統概覽 (`CONFIRMED` / `NOT_IMPLEMENTED`，細則見 [TDD.md](TDD.md))
 
-1. **CTB 時間軸與雙軌回合（`DEC-32`）**：導入 `SPD` 屬性與虛擬獨立時間軸（CTB），採「全局回合 Global Round ＋ 個人回合 Personal Turn」雙軌制；僅當前行動角色須確認指令（在線不限時，隊友即時可見並可預規劃）；不設通用防禦行動。
-2. **AP 行動點數（`DEC-33`）**：普攻 1 AP（每個人回合限 1 次）、主動技能獨立 AP（通常 > 1 AP，同技預設每個人回合限 1 次）、消耗品與戰中換裝等同標準主動技能 AP；AP 預設不跨個人回合累積，亦不取代職業專屬資源。
-3. **統一傷害／護盾／治療／生命保護（`DEC-34`, `DEC-35`）**：物理／魔法／真實三類與來源分離；固定扣除 DEF 再算抗性；真傷無視防抗可被護盾吸收；多段預設逐段獨立暴擊；同類型護盾合併為池並保留各來源獨立明細；溢出治療預設捨棄；吸血僅算主目標實際生命損失且受受治療修正／禁療影響；生命保護獨立結算。
-4. **狀態、反應與召喚物（`DEC-36`, `DEC-37`, `DEC-38`）**：DOT／HOT 採全局回合計時；通用互斥群組；死亡清除全部狀態；Action / Effect / Event / Reaction 分離並設四層防循環；召喚物具獨立 `instanceId`、獨立 CTB、自動行動、自有仇恨，戰後或主人死亡全數消失。
-5. **敵人 AI、仇恨與難度（`DEC-39`）**：每敵獨立 `instanceId`、CTB、AP 與仇恨表（全局回合衰減）；目標依仇恨／嘲諷／戰術加權隨機；部分公開行動預告；菁英為獨立固定設計、Boss 具多條件階段與個別控制抗性；依人數以威脅預算與人工組合調整難度（入戰鎖定，兼顧單人體驗）。
-6. **死亡、復活、撤退與結算（`DEC-40`）**：HP 0 直接死亡（無瀕死）；死亡房主保留房間管理權但遊戲決策權交存活玩家；復活後 CTB 從 0 開始且不任意重置冷卻；普通戰可逃跑、全隊撤退須投票並結束冒險；最終結算僅顯示勝敗與本場獎勵（無 MVP／排行榜）。
+1. **移除舊版通用雙爆與過時補償機制（`DEC-44`, `DEC-47`）**：
+   - 正式移除通用暴擊率／暴擊傷害作為角色共通數值與暴擊連動構築（個別職業仍可具備明確定義的機率傷害爆發，例如武士一刀兩斷武魂爆發，但不等同恢復通用雙爆）。
+   - **全面移除超量治療轉盾**（覆寫 Phase 1D.2 `DEC-35` 中「明文效果可轉盾」舊規格）：治療最多回復至最大生命，溢出直接捨棄，不保留吟遊詩人或專屬裝備例外；獨立護盾技能、角鬥士治療轉鼓舞、卜者治療優先清償命債皆不屬超量治療，正常保留。
+   - 先前已確認移除的全部隊長技能（`DEC-09`）、裝備效果減半腐蝕（`DEC-12`）、暫時移除的重鑄系統（`DEC-27`）持續有效。
+2. **基礎數值、速度制 CTB 時間軸與雙軌回合（`DEC-32`, `DEC-45`）**：
+   - 各職業 `HP`、`ATK_base`、`DEF` 原則沿用 V1 正式程式；物理與魔法有效攻擊力仍依基礎 `ATK` 與適用裝備區分。
+   - 新增 `SPD`（不隨等級成長，主要透過裝備及特殊效果少量調整；上下限待模擬確認）。標準 `SPD = 100`，每 `100` 單位虛擬時間為一個全局回合；完整行動週期 `T = 10000 / SPD`，AP 比例行動延遲 `Delay = (10000 / SPD) × (本次消耗 AP / 3)`。
+   - 採「全局回合（Global Round）＋ 個人回合（Personal Turn）」雙軌制，嚴格區分一次主動行動、正常個人回合、額外行動、額外完整個人回合、全局回合與被動反應／觸發鏈。一般 BUFF／DEBUFF 以完整全局虛擬時間計算（自施加起算），DOT／HOT 於固定全局回合結算點觸發，硬控制消耗指定次數的目標個人回合且冷卻照常推進。
+   - 僅當前行動角色須確認指令（在線不限時，隊友即時可見並可預規劃）；不設通用防禦行動；敵人開場原則上完全依 CTB（允許高速敵人搶先；明文開場優先技能不能額外獲得免費 AP）。
+3. **AP 行動點數與個人回合冷卻（`DEC-33`, `DEC-46`）**：
+   - 全角色基礎 `AP` 統一為 `3`；普攻 `1 AP`（每個人回合預設最多 1 次）、主動技能多為 `2` 或 `3 AP`（同技預設最多 1 次）、消耗品與戰中換裝（限 1 部位）等同標準主動技能 AP（通用數值待 TDD 定案）；AP 預設不跨個人回合累積，不取代職業專屬資源。
+   - 一般技能冷卻以個人回合初扣除，額外行動及額外完整個人回合預設不額外推進冷卻；冷卻歸零不等於刷新 AP、提供額外行動、刷新同回合使用次數、重置職業資源或場次限定次數。
+4. **統一傷害／護盾池／治療／生命保護（`DEC-34`, `DEC-35`, `DEC-47`）**：物理／魔法／真實三類與來源分離；固定扣除 DEF 再算抗性；真傷無視防抗可被護盾吸收；生命消耗屬獨立資源支付；同類型護盾合併為池並保留各來源獨立明細；治療上限 `maxHp` 且溢出全面捨棄；吸血僅算主目標實際生命損失且受受治療修正／禁療影響；生命保護獨立結算。
+5. **狀態、反應與召喚物（`DEC-36`, `DEC-37`, `DEC-38`）**：DOT／HOT 採全局回合結算點觸發；通用互斥群組；死亡清除全部狀態；Action / Effect / Event / Reaction 分離並設四層防循環；追擊與反擊預設 0 AP；召喚物具獨立 `instanceId`、獨立 CTB、自動行動、自有仇恨，戰後或主人死亡全數消失。
+6. **敵人 AI、仇恨與難度（`DEC-39`）**：每敵獨立 `instanceId`、CTB、AP 與仇恨表（全局回合衰減）；目標依仇恨／嘲諷／戰術加權隨機；部分公開行動預告；菁英為獨立固定設計、Boss 具多條件階段與個別控制抗性；依人數以威脅預算與人工組合調整難度（入戰鎖定，兼顧單人體驗）。
+7. **死亡、復活、撤退與結算（`DEC-40`）**：HP 0 直接死亡（無瀕死）；死亡房主保留房間管理權但遊戲決策權交存活玩家；復活後 CTB 從 0 開始且不任意重置冷卻；普通戰可逃跑、全隊撤退須投票並結束冒險；最終結算僅顯示勝敗與本場獎勵（無 MVP／排行榜）。
 
 ---
 
@@ -119,24 +129,24 @@ flowchart LR
 
 ---
 
-## 8. 15 個職業規格與相容性狀態索引
+## 8. 15 個職業規格與相容性狀態索引（`15 / 15` 主要設計定案 — `PENDING_VALIDATION / NOT_IMPLEMENTED`）
 
-全部 15 個職業之完整相容性稽核詳見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)；Phase 0.5 基礎規格位於 `docs/roles/{role-id}/` 與 [ROLE_MANIFEST.json](ROLE_MANIFEST.json)。
+全部 15 個職業之完整基礎屬性、技能／資源生命週期、傷害來源反應矩陣與 47 件裝備稽核詳見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)；各職業獨立規格位於 `docs/roles/{role-id}/` 與 [ROLE_MANIFEST.json](ROLE_MANIFEST.json)。
 
-| # | 職業 | Module ID | 傷害類型 | Phase 0.5 狀態 | Phase 1F 稽核入口 |
-|---|---|---|---|---|---|
-| 1 | 戰士 | `warrior` | `phys` | `CONFIRMED`（`LI-02` `PENDING_DESIGN`） | [ROLE_COMPATIBILITY.md#warrior](ROLE_COMPATIBILITY.md) |
-| 2 | 法師 | `mage` | `mag` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#mage](ROLE_COMPATIBILITY.md) |
-| 3 | 弓箭手 | `archer` | `phys` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#archer](ROLE_COMPATIBILITY.md) |
-| 4 | 刺客 | `assassin` | `phys` | `CONFIRMED`（`LI-03` `PENDING_DESIGN`） | [ROLE_COMPATIBILITY.md#assassin](ROLE_COMPATIBILITY.md) |
-| 5 | 吟遊詩人 | `bard` | `mag` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#bard](ROLE_COMPATIBILITY.md) |
-| 6 | 鍊金術士 | `alchemist` | `mag` | `CONFIRMED`（`LI-01` `PENDING_DESIGN`） | [ROLE_COMPATIBILITY.md#alchemist](ROLE_COMPATIBILITY.md) |
-| 7 | 德魯伊 | `druid` | `phys` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#druid](ROLE_COMPATIBILITY.md) |
-| 8 | 聖騎士 | `paladin` | `phys` | `CONFIRMED`（`LI-05` `PENDING_DESIGN`） | [ROLE_COMPATIBILITY.md#paladin](ROLE_COMPATIBILITY.md) |
-| 9 | 角鬥士 | `gladiator` | `phys` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#gladiator](ROLE_COMPATIBILITY.md) |
-| 10 | 觀星者 | `stargazer` | `mag` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#stargazer](ROLE_COMPATIBILITY.md) |
-| 11 | 織夢術士 | `dreamweaver` | `mag` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#dreamweaver](ROLE_COMPATIBILITY.md) |
-| 12 | 武士 | `samurai` | `phys` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#samurai](ROLE_COMPATIBILITY.md) |
-| 13 | 智者 | `sage` | `phys` | `CONFIRMED`（`LI-04` `PENDING_DESIGN`） | [ROLE_COMPATIBILITY.md#sage](ROLE_COMPATIBILITY.md) |
-| 14 | 卜者 | `augur` | `mag` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#augur](ROLE_COMPATIBILITY.md) |
-| 15 | 陰陽師 | `onmyoji` | `mag` | `CONFIRMED` | [ROLE_COMPATIBILITY.md#onmyoji](ROLE_COMPATIBILITY.md) |
+| # | 職業 | Module ID | 傷害類型 | HP / ATK / DEF | 初始 SPD | AP | 開場優先 | 新版設計狀態（Phase 1F.2） | 實作狀態 |
+|---|---|---|---|---|---:|---:|---|---|---|
+| 1 | 戰士 | `warrior` | `phys` | `120 / 8 / 12` | `85` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-56`） | `NOT_IMPLEMENTED` |
+| 2 | 法師 | `mage` | `mag` | `80 / 15 / 0` | `90` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-58`） | `NOT_IMPLEMENTED` |
+| 3 | 弓箭手 | `archer` | `phys` | `80 / 14 / 2` | `110` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-59`） | `NOT_IMPLEMENTED` |
+| 4 | 刺客 | `assassin` | `phys` | `50 / 16 / 0` | `115～125`（建議 `120`） | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-48`） | `NOT_IMPLEMENTED` |
+| 5 | 吟遊詩人 | `bard` | `mag` | `70 / 9 / 4` | `100` | `3` | 是（無提琴） | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-51`） | `NOT_IMPLEMENTED` |
+| 6 | 煉金術士 | `alchemist` | `mag` | `70 / 10 / 3` | `95` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-54`） | `NOT_IMPLEMENTED` |
+| 7 | 德魯伊 | `druid` | `phys` | `85 / 10 / 6` | `100`（狼110/熊85/樹75） | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-55`） | `NOT_IMPLEMENTED` |
+| 8 | 聖騎士 | `paladin` | `phys` | `90 / 8 / 10` | `95` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-57`） | `NOT_IMPLEMENTED` |
+| 9 | 角鬥士 | `gladiator` | `phys` | `85 / 12 / 5` | `100` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-49`） | `NOT_IMPLEMENTED` |
+| 10 | 觀星者 | `stargazer` | `mag` | `70 / 11 / 2` | `90` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-52`） | `NOT_IMPLEMENTED` |
+| 11 | 織夢術士 | `dreamweaver` | `mag` | `75 / 10 / 3` | `80` | `3` | 是 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-53`） | `NOT_IMPLEMENTED` |
+| 12 | 武士 | `samurai` | `phys` | `80 / 13 / 6` | `100` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-50`） | `NOT_IMPLEMENTED` |
+| 13 | 智者 | `sage` | `phys` | `70 / 14 / 0` | `90` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-60`） | `NOT_IMPLEMENTED` |
+| 14 | 卜者 | `augur` | `mag` | `70 / 10 / 3` | `100` | `3` | 否（戰初自動觀測） | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-61`） | `NOT_IMPLEMENTED` |
+| 15 | 陰陽師 | `onmyoji` | `mag` | `70 / 12 / 0` | `110` | `3` | 否 | `CONFIRMED` / `PENDING_VALIDATION`（`DEC-62`） | `NOT_IMPLEMENTED` |

@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "2.0-phase0.5",
-  "stage": "Phase 0.5 — Role Design Decisions Completed",
-  "generatedAt": "2026-12-20T15:14:09.500Z",
+  "schemaVersion": "2.0-phase1f.2",
+  "stage": "Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed",
+  "generatedAt": "2026-12-24T00:35:00.000Z",
   "sourceRepo": "https://github.com/Whale742/dungeon.git",
   "sourceCommit": "70243eadd5a9265312f4c29d0e08aedb66de6bcd",
   "historicalArchiveManifest": "archive/v1/manifests/ROLE_MANIFEST.json",
@@ -9,26 +9,57 @@
     "leaderSkills": "REMOVED",
     "equipmentHalvingCorrosion": "REMOVED",
     "paladinDamageTransfer": "REMOVED",
+    "universalDoubleCrit": "REMOVED (DEC-44; explicit role bursts retained)",
+    "overhealToShield": "REMOVED (DEC-47; overrides DEC-35 overheal exception)",
+    "ctbStandardSpd": 100,
+    "globalRoundVirtualTime": 100,
+    "baseAp": 3,
     "unifiedDamagePipeline": "CONFIRMED (details PENDING_DESIGN: TDD-001)",
     "enemyInstanceId": "CONFIRMED (details PENDING_DESIGN: TDD-005)",
     "unifiedLifestealRule": "CONFIRMED (details PENDING_DESIGN: TDD-008)"
   },
+  "v2RoleDesignProgress": {
+    "confirmedFirstBatch": [
+      "assassin",
+      "gladiator",
+      "samurai",
+      "bard",
+      "stargazer"
+    ],
+    "confirmedSecondBatch": [
+      "dreamweaver",
+      "alchemist",
+      "druid",
+      "warrior",
+      "paladin",
+      "mage",
+      "archer",
+      "sage",
+      "augur",
+      "onmyoji"
+    ],
+    "confirmedCount": 15,
+    "totalRoles": 15,
+    "nextPlannedRole": null
+  },
   "totalRoles": 15,
-  "totalFormalSkills": 58,
-  "totalRemovedHistoricalSkills": 17,
+  "totalFormalSkills": 56,
+  "totalRemovedHistoricalSkills": 19,
   "totalExclusiveEquipments": 47,
   "roles": [
     {
       "id": "warrior",
       "zhName": "戰士",
       "enName": "Warrior",
-      "specStatus": "CONFIRMED_WITH_PENDING_ITEMS",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "phys",
       "baseStats": {
         "hp": 120,
         "atk": 8,
-        "def": 12
+        "def": 12,
+        "spd": 85,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Warrior.webp",
       "formalSkills": [
@@ -38,15 +69,17 @@
           "type": "OFFENSIVE",
           "damageType": "phys",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "w_strike",
           "name": "堅定斬擊",
           "type": "OFFENSIVE",
           "damageType": "phys",
-          "cd": 0,
-          "status": "CONFIRMED"
+          "cd": 2,
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "w_counter",
@@ -54,7 +87,8 @@
           "type": "REACTION",
           "damageType": "phys",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 0
         },
         {
           "id": "w_shield",
@@ -62,7 +96,8 @@
           "type": "DEFENSE",
           "damageType": null,
           "cd": 2,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 3
         },
         {
           "id": "w_cleave",
@@ -70,7 +105,8 @@
           "type": "OFFENSIVE",
           "damageType": "phys",
           "cd": 2,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         }
       ],
       "removedHistoricalSkills": [
@@ -94,7 +130,7 @@
           "name": "荊棘重盾",
           "unique": false,
           "hasIcon": true,
-          "status": "PENDING_DESIGN"
+          "status": "CONFIRMED"
         },
         {
           "id": "w_armor",
@@ -125,19 +161,22 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-56"
     },
     {
       "id": "mage",
       "zhName": "法師",
       "enName": "Mage",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "mag",
       "baseStats": {
         "hp": 80,
         "atk": 15,
-        "def": 0
+        "def": 0,
+        "spd": 90,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Mage.webp",
       "formalSkills": [
@@ -147,7 +186,8 @@
           "type": "OFFENSIVE",
           "damageType": "mag",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "m_blast",
@@ -155,7 +195,8 @@
           "type": "OFFENSIVE",
           "damageType": "mag",
           "cd": 2,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 3
         },
         {
           "id": "m_drain",
@@ -163,7 +204,8 @@
           "type": "OFFENSIVE",
           "damageType": "mag",
           "cd": 2,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         }
       ],
       "removedHistoricalSkills": [
@@ -211,19 +253,22 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-58"
     },
     {
       "id": "archer",
       "zhName": "弓箭手",
       "enName": "Archer",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "phys",
       "baseStats": {
         "hp": 80,
         "atk": 14,
-        "def": 2
+        "def": 2,
+        "spd": 110,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Archer.webp",
       "formalSkills": [
@@ -233,7 +278,8 @@
           "type": "OFFENSIVE",
           "damageType": "phys",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "a_rain",
@@ -241,7 +287,8 @@
           "type": "AOE_OFFENSIVE",
           "damageType": "phys",
           "cd": 1,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 3
         },
         {
           "id": "a_shot",
@@ -249,7 +296,8 @@
           "type": "OFFENSIVE",
           "damageType": "mag",
           "cd": 2,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "basic__crossbow",
@@ -257,7 +305,8 @@
           "type": "OFFENSIVE",
           "damageType": "mixed",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": "1-3"
         },
         {
           "id": "a_reload",
@@ -265,7 +314,8 @@
           "type": "DEFENSE",
           "damageType": null,
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "a_frenzy_reload",
@@ -273,7 +323,8 @@
           "type": "DEFENSE",
           "damageType": null,
           "cd": 3,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 3
         }
       ],
       "removedHistoricalSkills": [
@@ -328,19 +379,22 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-59"
     },
     {
       "id": "assassin",
       "zhName": "刺客",
       "enName": "Assassin",
-      "specStatus": "CONFIRMED_WITH_PENDING_ITEMS",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "phys",
       "baseStats": {
         "hp": 50,
         "atk": 16,
-        "def": 0
+        "def": 0,
+        "spd": "115-125 (sim default 120)",
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Assassin.webp",
       "formalSkills": [
@@ -349,6 +403,7 @@
           "name": "雙匕切削",
           "type": "OFFENSIVE",
           "damageType": "phys",
+          "ap": 1,
           "cd": 0,
           "status": "CONFIRMED"
         },
@@ -357,7 +412,9 @@
           "name": "暗影刺殺",
           "type": "OFFENSIVE",
           "damageType": "phys",
-          "cd": 1,
+          "ap": 2,
+          "cd": 2,
+          "cdCondition": "only_on_stealth_gain",
           "status": "CONFIRMED"
         },
         {
@@ -365,15 +422,8 @@
           "name": "暗影爆襲",
           "type": "OFFENSIVE",
           "damageType": "phys",
+          "ap": 3,
           "cd": 2,
-          "status": "CONFIRMED"
-        },
-        {
-          "id": "follow_up",
-          "name": "暗影追擊（被動觸發）",
-          "type": "REACTION",
-          "damageType": "phys",
-          "cd": 0,
           "status": "CONFIRMED"
         }
       ],
@@ -381,6 +431,11 @@
         {
           "id": "leader_assassin_execute",
           "name": "絕命處決（主動隊長技）",
+          "status": "REMOVED"
+        },
+        {
+          "id": "follow_up",
+          "name": "暗影追擊（V1 隊友攻擊觸發追擊，DEC-48 移除）",
           "status": "REMOVED"
         }
       ],
@@ -405,7 +460,7 @@
           "name": "赫米斯之靴",
           "unique": false,
           "hasIcon": true,
-          "status": "PENDING_DESIGN"
+          "status": "CONFIRMED"
         }
       ],
       "docsDir": "docs/roles/assassin",
@@ -428,13 +483,15 @@
       "id": "bard",
       "zhName": "吟遊詩人",
       "enName": "Bard",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "mag",
       "baseStats": {
         "hp": 70,
         "atk": 9,
-        "def": 4
+        "def": 4,
+        "spd": 100,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Bard.webp",
       "formalSkills": [
@@ -443,6 +500,7 @@
           "name": "音波震盪",
           "type": "OFFENSIVE",
           "damageType": "mag",
+          "ap": 1,
           "cd": 0,
           "status": "CONFIRMED"
         },
@@ -451,6 +509,7 @@
           "name": "治癒頌歌",
           "type": "HEAL",
           "damageType": null,
+          "ap": 3,
           "cd": 1,
           "status": "CONFIRMED"
         },
@@ -459,15 +518,18 @@
           "name": "狂熱協奏",
           "type": "BUFF",
           "damageType": null,
-          "cd": 1,
+          "ap": 2,
+          "cd": 3,
           "status": "CONFIRMED"
         },
         {
           "id": "b_revive",
-          "name": "甦生之歌（條件技能）",
+          "name": "甦生之歌（每場最多一次）",
           "type": "REVIVE",
           "damageType": null,
+          "ap": 3,
           "cd": 0,
+          "maxUsesPerBattle": 1,
           "status": "CONFIRMED"
         },
         {
@@ -475,6 +537,7 @@
           "name": "催眠夜曲（提琴變體）",
           "type": "DEBUFF",
           "damageType": "mag",
+          "ap": 2,
           "cd": 1,
           "status": "CONFIRMED"
         },
@@ -483,7 +546,8 @@
           "name": "狂亂殺戮曲（提琴變體）",
           "type": "OFFENSIVE",
           "damageType": "mag",
-          "cd": 1,
+          "ap": 3,
+          "cd": 3,
           "status": "CONFIRMED"
         }
       ],
@@ -538,23 +602,26 @@
       "id": "alchemist",
       "zhName": "鍊金術士",
       "enName": "Alchemist",
-      "specStatus": "CONFIRMED_WITH_PENDING_ITEMS",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "mag",
       "baseStats": {
         "hp": 70,
         "atk": 10,
-        "def": 3
+        "def": 3,
+        "spd": 95,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Alchemist.webp",
       "formalSkills": [
         {
           "id": "basic",
-          "name": "基礎試劑投擲（移除腐蝕；中毒參數 PENDING_DESIGN）",
+          "name": "基礎試劑投擲（純魔法傷害，移除腐蝕與 DOT）",
           "type": "OFFENSIVE",
           "damageType": "mag",
           "cd": 0,
-          "status": "PENDING_DESIGN"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "alc_flask",
@@ -562,15 +629,17 @@
           "type": "AOE_OFFENSIVE",
           "damageType": "mag",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "alc_fate",
-          "name": "命運煉成試劑",
+          "name": "命運轉化（負面轉通用增益）",
           "type": "CLEANSE",
           "damageType": null,
           "cd": 2,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 3
         }
       ],
       "removedHistoricalSkills": [
@@ -623,19 +692,22 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-54"
     },
     {
       "id": "druid",
       "zhName": "德魯伊",
       "enName": "Druid",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "phys",
       "baseStats": {
         "hp": 85,
         "atk": 10,
-        "def": 6
+        "def": 6,
+        "spd": 100,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Druid.webp",
       "formalSkills": [
@@ -645,7 +717,8 @@
           "type": "OFFENSIVE",
           "damageType": "phys",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "dru_transform",
@@ -653,7 +726,8 @@
           "type": "TRANSFORM",
           "damageType": null,
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 3
         },
         {
           "id": "dru_summon_treant",
@@ -661,7 +735,8 @@
           "type": "SUMMON",
           "damageType": null,
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "dru_summon_wolf",
@@ -669,21 +744,19 @@
           "type": "SUMMON",
           "damageType": null,
           "cd": 0,
-          "status": "CONFIRMED"
-        },
-        {
-          "id": "companion_attack",
-          "name": "自然夥伴共擊（召喚物自動行動）",
-          "type": "REACTION",
-          "damageType": "phys",
-          "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         }
       ],
       "removedHistoricalSkills": [
         {
           "id": "leader_druid",
           "name": "自在化形（隊長技：dru_form_wolf / dru_form_treant）",
+          "status": "REMOVED"
+        },
+        {
+          "id": "companion_attack",
+          "name": "自然夥伴共擊（V1 隨德魯伊共擊與分散攔截，DEC-55 改為獨立 CTB 召喚物）",
           "status": "REMOVED"
         }
       ],
@@ -725,19 +798,23 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-55"
     },
     {
       "id": "paladin",
       "zhName": "聖騎士",
       "enName": "Paladin",
-      "specStatus": "CONFIRMED_WITH_PENDING_ITEMS",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "phys",
       "baseStats": {
         "hp": 90,
         "atk": 8,
-        "def": 10
+        "def": 10,
+        "spd": 95,
+        "ap": 3,
+        "baseTargetWeight": 1.3
       },
       "portrait": "public/assets/characters/portraits/Paladin.webp",
       "formalSkills": [
@@ -747,7 +824,8 @@
           "type": "OFFENSIVE",
           "damageType": "phys",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "pal_glory",
@@ -755,15 +833,17 @@
           "type": "BUFF",
           "damageType": "phys",
           "cd": 2,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 3
         },
         {
           "id": "pal_grace",
-          "name": "聖光嘲諷（原代受恩典改版；數值 PENDING_DESIGN）",
+          "name": "代受恩典（權重×3、減傷 15%、到期 30% 轉盾）",
           "type": "BUFF",
           "damageType": null,
           "cd": 2,
-          "status": "PENDING_DESIGN"
+          "status": "CONFIRMED",
+          "ap": 2
         }
       ],
       "removedHistoricalSkills": [
@@ -816,19 +896,22 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-57"
     },
     {
       "id": "gladiator",
       "zhName": "角鬥士",
       "enName": "Gladiator",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "phys",
       "baseStats": {
         "hp": 85,
         "atk": 12,
-        "def": 5
+        "def": 5,
+        "spd": 100,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Gladiator.webp",
       "formalSkills": [
@@ -837,6 +920,7 @@
           "name": "鬥士斬擊",
           "type": "OFFENSIVE",
           "damageType": "phys",
+          "ap": 1,
           "cd": 0,
           "status": "CONFIRMED"
         },
@@ -845,15 +929,17 @@
           "name": "血戰邀約（場外）／血殺重擊（場內）",
           "type": "OFFENSIVE",
           "damageType": "phys",
+          "ap": 2,
           "cd": 0,
           "status": "CONFIRMED"
         },
         {
           "id": "g_arena",
-          "name": "死鬥宣告（場外）／浴血裁決（場內）",
+          "name": "死鬥宣告（場外 CD 3）／浴血裁決（場內 CD 0）",
           "type": "BUFF",
           "damageType": "phys",
-          "cd": 2,
+          "ap": 3,
+          "cd": 3,
           "status": "CONFIRMED"
         }
       ],
@@ -908,13 +994,15 @@
       "id": "stargazer",
       "zhName": "觀星者",
       "enName": "Stargazer",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "mag",
       "baseStats": {
         "hp": 70,
         "atk": 11,
-        "def": 2
+        "def": 2,
+        "spd": 90,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Stargazer.webp",
       "formalSkills": [
@@ -923,6 +1011,7 @@
           "name": "星光引導",
           "type": "OFFENSIVE",
           "damageType": "mag",
+          "ap": 1,
           "cd": 0,
           "status": "CONFIRMED"
         },
@@ -931,6 +1020,7 @@
           "name": "天體觀測・深空探索",
           "type": "BUFF",
           "damageType": "mag",
+          "ap": 2,
           "cd": 1,
           "status": "CONFIRMED"
         },
@@ -939,6 +1029,7 @@
           "name": "星軌干涉・時計重塑",
           "type": "BUFF",
           "damageType": null,
+          "ap": 3,
           "cd": 2,
           "status": "CONFIRMED"
         }
@@ -994,13 +1085,16 @@
       "id": "dreamweaver",
       "zhName": "織夢術士",
       "enName": "Dreamweaver",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "mag",
       "baseStats": {
         "hp": 75,
         "atk": 10,
-        "def": 3
+        "def": 3,
+        "spd": 80,
+        "ap": 3,
+        "openingPriority": true
       },
       "portrait": "public/assets/characters/portraits/Dreamweaver.webp",
       "formalSkills": [
@@ -1010,23 +1104,26 @@
           "type": "OFFENSIVE",
           "damageType": "mag",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "dw_butterfly",
           "name": "清醒夢・薛丁格之蝶",
           "type": "BUFF",
           "damageType": null,
-          "cd": 2,
-          "status": "CONFIRMED"
+          "cd": 3,
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "dw_false_dream",
-          "name": "偽造殘夢",
+          "name": "虛構歷史（虛假夢境）",
           "type": "DEBUFF",
           "damageType": null,
-          "cd": 3,
-          "status": "CONFIRMED"
+          "cd": 4,
+          "status": "CONFIRMED",
+          "ap": 2
         }
       ],
       "removedHistoricalSkills": [
@@ -1074,19 +1171,22 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-53"
     },
     {
       "id": "samurai",
       "zhName": "武士",
       "enName": "Samurai",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "phys",
       "baseStats": {
         "hp": 80,
         "atk": 13,
-        "def": 6
+        "def": 6,
+        "spd": 100,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/武士.webp",
       "formalSkills": [
@@ -1095,6 +1195,7 @@
           "name": "普通攻擊",
           "type": "OFFENSIVE",
           "damageType": "phys",
+          "ap": 1,
           "cd": 0,
           "status": "CONFIRMED"
         },
@@ -1103,6 +1204,7 @@
           "name": "一刀兩斷",
           "type": "OFFENSIVE",
           "damageType": "phys",
+          "ap": 2,
           "cd": 1,
           "status": "CONFIRMED"
         },
@@ -1111,14 +1213,16 @@
           "name": "秘劍・燕返",
           "type": "OFFENSIVE",
           "damageType": "phys",
+          "ap": 3,
           "cd": 0,
           "status": "CONFIRMED"
         },
         {
           "id": "sa_counter",
-          "name": "狂刀反擊（被動觸發）",
+          "name": "狂刀反擊（全局回合末被動觸發）",
           "type": "REACTION",
           "damageType": "phys",
+          "ap": 0,
           "cd": 0,
           "status": "CONFIRMED"
         }
@@ -1174,13 +1278,15 @@
       "id": "sage",
       "zhName": "智者",
       "enName": "Sage",
-      "specStatus": "CONFIRMED_WITH_PENDING_ITEMS",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "phys",
       "baseStats": {
         "hp": 70,
         "atk": 14,
-        "def": 0
+        "def": 0,
+        "spd": 90,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/智者.webp",
       "formalSkills": [
@@ -1190,7 +1296,8 @@
           "type": "OFFENSIVE",
           "damageType": "phys",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "sge_deduce",
@@ -1198,7 +1305,8 @@
           "type": "OFFENSIVE",
           "damageType": "phys",
           "cd": 1,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "sge_induce",
@@ -1206,7 +1314,8 @@
           "type": "OFFENSIVE",
           "damageType": "phys",
           "cd": 1,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "sge_equation",
@@ -1214,7 +1323,8 @@
           "type": "REACTION",
           "damageType": "phys",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 0
         }
       ],
       "removedHistoricalSkills": [
@@ -1245,7 +1355,7 @@
           "name": "解題範本",
           "unique": true,
           "hasIcon": true,
-          "status": "PENDING_DESIGN"
+          "status": "CONFIRMED"
         }
       ],
       "docsDir": "docs/roles/sage",
@@ -1262,19 +1372,22 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-60"
     },
     {
       "id": "augur",
       "zhName": "卜者",
       "enName": "Augur",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "mag",
       "baseStats": {
         "hp": 70,
         "atk": 10,
-        "def": 3
+        "def": 3,
+        "spd": 100,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Augur.webp",
       "formalSkills": [
@@ -1284,7 +1397,8 @@
           "type": "OFFENSIVE",
           "damageType": "mag",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "aug_bind",
@@ -1292,7 +1406,8 @@
           "type": "BUFF",
           "damageType": null,
           "cd": 1,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "aug_reckon",
@@ -1300,7 +1415,8 @@
           "type": "DEBUFF",
           "damageType": "mag",
           "cd": 2,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         }
       ],
       "removedHistoricalSkills": [
@@ -1348,19 +1464,22 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-61"
     },
     {
       "id": "onmyoji",
       "zhName": "陰陽師",
       "enName": "Onmyoji",
-      "specStatus": "CONFIRMED",
+      "specStatus": "CONFIRMED_PENDING_VALIDATION",
       "implementationStatus": "NOT_IMPLEMENTED",
       "damageType": "mag",
       "baseStats": {
         "hp": 70,
         "atk": 12,
-        "def": 0
+        "def": 0,
+        "spd": 110,
+        "ap": 3
       },
       "portrait": "public/assets/characters/portraits/Onmyoji.webp",
       "formalSkills": [
@@ -1370,7 +1489,8 @@
           "type": "OFFENSIVE",
           "damageType": "mag",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 1
         },
         {
           "id": "onm_talisman",
@@ -1378,15 +1498,17 @@
           "type": "DEBUFF",
           "damageType": "mag",
           "cd": 0,
-          "status": "CONFIRMED"
+          "status": "CONFIRMED",
+          "ap": 2
         },
         {
           "id": "onm_detonate",
           "name": "急急如律令・百符引爆",
           "type": "OFFENSIVE",
           "damageType": "mag",
-          "cd": 1,
-          "status": "CONFIRMED"
+          "cd": 2,
+          "status": "CONFIRMED",
+          "ap": 3
         }
       ],
       "removedHistoricalSkills": [
@@ -1434,7 +1556,8 @@
         "presentation.md",
         "sources.md",
         "verification-cases.md"
-      ]
+      ],
+      "decisionId": "DEC-62"
     }
   ]
 }

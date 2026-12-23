@@ -1,9 +1,16 @@
 # 武士 (`samurai`) — 職業專屬裝備（3 件）
 
-> 依 Phase 0.5 原則，以 V1 正式程式為主並套用 DEC-12（無腐蝕）與 DEC-14（村雨架刀不跳過正常減傷）。
+> **規格狀態**：`CONFIRMED`（`DEC-12`, `DEC-14`, `DEC-50` / 實作狀態：`NOT_IMPLEMENTED`）  
+> 固定部位映射依 `DEC-30` 與 `TDD-010`（專屬與通用裝備共用欄位）；已移除裝備腐蝕（`DEC-12`）。
 
-| 裝備 ID | 名稱 | 槽位 | 新版確認行為 | 唯一 | 狀態 | 圖示 |
-|---|---|---|---|---|---|---|
-| `sa_oboro` | 名刀・朧月 | `CLASS_EXCLUSIVE` | 每件主動攻擊傷害加算 `+10%`（依 V1 正式程式定案） | 否（可疊加） | `CONFIRMED` | `public/assets/equipment/exclusive/名刀・朧月.webp` |
-| `sa_haori` | 殘心羽織 | `CLASS_EXCLUSIVE` | `bonusHp: 20`；狂刀額外給最低殘心敵人實例 +1 殘心；反擊固定 `5`；裝備村雨時完全停用（含 +20 HP） | `unique: true` | `CONFIRMED` | `public/assets/equipment/exclusive/殘心羽織.webp` |
-| `sa_murasame` | 妖刀・村雨 | `CLASS_EXCLUSIVE` | `bonusHp: -15`；架刀成功時於**正常防禦與減傷結算後再乘以 0.5**（DEC-14）；反擊 `20 + parriedCount*2`；每失 1% 血主動傷 `+0.25%`；停用羽織 | 否（HP 可疊加，被動 boolean） | `CONFIRMED` | `public/assets/equipment/exclusive/妖刀・村雨.webp` |
+## 1. 專屬裝備規格表
+| 裝備 ID | 名稱 | 新版確認行為 | 狀態 | 圖示 |
+|---|---|---|---|---|
+| `sa_oboro` | 名刀・朧月 | 主動攻擊傷害 **`+15%`**（自 V1 `+10%` 調整）；**不可疊加**；**不加成一般被動反擊**。 | `CONFIRMED` | `public/assets/equipment/exclusive/名刀・朧月.webp` |
+| `sa_haori` | 殘心羽織 | `HP +20`；每全局回合首次成功招架時，依原版規則額外增加 `1` 層殘心（優先選擇低殘心敵人）；反擊原始傷害固定為 `5`。 | `CONFIRMED` | `public/assets/equipment/exclusive/殘心羽織.webp` |
+| `sa_murasame` | 妖刀・村雨 | 完整保留原版屬性與被動：`HP -15`；成功狂刀時不再完全免傷，改為在正常 DEF、抗性及一般減傷結算之後再乘以 `0.5`（`DEC-14`）；反擊公式 `20 + 2K`；每損失 `1%` 最大生命，主動攻擊傷害增加 `0.25%`。 | `CONFIRMED` | `public/assets/equipment/exclusive/妖刀・村雨.webp` |
+
+## 2. 裝備互斥與換裝限制（`CONFIRMED`）
+- **硬性互斥規則**：**`sa_murasame`（妖刀・村雨）與 `sa_haori`（殘心羽織）不可同時裝備**，必須由裝備規則直接阻止同時裝備，不再採用 V1「允許共裝後停用羽織」之例外處理。
+- 專屬裝備與通用裝備共用固定部位欄位（具體部位表待 `TDD-010` / `BAL-37` 定案）。
+- 戰鬥中換裝消耗相當於標準主動技能的 AP（每次限 1 部位）；換裝後須完整清理對應裝備被動與 `maxHp` 異動（不得藉拆裝 `sa_haori` / `sa_murasame` 免費刷取當前生命）。
