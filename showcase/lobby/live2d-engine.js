@@ -190,7 +190,7 @@
         if (!atlas) {
           atlas = new Image();
           atlas.src = new URL(
-            '../../public/assets/characters/roster-rigs/' + roleId + '.webp?v=4',
+            '../../public/assets/characters/roster-rigs/' + roleId + '.webp?v=5',
             document.baseURI
           ).href;
           await atlas.decode();
@@ -215,7 +215,7 @@
               preloads.push(this._preloadSfx(rig.sfxAction, rig.sfxIntro === rig.sfxAction ? 1 : 0));
             }
             if (entranceScene.extraSfx) {
-              entranceScene.extraSfx.forEach(([, url]) => preloads.push(this._preloadSfx(url)));
+              entranceScene.extraSfx.forEach(([, url, , voice = 0]) => preloads.push(this._preloadSfx(url, voice)));
             }
           }
           await Promise.allSettled(preloads);
@@ -230,6 +230,12 @@
         this.time = 0;
         Object.values(rig.fxAssets || {}).forEach((url) => this._getFxImage(url));
         this._getFxImage('../../public/assets/combat-fx/common/spirit-mote.png');
+        if (roleId === 'samurai' && this.isAudioEnabled()) {
+          if (rig.sfxSheathe) this._preloadSfx(rig.sfxSheathe, 0);
+          if (rig.sfxIntro) this._preloadSfx(rig.sfxIntro, 0);
+          if (rig.sfxActionHeavy) this._preloadSfx(rig.sfxActionHeavy, 0);
+          for (let v = 1; v <= 3; v++) this._preloadSfx(rig.sfxAction, v);
+        }
         onReady();
         this._resize();
         if (playEntrance) this.playEntrance();
@@ -274,6 +280,9 @@
       this.actionElapsed = 0;
       this.actionSfxFired = false;
       this.actionRepeatSfxFired = false;
+      this.actionSamuraiSlashCursor = 0;
+      this.actionSamuraiSheatheSfx = false;
+      this.actionSamuraiIntroSfx = false;
       this.actionFlashAt = -Infinity;
       this.onActionLabel(this.activeRig.action.name);
     }
@@ -367,11 +376,11 @@
           this._playSfx(rig.sfxAction, 0.4, rig.sfxIntro === rig.sfxAction ? 1 : 0);
         }
         if (scene.extraSfx) {
-          scene.extraSfx.forEach(([cueAt, url, vol = 0.4], idx) => {
+          scene.extraSfx.forEach(([cueAt, url, vol = 0.4, voice = 0], idx) => {
             if (!this.entranceExtraSfxFired?.has(idx) && entranceNorm >= cueAt) {
               if (!this.entranceExtraSfxFired) this.entranceExtraSfxFired = new Set();
               this.entranceExtraSfxFired.add(idx);
-              this._playSfx(url, vol);
+              this._playSfx(url, vol, voice);
             }
           });
         }
@@ -385,7 +394,7 @@
           const targets = [
             ...(scene.cues[0] != null ? [[rig.sfxIntro, 0.38, 0]] : []),
             ...(scene.cues[1] != null ? [[rig.sfxAction, 0.4, rig.sfxIntro === rig.sfxAction ? 1 : 0]] : []),
-            ...(scene.extraSfx || []).map(([, url, vol = 0.4]) => [url, vol, 0])
+            ...(scene.extraSfx || []).map(([, url, vol = 0.4, voice = 0]) => [url, vol, voice])
           ];
           for (const [url, baseVol, voice] of targets) {
             if (!url) continue;
@@ -398,18 +407,17 @@
         }
         if (entranceNorm >= 1) {
           if (scene.stopSfxOnEnd) {
-            const urls = [
-              ...(scene.cues[0] != null ? [rig.sfxIntro] : []),
-              ...(scene.cues[1] != null ? [rig.sfxAction] : []),
-              ...(scene.extraSfx || []).map(([, url]) => url)
-            ].filter(Boolean);
-            for (const url of urls) {
-              for (const key of [url, url + '#voice-1']) {
-                const audio = this.sfxCache.get(key);
-                if (audio) {
-                  audio.pause();
-                  audio.currentTime = 0;
-                }
+            const keys = [
+              ...(scene.cues[0] != null ? [[rig.sfxIntro, 0]] : []),
+              ...(scene.cues[1] != null ? [[rig.sfxAction, rig.sfxIntro === rig.sfxAction ? 1 : 0]] : []),
+              ...(scene.extraSfx || []).map(([, url, , voice = 0]) => [url, voice])
+            ].filter(([url]) => Boolean(url));
+            for (const [url, voice] of keys) {
+              const key = voice === 0 ? url : url + '#voice-' + voice;
+              const audio = this.sfxCache.get(key);
+              if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
               }
             }
           }
@@ -434,6 +442,27 @@
             this.actionRepeatSfxFired = true;
             this._playActionStrike(rig, 1);
           }
+          if (rig.action.fxType === 'samurai_swallow') {
+            if (!this.actionSamuraiSheatheSfx && this.actionElapsed >= 0.0) {
+              this.actionSamuraiSheatheSfx = true;
+              this._playSfx(rig.sfxSheathe, 0.42, 0);
+            }
+            if (!this.actionSamuraiIntroSfx && this.actionElapsed >= 1.24) {
+              this.actionSamuraiIntroSfx = true;
+              this._playSfx(rig.sfxIntro, 0.44, 0);
+            }
+            const slashTimes = [2.68, 2.755, 2.83, 2.905];
+            while ((this.actionSamuraiSlashCursor || 0) < 4 && this.actionElapsed >= slashTimes[this.actionSamuraiSlashCursor || 0]) {
+              const idx = this.actionSamuraiSlashCursor || 0;
+              this.actionSamuraiSlashCursor = idx + 1;
+              if (idx === 3) {
+                this._playSfx(rig.sfxActionHeavy, 0.52, 0);
+                this.actionFlashAt = this.actionElapsed;
+              } else {
+                this._playSfx(rig.sfxAction, 0.42, idx + 1);
+              }
+            }
+          }
           if (this.actionElapsed >= dur) {
             this.actionElapsed = -1;
             this.actionCooldown = rig.action.interval || 10.0;
@@ -447,8 +476,12 @@
         }
       }
 
-      const flash = this.playMode === 'idle' && this.actionElapsed >= 0 && rig.action.flashOnStrike
-        ? 1 - smoothstep(0.022, 0.088, this.actionElapsed - this.actionFlashAt)
+      const flash = this.playMode === 'idle' && this.actionElapsed >= 0
+        ? rig.action.flashOnStrike
+          ? 1 - smoothstep(0.022, 0.088, this.actionElapsed - this.actionFlashAt)
+          : rig.action.fxType === 'samurai_swallow' && this.actionElapsed >= this.actionFlashAt
+            ? (1 - smoothstep(0.022, 0.14, this.actionElapsed - this.actionFlashAt)) * 0.78
+            : 0
         : 0;
       this._setStageFlash(flash);
 
@@ -525,7 +558,9 @@
         this._renderBgFx(W, H, rig, cam, charToView, entranceNorm, actionAmp, actionU, dt);
         const vanish = rig.action.fxType === 'assassin_slash' && this.actionElapsed >= 0
           ? smoothstep(0.08, 0.23, actionU) * (1 - smoothstep(0.64, 0.86, actionU))
-          : 0;
+          : rig.action.fxType === 'samurai_swallow' && this.actionElapsed >= 0
+            ? smoothstep(0.0, 0.36, this.actionElapsed) * (1 - smoothstep(3.25, 3.85, this.actionElapsed))
+            : 0;
         const groundStrike = rig.action.fxType === 'warrior_ground';
         const lift = groundStrike ? entrances.warriorLift(actionU, rig.action.soundAt) : 0;
         this._renderParts(W, H, rig, cam, charToView, drawW, drawH, 1 - vanish, groundStrike ? 0 : actionAmp,
@@ -851,15 +886,66 @@
 
       // Class-Specific Background FX
       if (id === 'samurai') {
-        const soul = this._getFxImage(rig.fxAssets.soulActive);
-        if (soul) {
+        const baseImg = this._getFxImage(rig.fxAssets.soulBase);
+        const activeImg = this._getFxImage(rig.fxAssets.soulActive);
+        const masksImg = this._getFxImage(rig.fxAssets.soulMasks);
+        const readyImg = this._getFxImage(rig.fxAssets.soulReadyFx);
+        if (baseImg && activeImg && masksImg) {
+          if (!this._samuraiSoulLayers || this._samuraiSoulLayersSrc !== activeImg) {
+            // Build the 4 masked magatama layers using the exact V1 samurai-soul-hud.js alignment (zero getImageData).
+            const align = [
+              { dx: 135, dy: -236, angle: 132.5, scale: 0.610 },
+              { dx: 275, dy: 144,  angle: 228.5, scale: 0.596 },
+              { dx: -103, dy: 298, angle: 311.8, scale: 0.589 },
+              { dx: -271, dy: -75, angle: 401.5, scale: 0.609 }
+            ];
+            const PX = 256;
+            this._samuraiSoulLayers = align.map((a, i) => {
+              const c = document.createElement('canvas');
+              c.width = c.height = PX;
+              const g = c.getContext('2d');
+              g.filter = 'brightness(1.55) saturate(2.45)';
+              g.drawImage(baseImg, 0, 0, PX, PX);
+              g.filter = 'none';
+              g.save();
+              g.translate((627 + a.dx) * PX / 1254, (627 + a.dy) * PX / 1254);
+              g.rotate(a.angle * Math.PI / 180);
+              g.scale(a.scale, a.scale);
+              g.globalAlpha = 0.99;
+              g.drawImage(activeImg, -PX / 2, -PX / 2, PX, PX);
+              g.restore();
+              g.globalCompositeOperation = 'destination-in';
+              g.drawImage(masksImg, i * 256, 0, 256, 256, 0, 0, PX, PX);
+              return c;
+            });
+            this._samuraiSoulLayersSrc = activeImg;
+          }
+
+          // Magatamas fill 0 -> 1 -> 2 -> 3 -> 4 smoothly over the 10s idle countdown; hold full during swallow action.
+          const interval = rig.action.interval || 10.0;
+          const isSwallow = this.actionElapsed >= 0 && rig.action.fxType === 'samurai_swallow';
+          const progress = isSwallow
+            ? (this.actionElapsed < 2.95 ? 4.0 : 4.0 * (1 - smoothstep(2.95, 3.65, this.actionElapsed)))
+            : clamp((interval - Math.max(0, this.actionCooldown)) / 2.0, 0, 4);
+
+          const s = baseR * 1.28;
           ctx.save();
-          ctx.translate(px, py * 0.95);
-          ctx.rotate(t * 0.65);
-          ctx.globalCompositeOperation = 'screen';
-          ctx.globalAlpha = clamp(fxIntensity * 0.72, 0.14, 0.85);
-          const s = baseR * (1.35 + actionAmp * 0.35);
-          ctx.drawImage(soul, -s / 2, -s / 2, s, s);
+          ctx.translate(px, py * 0.96);
+          ctx.globalAlpha = 0.86;
+          ctx.drawImage(baseImg, -s / 2, -s / 2, s, s);
+          for (let i = 0; i < 4; i++) {
+            const slotA = clamp(progress - i, 0, 1);
+            if (slotA <= 0.005) continue;
+            ctx.globalAlpha = slotA * 0.96;
+            ctx.drawImage(this._samuraiSoulLayers[i], -s / 2, -s / 2, s, s);
+          }
+          if (readyImg && progress > 3.20) {
+            const bloom = 0.88 + 0.12 * Math.sin(t * 2.0);
+            const fullA = smoothstep(3.20, 4.0, progress);
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = clamp(fullA * 0.34 * bloom, 0, 0.45);
+            ctx.drawImage(readyImg, -s * 0.52, -s * 0.52, s * 1.04, s * 1.04);
+          }
           ctx.restore();
         }
       } else if (id === 'mage') {
@@ -1012,37 +1098,49 @@
 
     }
 
-    // --- SAMURAI: Painterly Blazing Blue Iai Slash + Spirit-Soul (武魂) Motes ---
+    // --- SAMURAI: Idle cross-fade to exact-size sheathed pose -> samurai-skill.mp3 -> black -> samurai-eye.png -> 4-hit 密劍・燕返 -> back to unsheathed ---
     _fxSamurai(ctx, W, H, rig, charToView, entranceNorm, actionAmp, actionU) {
       const t = this.time;
-      const slashProg = actionAmp > 0.05 ? actionU : 0;
-      if (slashProg > 0 && slashProg < 1) {
-        const env = Math.sin(slashProg * Math.PI);
-        const [bx, by] = charToView(0.48, 0.34);
-        const slashImg = this._getFxImage(rig.fxAssets.slash);
-        const flareImg = this._getFxImage(rig.fxAssets.flare);
-        ctx.save();
-        ctx.translate(bx * W, by * H);
-        ctx.globalCompositeOperation = 'screen';
-        if (slashImg) {
+      if (this.actionElapsed >= 0 && rig.action.fxType === 'samurai_swallow') {
+        const sec = this.actionElapsed;
+        const sheathed = this._getFxImage(rig.fxAssets.sheathed);
+        const sheathedA = smoothstep(0.0, 0.36, sec) * (1 - smoothstep(0.95, 1.18, sec));
+        if (sheathed && sheathedA > 0.005) {
+          // Use the exact same charToView projection as _renderParts so portrait size & anchor match 1:1.
+          const [tlx, tly] = charToView(0, 0);
+          const [brx, bry] = charToView(1, 1);
           ctx.save();
-          ctx.rotate(-Math.PI * 0.44 + slashProg * 0.08);
-          ctx.globalAlpha = env * 0.92;
-          const s = Math.min(W, H) * (0.58 + easeOutCubic(slashProg) * 0.28);
-          ctx.drawImage(slashImg, -s / 2, -s / 2, s, s);
+          ctx.globalAlpha = sheathedA;
+          ctx.drawImage(sheathed, tlx * W, tly * H, (brx - tlx) * W, (bry - tly) * H);
           ctx.restore();
         }
-        if (flareImg) {
-          ctx.globalAlpha = env * 0.78;
-          const fs = Math.min(W, H) * (0.28 + env * 0.14);
-          ctx.drawImage(flareImg, -fs / 2, -fs / 2, fs, fs);
+
+        const lib = window.AbyssRosterEntrances;
+        if (lib?.drawSamuraiSwallowSequence) {
+          const unit = Math.min(W, H) / 720;
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.scale(unit, unit);
+          lib.drawSamuraiSwallowSequence(ctx, sec, this._getFxImage(rig.fxAssets.eye), {
+            fadeToBlackStart: 0.95,
+            fadeToBlackEnd: 1.18,
+            eyeIntroAt: 1.24,
+            eyeOpenAt: 2.24,      // 1.00s after samurai-skill2-intro.mp3
+            eyeExitEnd: 2.64,     // eye strip vanishes before swallow starts
+            swallowStartAt: 2.68,
+            swallowInterval: 0.075,
+            swallowAngles: [-0.54, 0.57, -0.095, -0.81],
+            swallowOffsetY: [-3, 4, -6, 0],
+            fadeOutStart: 3.30,
+            fadeOutEnd: 3.98,
+          });
+          ctx.restore();
         }
-        ctx.restore();
       }
 
       // Rising blue Spirit-Soul (武魂) wisps around blade using painterly spirit-mote sprite
       const mote = this._getFxImage('../../public/assets/combat-fx/common/spirit-mote.png');
-      const [kx, ky] = charToView(0.48, 0.32);
+      const [kx, ky] = charToView(0.47, 0.28);
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       for (let i = 0; i < 14; i++) {

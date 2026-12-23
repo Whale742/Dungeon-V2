@@ -205,7 +205,7 @@
     {
       id: 'samurai', zhName: '武士', enName: 'Samurai', damageType: 'phys',
       hp: 80, atk: 13, def: 6,
-      portrait: '../../public/assets/characters/portraits/武士.webp',
+      portrait: '../../public/assets/characters/portraits/武士.png',
       illustration: '../../public/assets/characters/illustration/武士.png',
       lore: '凝聚殘心刀勢的孤高劍客，以一刀兩斷與秘劍燕返斬破敵鋒，並能於受擊間架刀反擊。',
       skills: [
