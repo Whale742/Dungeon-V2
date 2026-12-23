@@ -1,8 +1,8 @@
 # Dungeon Abyss 2.0 — 職業跨系統依賴清單 (`DEPENDENCIES.md`)
 
-> **更新階段**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`  
-> 本文件已同步 Phase 0.5～1F.2 全部決策（`DEC-01` ～ `DEC-62`），移除已廢棄之 V1 Priority `-1`～`8`、隊長技、腐蝕、通用雙爆、超量轉盾、德魯伊夥伴共擊與刺客隊友追擊等歷史依賴。  
-> 標記定義：`CONFIRMED`（方向與職業行為已定案，尚未實作）、`PENDING_DESIGN`（通用引擎細則待 TDD 討論）、`REMOVED`（新版已移除）。
+> **更新階段**：`Phase 1G — Technical Architecture Planned / Pending User Decisions`  
+> 本文件已同步 Phase 0.5～1G 全部決策（`DEC-01` ～ `DEC-72`），完整底層模組契約見 [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md)，待拍板邊界見 [PHASE_1G_DECISION_QUEUE.md](PHASE_1G_DECISION_QUEUE.md)。移除已廢棄之 V1 Priority `-1`～`8`、隊長技、腐蝕、通用雙爆、超量轉盾、德魯伊夥伴共擊與刺客隊友追擊等歷史依賴。  
+> 標記定義：`CONFIRMED`（方向與職業行為已定案，尚未實作）、`TECHNICAL_CONFIRMED`（工程介面已定案，尚未實作）、`PENDING_DESIGN`（通用引擎細則待拍板）、`REMOVED`（新版已移除）。
 
 ---
 

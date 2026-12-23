@@ -2,7 +2,7 @@
 
 多人合作回合制地下城 RPG **Dungeon Abyss 2.0** 的全新獨立專案。
 
-> **目前開發階段**：**`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`**（**15 / 15 職業主要設計與最終跨職業相容性稽核已全數完成**；所有數值仍為 `PENDING_VALIDATION`，尚未完成 Phase 1 最終驗收與引擎契約拍板）  
+> **目前開發階段**：**`Phase 1G — Technical Architecture Planned / Pending User Decisions`**（**15 / 15 職業主要設計、跨職稽核與底層技術架構／六批次引擎契約已規劃完成**；所有數值仍為 `PENDING_VALIDATION`，待使用者拍板 [docs/PHASE_1G_DECISION_QUEUE.md](docs/PHASE_1G_DECISION_QUEUE.md) 後始得授權進入 Phase 2）  
 > **實作狀態**：`NOT_IMPLEMENTED` — 本專案尚未開始任何正式核心引擎、職業程式碼、網頁前端、GUI、動畫播放器、正式測試程式或資料庫實作，不具可遊玩狀態。
 
 ---
@@ -26,9 +26,10 @@
 
 ---
 
-## 3. Phase 1F ～ 1F.2 文件整合、15 職業定案與跨職業稽核成果
+## 3. Phase 1F ～ 1G 設計整合、跨職業稽核與底層技術架構成果
 
-- **完整設計整合**：[docs/GDD.md](docs/GDD.md)、[docs/TDD.md](docs/TDD.md)（`TDD-001` ～ `TDD-020`，`TDD-012` 已移除）、[docs/DECISIONS.md](docs/DECISIONS.md)（`DEC-01` ～ `DEC-62`）、[docs/LOGIC_ISSUES.md](docs/LOGIC_ISSUES.md)（`LI-01` ～ `LI-23`）。
+- **完整設計整合**：[docs/GDD.md](docs/GDD.md)、[docs/TDD.md](docs/TDD.md)（`TDD-001` ～ `TDD-020`，`TDD-012` 已移除）、[docs/DECISIONS.md](docs/DECISIONS.md)（`DEC-01` ～ `DEC-72`）、[docs/LOGIC_ISSUES.md](docs/LOGIC_ISSUES.md)（`LI-01` ～ `LI-23`）。
 - **全 15 職業主要設計整合完成（`15 / 15`）**：包含核心戰鬥規則（`DEC-44` ～ `DEC-47`）、第一批 5 職（刺客、角鬥士、武士、吟遊詩人、觀星者，`DEC-48` ～ `DEC-52`）與第二批 10 職（織夢術士、煉金術士、德魯伊、戰士、聖騎士、法師、弓箭手、智者、卜者、陰陽師，`DEC-53` ～ `DEC-62`），全數標記 `CONFIRMED / PENDING_VALIDATION / NOT_IMPLEMENTED`。
 - **最終跨職業相容性與裝備稽核**：[docs/ROLE_COMPATIBILITY.md](docs/ROLE_COMPATIBILITY.md)（全 15 職總表、傷害／生命保護排序草案、傷害來源反應矩陣、資源生命週期矩陣、12 項時間稽核、全 47 件裝備稽核）、[docs/DESIGN_CONFLICTS.md](docs/DESIGN_CONFLICTS.md)（`DC-01` ～ `DC-27`）、[docs/BALANCE_PENDING.md](docs/BALANCE_PENDING.md)（`BAL-01` ～ `BAL-49` 與全 15 職平衡風險清單）、[docs/TEST_PLAN.md](docs/TEST_PLAN.md)（全 15 職 Golden Test 規格與標準化模擬矩陣）、[docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md)、[docs/HANDOFF.md](docs/HANDOFF.md)。
-- **下一階段方向（等待使用者驗收）**：拍板 P0／P1 跨職待確認細節與 `TDD-001`～`TDD-020` 核心引擎契約並通過 [docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md) 驗收後，始得進入 Phase 2。
+- **Phase 1G 底層架構與引擎契約規劃**：[docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md)（Node.js 22+ ESM 模組化單體、純確定性引擎、六批次技術契約與資料結構示例，`DEC-63`～`DEC-72`）、[docs/PHASE_1G_DECISION_QUEUE.md](docs/PHASE_1G_DECISION_QUEUE.md)（集中彙整 P0/P1 待拍板決策包 `Q-P0-01`～`Q-P1-06`）、[docs/PHASE_2_IMPLEMENTATION_PLAN.md](docs/PHASE_2_IMPLEMENTATION_PLAN.md)（Phase 2A～2D 及後續階段規劃草案）。
+- **下一階段方向（等待使用者決策與授權）**：由使用者拍板 [docs/PHASE_1G_DECISION_QUEUE.md](docs/PHASE_1G_DECISION_QUEUE.md) 中 P0／P1 決策包與 [docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md) 雙關卡放行門檻（`Q-P0-09`）並明確授權後，始得啟動 Phase 2A。
