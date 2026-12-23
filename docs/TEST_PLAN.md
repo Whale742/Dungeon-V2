@@ -1,6 +1,6 @@
 # Dungeon Abyss 2.0 — 新版測試與驗收策略 (`TEST_PLAN.md`)
 
-> **文件狀態**：`Phase 1F.2 — All 15 Roles Golden Test Specifications & Standardized Numerical Validation Matrix`  
+> **文件狀態**：`Phase 1G — Technical Architecture Planned / Pending User Decisions`（對齊 `DEC-63`、`DEC-72`：`node:test` ＋ JSDoc 靜態型別檢查 ＋ 確定性種子測試基礎，分階段對應 [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md)）  
 > **實作狀態**：`NOT_IMPLEMENTED`（本文件僅規劃新版測試範圍、**全 15 職業 Golden Test 測試規劃**與標準化數值驗收矩陣，**嚴禁於 Phase 1 撰寫任何正式測試程式碼**，亦不要求移植 V1 舊測試）。
 
 ---

@@ -1,6 +1,7 @@
 # Dungeon Abyss 2.0 — 遊戲邏輯規格議題總覽 (`LOGIC_ISSUES.md`)
 
-> **更新階段**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`  
+> **更新階段**：`Phase 1G — Technical Architecture Planned / Pending User Decisions`  
+> **Phase 1G 決策包追溯**：所有尚待確認項目均已整合至 [PHASE_1G_DECISION_QUEUE.md](PHASE_1G_DECISION_QUEUE.md)（`LI-06` → `Q-P0-07`、`LI-07` → `Q-P1-01`、`LI-08`～`10` → `Q-P1-05`、`LI-13`～`16` → `Q-P1-02`/`Q-P0-04`、`LI-17` → `Q-P0-05`、`LI-18` → `Q-P1-04`、`LI-19` → `Q-P1-01`/`Q-P1-03`、`LI-20` → `Q-P0-03`/`Q-P1-03`、`LI-21`～`22` → `Q-P1-04`/`Q-P3-02`、`LI-23` → `Q-P0-03`/`Q-P0-04`/`Q-P1-04`），**未經使用者確認前均維持 `PENDING_DESIGN` / `PENDING_USER_CONFIRMATION`**。  
 > **原則**：本文件僅追蹤實質遊戲邏輯與尚待確認之系統規則；已排除純舊版歷史文案差異與 V1 技術遺留。  
 > **注意**：`CONFIRMED` 僅代表設計規格已定案，**實作狀態全數為 `NOT_IMPLEMENTED`**。
 

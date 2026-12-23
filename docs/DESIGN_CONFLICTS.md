@@ -1,7 +1,8 @@
 # Dungeon Abyss 2.0 — 跨系統與職業規格矛盾清單 (`DESIGN_CONFLICTS.md`)
 
-> **文件狀態**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`（已回填 Phase 1F.2 解決之衝突並保留原始追溯，新增跨職業細部核對矛盾，**未自行裁決任何未確認矛盾**）。  
+> **文件狀態**：`Phase 1G — Technical Architecture Planned / Pending User Decisions`（所有未決矛盾已完整映射至 [PHASE_1G_DECISION_QUEUE.md](PHASE_1G_DECISION_QUEUE.md) 等待使用者拍板，**未自行裁決任何未確認矛盾**）。  
 > **實作狀態**：`NOT_IMPLEMENTED`  
+> **Phase 1G 決策包追溯索引**：`DC-03` → `Q-P0-01`/`Q-P1-04`、`DC-04` → `Q-P1-01`、`DC-05`（刺客匿蹤） → `Q-P1-02`、`DC-09`～`10` → `Q-P1-05`、`DC-11`～`13` → `Q-P1-06`、`DC-18` → `Q-P1-02`、`DC-19` → `Q-P2-02`、`DC-20` → `Q-P0-03`、`DC-21` → `Q-P0-05`、`DC-22` → `Q-P0-02`、`DC-24`～`25` → `Q-P1-03`、`DC-26`～`27` → `Q-P1-04`。  
 > **分類說明**：本文件集中追蹤 (1) 阻礙核心規格定案之跨系統矛盾、(2) 影響多職業的共通相容矛盾、(3) 稽核發現之 V1 正式碼與 Phase 0.5 文件數值差異。個別職業細部項目詳見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
 
 ---

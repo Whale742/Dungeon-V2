@@ -1,6 +1,6 @@
 # Dungeon Abyss 2.0 — 架構與設計決策紀錄 (`DECISIONS.md`)
 
-> **狀態定義**：`CONFIRMED`（已確認設計，不等於已實作）、`PENDING_DESIGN`（待討論）、`REMOVED`（新版明確移除，原碼與素材仍保留於 `archive/v1/`）、`HISTORICAL_REFERENCE`（歷史參考）、`NOT_APPLICABLE`（不再適用）、`NOT_IMPLEMENTED`（規格已確認但尚未實作）。
+> **狀態定義**：`CONFIRMED`（使用者已確認設計，不等於已實作）、`TECHNICAL_CONFIRMED`（不影響可觀察遊戲規則、依既有規格由工程規劃自主確認之技術契約，不等於已實作）、`PENDING_DESIGN`（待討論）、`PENDING_USER_CONFIRMATION`（已整理方案，待使用者拍板）、`REMOVED`（新版明確移除，原碼與素材仍保留於 `archive/v1/`）、`HISTORICAL_REFERENCE`（歷史參考）、`NOT_APPLICABLE`（不再適用）、`NOT_IMPLEMENTED`（規格已確認但尚未實作）。
 
 ---
 
@@ -398,9 +398,28 @@
 
 ---
 
-## 六、Phase 1 最終驗收前尚待決議項目（`PENDING_DESIGN` / `PENDING_VALIDATION`）
+## 六、Phase 1G 技術棧確認與自主定案之工程契約（2026-12-24 規劃 — `NOT_IMPLEMENTED`）
+
+> 以下決策接續 `DEC-62`：`DEC-63` 記錄使用者已明確確認之 V2 技術棧方向；`DEC-64`～`DEC-72` 為在不改變任何可觀察遊戲行為前提下，依既有已定案規格推導之工程契約（標記為 **`TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED`**）。所有未決遊戲機制與重大架構／產品取捨均保留於 [PHASE_1G_DECISION_QUEUE.md](PHASE_1G_DECISION_QUEUE.md)（`PENDING_USER_CONFIRMATION`），不寫入本節正式決策。
+
+| ID | 系統領域 | 狀態 | 定案內容、依據與影響範圍 | 權威文件 |
+|---|---|---|---|---|
+| `DEC-63` | V2 技術棧與模組化單體 (`TDD-020`) | `CONFIRMED` / `NOT_IMPLEMENTED` | **使用者已確認選型**：Node.js `>=22` ESM（純 JS）、Express、Socket.IO、原生 HTML/CSS/JS（不使用 React/Vue）、Supabase PostgreSQL（全新 V2 Schema）、`node:test`、JSDoc + 靜態型別檢查、JSON Schema 資料契約、npm；採模組化單體、伺服器權威、獨立戰鬥引擎與明確事件反應管線；不照搬 V1 `Room.js`/事件名/Schema/全域 SPA，不引入 TS 遷移／微服務／外部佇列。**影響範圍**：全專案。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md), [TDD.md](TDD.md) |
+| `DEC-64` | ID 命名空間與實例識別契約 (`TDD-004`, `005`, `010`, `015`, `020`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：`DEC-11`、`DEC-38`、`DEC-54`（煉金 `alc_flask` 技能與裝備同名）。**內容**：全面分離 `templateId` 與單場唯一遞增 `instanceId`（`u_player_*`、`u_summon_*`、`u_enemy_*`），並強制以命名空間前綴分離靜態定義（`role:`、`skill:`、`equip:`、`status:`、`enemy:`、`item:`、`rng:`）。**理由**：杜絕 ID 碰撞與 `currentMonster` 隱式耦合。**影響範圍**：`shared/identifiers/`、`server/engine/`、`server/modules/`。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §3 批次 A |
+| `DEC-65` | 純確定性引擎介面、五層狀態分離與 JSON 安全序列化 (`TDD-017`, `020`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：`AGENTS.md` §3、`DEC-05`、`DEC-06`、`DEC-43`。**內容**：`server/engine/` 採純介面 `stepBattle(state, intent, ctx) -> StepResult`，完全脫離 Express/Socket.IO/Supabase/DOM/真實時鐘；狀態嚴格分五層（持久／衍生／公開投影／伺服器私有／RNG 狀態）；持久化與傳輸禁止 `Infinity`/`NaN`/`Map`/`Set`，無自然到期採 `expiresAtVt: null, clearOnBattleEnd: true`；虛擬時間比較設 `1e-9` epsilon；建立四層狀態／資源生命週期標籤（`combat_only_status`/`persistent_status`/`battle_resource`/`adventure_resource`）。**理由**：確保 100% 確定性重演與防止隱藏資訊洩漏至前端。**影響範圍**：`server/engine/`、`server/services/`、`shared/`。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §2.4, §3 批次 A/C |
+| `DEC-66` | 統一傷害／治療／生命支付帳本欄位與生命週期鉤子註冊 (`TDD-001`～`003`, `008`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：`DEC-05`、`DEC-08`、`DEC-13`、`DEC-15`、`DEC-34`、`DEC-35`、`DEC-47`、`DEC-56`～`DEC-61`。**內容**：`DamageResult` 強制分離 `rawDamage`、`mitigatedDamage`、`shieldAbsorbed`（附 `shieldBreakdown` 與 `broken` 旗標）、`bloodsongAbsorbed`、`hpDamage`、`overkill`；`LifePaymentRequest` 走完全獨立通道；具名護盾帳本採統一 `ShieldEntry` 結構（支援 `pausedByArena`、`tags`、`stackPolicy`）；引擎透過 `ModuleRegistry` 呼叫職業鉤子，未決優先序由 `RulesetConfig` 插槽注入。**理由**：讓各職精準查詢實損／盾破而不必在引擎寫職業分支。**影響範圍**：`server/engine/combat/`、`server/modules/roles/`。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §3 批次 B |
+| `DEC-67` | 六大行動概念隔離、`ReactionChainContext` 與事件／演出分流 (`TDD-007`, `009`, `014`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：`DEC-06`、`DEC-37`、`DEC-41`、`DEC-45`、`DEC-46`、`DEC-51`、`DEC-52`。**內容**：以明確列舉隔離六種行動／回合語意（`ACTIVE_ACTION`、`NORMAL_PERSONAL_TURN`、`EXTRA_ACTION`、`EXTRA_FULL_PERSONAL_TURN`、`GLOBAL_ROUND_TICK`、`REACTION_CHAIN`）；變速保留相對進度採可序列化區間比例重算；`Action`/`Effect`/`AuthoritativeEvent`/`PresentationCue`/`Reaction` 嚴格分層，並以 `ReactionChainContext` 傳遞 `rootActionId`、`causationId`、`depth` 與繼承加成（如 `b_buff +5`）。**理由**：消除誤刷 CD／AP 與演出反向污染邏輯之結構風險。**影響範圍**：`server/engine/{actions,events,statuses}/`。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §3 批次 C |
+| `DEC-68` | 中央種子化 PRNG、穩定呼叫序與卜者白名單註冊架構 (`TDD-019`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：`DEC-43`、`DEC-61`。**內容**：引擎全面禁止 `Math.random()`，統一經 `RngService` 使用可 JSON 序列化之 32-bit 確定性 PRNG（如 `sfc32`/`xoshiro128**`）並追蹤 `callIndex`；多目標隨機前必依穩定鍵排序；所有隨機請求必帶 `rngEventId` 查表比對 19 項卜者白名單（未登錄預設 `NONE`），確保單次擲骰與單事件最多一次干涉。**理由**：保證崩潰重演一致、杜絕重連重抽並精準隔離卜者權限。**影響範圍**：`server/engine/random/`、`server/modules/roles/augur/`。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §3 批次 C.6 |
+| `DEC-69` | 裝備欄位冷卻繼承、安全換裝重算與岔路選擇前鎖定契約 (`TDD-010`, `013`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：`DEC-25`、`DEC-29`、`DEC-30`、`DEC-51`、`DEC-56`、`DEC-59`。**內容**：技能 CD 與同回合使用次數綁定於 `UnitInstance.skillSlots[slotIndex]`（換裝僅替換 `skillId` 指標）；換裝採原子四步（驗證互斥→`onUnequip`→`onEquip`→重算屬性且 `maxHp` 上升絕不免費治療）；洞穴岔路於遭遇結束即以中央 RNG 生成並鎖定持久化（`pendingForks`）禁止刷新重抽。**理由**：將已確認的防刷 CD／防刷血／防重抽規則落實為不可繞過的資料結構不變量。**影響範圍**：`server/engine/{inventory,adventure}/`、`server/modules/equipment/`。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §3 批次 E |
+| `DEC-70` | 房間單寫者佇列、控制憑證雜湊、雙通道分工與無副作用重演 (`TDD-016`, `017`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：`DEC-21`、`DEC-22`、`DEC-41`、`DEC-43`。**內容**：HTTP（建房／查房／快照／Studio）與 Socket.IO（即時互動／廣播）明確分工，新增 `server/transport/` 邊界；上行指令採統一 `ClientCommandEnvelope`（`opId`/`clientSeq`/`expectedStateVersion`）；控制權以 `SHA-256(controlToken)`＋遞增 `controlVersion` 驗證並拒絕過期連線；每房以記憶體單寫者 `RoomCommandQueue` 序列化操作，DB Transaction 僅落單筆結果不包長計算；重演採純引擎計算且禁發外部副作用。**理由**：根除多人競態、重複領取與多重控制權。**影響範圍**：`server/services/`、`server/transport/`、`shared/protocol/`。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §3 批次 F |
+| `DEC-71` | Supabase V2 概念資料模型、內容版本鎖定與 Studio 資料沙箱 (`TDD-017`, `018`, `020`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：`DEC-42`、`DEC-43`、`AGENTS.md` §5。**內容**：規劃全新 V2 六組概念表（`content_versions`、`adventures`、`adventure_seats`、`adventure_snapshots`、`battle_events`、`studio_admins`/`studio_audit_logs`），配 `state_version` 樂觀鎖、`op_id` 唯一約束與 `expires_at` 7 天 TTL 索引；動態文案僅允許安全純字串佔位符插值；Studio 限宣告式白名單資料編輯並強制 Schema 與素材引用檢查，禁執行任意程式；所有金鑰僅置於伺服器環境變數。**理由**：滿足零 V1 技術債、可追溯審計與安全隔離。**影響範圍**：`supabase/migrations/`（未來）、`server/services/{persistence,content}/`、`server/studio/`。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §3 批次 F.5～F.6 |
+| `DEC-72` | 靜態驗證、JSDoc 型別檢查與 `node:test` 確定性測試策略 (`TDD-020`) | `TECHNICAL_CONFIRMED` / `NOT_IMPLEMENTED` | **依據**：使用者技術棧確認、`AGENTS.md` §5、[TEST_PLAN.md](TEST_PLAN.md)。**內容**：未來實作階段以 `node:test` 執行分層測試（unit / golden / integration / simulation），搭配 JSDoc `@typedef` 與 `checkJs` 靜態檢查、JSON Schema 邊界驗證及靜態規則守衛（確認 `server/engine/` 無職業 ID 分支與無 `archive/v1/` 匯入）；本 Phase 1G 不提前安裝任何依賴或建立執行碼。**理由**：兼顧純 JS ESM 簡潔性與大型規則引擎的長期維護安全。**影響範圍**：`tests/`、`scripts/`（未來）。 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §1, [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md) |
+
+---
+
+## 七、Phase 1 最終驗收前尚待決議項目（`PENDING_USER_CONFIRMATION` / `PENDING_VALIDATION`）
 
 - **15 / 15 職業主要設計全數整合完成**，全數標記 `CONFIRMED / PENDING_VALIDATION / NOT_IMPLEMENTED`。
-- **P0 / P1 跨職與引擎細部邊界**（詳見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md) 與 [LOGIC_ISSUES.md](LOGIC_ISSUES.md)）：傷害與生命保護優先序草案（`DC-20`）、多全局結算點優先序（`DC-21`）、通用暴擊移除後 TDD 殘留同步（`DC-22`）、固定部位 47 件裝備槽位映射（`DC-04`）、武士燕返公式核對（`DC-18`）、以及各職業個別細部邊界（`LI-13`～`LI-23`）。
-- **15 職業統一平衡模擬驗證**（[BALANCE_PENDING.md](BALANCE_PENDING.md)、[TEST_PLAN.md](TEST_PLAN.md)）：須於核心引擎技術契約（`TDD-001`～`TDD-020`）拍板後，依標準化數值矩陣啟動。
-- **素材整理**（`PENDING_DESIGN`）：詳見 [MISSING_ASSETS.md](MISSING_ASSETS.md)。
+- **Phase 1G 待使用者拍板決策包**：全部未決遊戲機制、跨職優先序、裝備槽位、多人與持久化產品語義以及 Phase 1/2 雙關卡治理已去重彙整至 [PHASE_1G_DECISION_QUEUE.md](PHASE_1G_DECISION_QUEUE.md)（P0：`Q-P0-01`～`Q-P0-09`；P1：`Q-P1-01`～`Q-P1-06`；P2/P3：`Q-P2-01`～`Q-P3-03`）。
+- **15 職業統一平衡模擬驗證**（[BALANCE_PENDING.md](BALANCE_PENDING.md)、[TEST_PLAN.md](TEST_PLAN.md)）：規劃於 [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md) **Phase 2D** 執行，不於 Phase 1 擅自修改任何已確認數值。
+- **素材整理**（`PENDING_DESIGN`）：詳見 [MISSING_ASSETS.md](MISSING_ASSETS.md)（歸屬 `Q-P3-01`）。

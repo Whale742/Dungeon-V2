@@ -1,6 +1,6 @@
 # Dungeon Abyss 2.0 — 待定數值、公式與平衡清單 (`BALANCE_PENDING.md`)
 
-> **文件狀態**：`Phase 1F.2 — All 15 Role Designs Integrated & Design-Level Balance Watchlist Completed`（**15 / 15 職業主要數值已定案，全數標記 `CONFIRMED / PENDING_VALIDATION`**；設計整合完成不等於平衡驗證完成，未啟動正式模擬前不擅自修改已確認數值）。  
+> **文件狀態**：`Phase 1G — Technical Architecture Planned / Pending User Decisions`（**15 / 15 職業主要數值已定案，全數標記 `CONFIRMED / PENDING_VALIDATION`**；未決核心規則已歸組至 [PHASE_1G_DECISION_QUEUE.md](PHASE_1G_DECISION_QUEUE.md)，正式模擬驗證規劃於 [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md) Phase 2D 執行，未獲使用者確認前嚴禁修改已確認數值）。  
 > **實作狀態**：`NOT_IMPLEMENTED`
 
 ---

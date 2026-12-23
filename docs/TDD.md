@@ -1,20 +1,23 @@
 # Dungeon Abyss 2.0 — Technical Design Document (TDD)
 
-> **文件狀態**：`Phase 1F.2 — All 15 Role Designs Integrated & Cross-Role Compatibility Audit Completed`  
-> **實作狀態**：`NOT_IMPLEMENTED`（尚未實作任何核心引擎、職業模組、前端、GUI、測試程式或資料庫遷移；**設計整合完成不等於 TDD 待定項目已全部拍板**）。  
-> **權威分工**：本文件定義系統架構、模組責任邊界、共通戰鬥與持久化技術契約，以及待定案技術項目（`TDD-001` ～ `TDD-020`）。遊戲規則見 [GDD.md](GDD.md)，決策紀錄見 [DECISIONS.md](DECISIONS.md)（`DEC-01` ～ `DEC-62`），待定數值見 [BALANCE_PENDING.md](BALANCE_PENDING.md)，跨系統矛盾見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)，跨職矩陣見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
+> **文件狀態**：`Phase 1G — Technical Architecture Planned / Pending User Decisions`  
+> **實作狀態**：`NOT_IMPLEMENTED`（尚未實作任何核心引擎、職業模組、前端、GUI、測試程式或資料庫遷移；**Phase 1G 已完成底層技術架構與六批次引擎契約規劃，所有未定遊戲規則與重大架構取捨仍標記 `PENDING_USER_CONFIRMATION`**）。  
+> **權威分工**：本文件定義系統架構邊界、共通戰鬥與持久化技術契約，以及 20 項技術契約總表（`TDD-001` ～ `TDD-020`，`TDD-012` 為 `REMOVED`）。完整模組拓樸、資料流、六批次介面與資料結構示例見 [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md)，待使用者確認決策包見 [PHASE_1G_DECISION_QUEUE.md](PHASE_1G_DECISION_QUEUE.md)，Phase 2 階段規劃草案見 [PHASE_2_IMPLEMENTATION_PLAN.md](PHASE_2_IMPLEMENTATION_PLAN.md)，遊戲規則見 [GDD.md](GDD.md)，決策紀錄見 [DECISIONS.md](DECISIONS.md)（`DEC-01` ～ `DEC-72`），待定數值見 [BALANCE_PENDING.md](BALANCE_PENDING.md)，跨系統矛盾見 [DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md)，跨職矩陣見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
 
 ---
 
 ## 1. 已確認的系統架構與模組分工 (`CONFIRMED` / `NOT_IMPLEMENTED`)
 
-1. **檔案類型 × 功能領域模組化並行結構（`DEC-04`）**：
-   - `server/engine/`：通用戰鬥引擎、CTB 時間軸、AP 行動系統、統一傷害／治療、護盾池帳本、狀態系統、事件與反應管線、共通數值與生命週期。
-   - `server/modules/`：15 個獨立職業模組（`roles/{role-id}/`）、敵人（`enemies/`）、裝備與消耗品（`equipment/`、`consumables/`）、召喚物、事件（`events/`）、地下城與冒險篇章（`dungeon/`）。
-   - `server/services/`：房間管理、匿名控制權憑證、多人同步、存檔快照與事件恢復、雲端內容版本管理。
-   - `server/studio/`：獨立管理控制台後端 API、驗證、資產與版本管理（需獨立管理者驗證）。
-   - `shared/`：前後端共用 Protocol、Schema、穩定識別碼與共通常數。
-   - `public/`：嚴格依 `pages/`、`js/`（`core/`, `network/`, `stores/`, `scenes/`, `gui/`, `presentation/`, `audio/`, `studio/`）、`css/`（`foundation/`, `gui/`, `scenes/`, `presentation/`, `layouts/`, `studio/`）、`assets/` 分類。
+1. **檔案類型 × 功能領域模組化並行結構（`DEC-04`, `DEC-63`, `DEC-70`）**：
+   - 技術棧確認（`DEC-63`）：Node.js `>=22` ESM（純 JS）、Express、Socket.IO、原生 HTML/CSS/JS（無前端框架）、Supabase PostgreSQL（全新 V2 Schema）、`node:test`、JSDoc 靜態型別檢查、JSON Schema 驗證契約、npm。
+   - `server/app.js`、`server/config/`：伺服器組裝入口（DI Root）與環境設定（僅未來實作）。
+   - `server/engine/`：純確定性通用戰鬥引擎（CTB 時間軸、AP 行動系統、統一傷害／治療／生命支付、護盾池帳本、狀態系統、事件與反應管線、中央 RNG、共通數值與探索框架）；完全脫離 Express、Socket.IO、Supabase、DOM 與真實時間。
+   - `server/modules/`：15 個獨立職業模組（`roles/{role-id}/`）、敵人（`enemies/`）、裝備與消耗品（`equipment/`、`consumables/`）、事件（`events/`）、地下城與冒險篇章（`dungeon/`）。
+   - `server/services/`：房間單寫者指令佇列、匿名控制權憑證、多人同步、Snapshot ＋ Event Log 持久化、雲端內容版本鎖定。
+   - `server/transport/`（Phase 1G 新增建議邊界）：Express HTTP 與 Socket.IO 訊息收發、Envelope 與 Schema 驗證、錯誤碼映射與公開投影廣播；嚴禁直接改寫遊戲狀態。
+   - `server/studio/`：獨立管理控制台後端 API、獨立管理者驗證、資料與程式分離之內容發布驗證（禁執行任意程式）。
+   - `shared/`：前後端共用 Protocol、Schema、命名空間識別碼與錯誤碼；不暴露伺服器私有權威欄位。
+   - `public/`：嚴格依 `pages/`、`js/`（`core/`, `network/`, `stores/`, `scenes/`, `gui/`, `presentation/`, `audio/`, `studio/`, `dev/`）、`css/`（`foundation/`, `gui/`, `scenes/`, `presentation/`, `layouts/`, `studio/`）、`assets/` 分類。
 2. **核心引擎與職業模組解耦（`DEC-05`）**：嚴禁於 `server/engine/` 硬編碼職業 ID 分支；所有職業、裝備、狀態與召喚物透過統一 Action / Effect / Event / Reaction 介面接入。
 3. **Engine / Presentation / GUI 嚴格隔離（`DEC-06`, `DEC-41`）**：
    - 引擎負責權威結算並輸出結構化事件；演出等待不得改變行動順序或結算結果。
@@ -97,37 +100,37 @@
 
 ---
 
-## 4. 職業與系統擴充介面草案 (`PENDING_DESIGN`)
+## 4. 職業與系統擴充介面契約（`TECHNICAL_CONFIRMED` 介面框架 / 排序插槽待 `Q-P0-03`, `Q-P0-05`）
 
-職業模組預計透過事件與效果生命週期介面接入引擎（取代硬編碼分支）：
-- **全局／戰鬥鉤子**：`onAdventureStart`、`onFloorEnter`、`onNonCombatEncounterEnd`、`onBattleStart`、`onGlobalRoundStart`、`onGlobalRoundEnd`、`onPersonalTurnStart`、`onPersonalTurnEnd`、`onBattleEnd`。
-- **行動與結算鉤子**：`onGetAvailableSkills`、`validateAction`、`onComputeApCost`、`beforeAction`、`executeSkill`、`afterAction`、`onModifyStats`、`onModifyRoll`、`onModifyOutgoingDamage`、`onBeforeDefense`、`onAfterDamageMitigation`、`onShieldAbsorb`、`onLifeProtection`、`onDamageDealt`、`onDamageTaken`、`onBeforeHeal`、`onHealReceived`、`onBeforeStatusApply`、`onUnitDeath`、`onUnitRevive`、`onEquipChange`。
+職業與裝備模組統一透過 `ModuleRegistry` 註冊至純引擎生命週期鉤子（取代硬編碼職業 ID 分支；完整介面契約見 [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §2.4 & §3）：
+- **全局／戰鬥鉤子**：`onAdventureStart`、`onFloorEnter`、`onNonCombatEncounterEnd`、`onBattleStart`、`onGlobalRoundStart`、`onGlobalRoundEnd`、`onPersonalTurnStart`、`onPersonalTurnEnd`、`onEnemyNormalTurnStart`（弓箭手陷阱／陰陽師 6 步老化）、`onBattleEnd`。
+- **行動與結算鉤子**：`onGetAvailableSkills`、`validateAction`、`onComputeApCost`、`onComputeCtbDelay`（智者最小 1T 間隔）、`beforeAction`、`executeSkill`、`afterAction`、`onModifyStats`、`onModifyRoll`（卜者 19 項白名單）、`onBeforeHitCheck`、`onTryNegateHit`、`onTryParry`、`onTransformDamage`、`onModifyOutgoingDamage`、`onBeforeDefense`、`onAfterDamageMitigation`、`onShieldAbsorb`、`onLifeProtection`、`onDamageDealt`、`onDamageTaken`、`onInterceptHealOrShield`、`onBeforeHeal`、`onHealReceived`、`onBeforeStatusApply`、`onUnitDeath`、`onUnitRevive`、`onEquip`、`onUnequip`。
 
 ---
 
-## 5. Pending Technical Design Decisions (`PENDING_DESIGN`)
+## 5. Pending Technical Design Decisions (`Phase 1G` 追蹤總表 — `NOT_IMPLEMENTED`)
 
-以下所有通用核心引擎與服務契約均維持 **`PENDING_DESIGN`**（`TDD-012` 已依 `DEC-27` 改標 `REMOVED`），待 Phase 1F 後續逐批討論定案，現階段禁止實作或擅自拍板：
+以下完整盤點全部 20 項技術設計契約（19 項有效項目 ＋ `TDD-012` 保持 `REMOVED`）。每項皆已於 [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) 建立底層工程契約，並明確區分「可自主確認之工程介面（`TECHNICAL_CONFIRMED`）」、「必須由使用者拍板之遊戲／架構決策（`PENDING_USER_CONFIRMATION`）」與「須待 Phase 2D 模擬驗證（`PENDING_VALIDATION`）」：
 
-| ID | 系統 | 待討論事項 | 狀態 |
-|---|---|---|---|
-| `TDD-001` | Damage System | 完整傷害結算順序、DEF 適用範圍（是否適用魔傷）、多段扣 DEF 通用規則（武士 `50%`、弓箭手 `25%`、智者 `DEF/N` 已定，`PENDING_VALIDATION`）、最低傷害、穿透、抗性上限、增減傷乘區、特殊標籤（方程／架刀／夢境轉換）、取整邊界；**既有通用暴擊率／暴擊傷害與敵方暴擊定義因 `DEC-44` 須同步重新確認** | `PENDING_DESIGN` |
-| `TDD-002` | Damage Source | 傷害來源分類枚舉（普攻／主動／追擊／反擊／反傷／DOT／自傷／友傷／敵直擊／環境）、有效傷害段數計數邊界（`sg_cloak`：零傷／全盾吸收／N=0）與生命消耗資源支付介面（如狂亂反噬／命債） | `PENDING_DESIGN` |
-| `TDD-003` | HP & Shield System | 同類型護盾池帳本結構、吸收優先序、角鬥場暫停／恢復護盾介面、`battleStartShield`／`regenPerRound`（`LI-06`）、**超量治療轉盾已依 `DEC-47` 全面移除**、特殊生命保護（`boundary`／`bloodsong`／樹人鎖血／匿蹤免傷）與獨立生命消耗之優先順序 | `PENDING_DESIGN` |
-| `TDD-004` | Target System | 主／次／多目標、不可指定、獨立 CTB 子戰鬥隔離作用域（角鬥場內外時間同步、召喚物與 Boss 階段跨場事件）、目標提前死亡與普攻自動改標規則 | `PENDING_DESIGN` |
-| `TDD-005` | Enemy System | 敵人 `templateId`／`instanceId` 生命週期、生成、召喚、移除、死亡、快照與多人難度鎖定結構 | `PENDING_DESIGN` |
-| `TDD-006` | Aggro System | 獨立仇恨表生成／全局回合衰減公式、嘲諷倍率與持續時間（連動 `LI-05` 聖騎士、角鬥士）、召喚物仇恨與無視嘲諷規則 | `PENDING_DESIGN` |
-| `TDD-007` | Status System | 狀態疊加、刷新、獨立計時、通用互斥群組覆蓋規則（含 `sage_exposed` vs `dissociate`）、探索衰減量、淨化、多個全局回合結算效果同時觸發之優先順序，以及「職業資源 vs 狀態」邊界 | `PENDING_DESIGN` |
-| `TDD-008` | Lifesteal System | 主目標實際生命損失基準、多段累計、無效目標判定、受治療修正／禁療連動與特殊全體吸血覆寫 | `PENDING_DESIGN` |
-| `TDD-009` | Reaction System | Action / Effect / Event / Reaction 佇列、反應優先級、觸發鏈上下文（如狂熱協奏加成繼承與清除）、追擊／反擊連鎖上限、反傷規則、死亡反應存續與四層防循環硬性上限 | `PENDING_DESIGN` |
-| `TDD-010` | Equipment System | 固定裝備部位數、專屬與通用共用欄位規則、專屬裝備部位映射、裝備規則直接互斥（如村雨／羽織、豎琴／提琴）、戰中換裝技能欄位冷卻繼承、換裝後被動／maxHp 清理與隨機詞條結構 | `PENDING_DESIGN` |
-| `TDD-011` | Enemy AI | 普怪權重決策、菁英／Boss 行為腳本、行動後重決策、行動預告公開欄位與失誤率（破綻印記）管線 | `PENDING_DESIGN` |
-| `TDD-012` | Reforge System | 重鑄與附魔系統已依 `DEC-27` 暫時移除 | `REMOVED` |
-| `TDD-013` | Event & Dungeon System | 混合生成資料結構、洞穴線索映射、多階段／連鎖事件狀態機與共同／個人確認協定 | `PENDING_DESIGN` |
-| `TDD-014` | CTB & AP System | 已確認標準 SPD 100、全局回合 100、`T=10000/SPD`、`Delay=(10000/SPD)*(AP/3)`、基礎 AP 3、個人回合冷卻與全 15 職 SPD/AP（`DEC-45`～`DEC-62`）；**尚待定案**：SPD 上下限（`PENDING_VALIDATION`）、道具／換裝確切 AP、額外行動 AP／次數／CTB 邊界、多個開場優先效果排序（詩人 vs 織夢）、固定 Tie-break 規則 | `PENDING_DESIGN` |
-| `TDD-015` | Summon System | 召喚物獨立 CTB／SPD／AP 初始化、自動 AI、受擊規則、欄位上限與主人死亡／戰後清理契約 | `PENDING_DESIGN` |
-| `TDD-016` | Multiplayer & Control | 無帳號匿名控制憑證設計、斷線 120 秒移交、操作逾時自動普攻、死亡房主決策代理、同步點等待與背包並行領取鎖定 | `PENDING_DESIGN` |
-| `TDD-017` | Persistence & Recovery | 房號 7 天 TTL、戰後 Snapshot ＋ 戰中 Event Log 格式、事件提交原子邊界、崩潰重演防重複結算與冪等鍵 | `PENDING_DESIGN` |
-| `TDD-018` | Cloud Content Versioning | 內容即時版本號生成、進行中冒險版本鎖定、舊素材引用保留、動態文案數值插值與引擎更新舊存檔相容策略 | `PENDING_DESIGN` |
-| `TDD-019` | RNG & Determinism | 種子化 RNG 狀態序列化（支援斷線／崩潰重現）與卜者正逆位機率干涉統一介面 | `PENDING_DESIGN` |
-| `TDD-020` | Tech Stack & Schema | 後端語言（Node.js ESM vs TypeScript）、前端架構、WebSocket vs Socket.IO 與全新資料庫 Schema 選型 | `PENDING_DESIGN` |
+| ID | 系統 | 對應架構章節與自主工程決策 | 待使用者確認／待模擬項目（詳見 [PHASE_1G_DECISION_QUEUE.md](PHASE_1G_DECISION_QUEUE.md)） | 狀態 |
+|---|---|---|---|---|
+| `TDD-001` | Damage System | `TECHNICAL_ARCHITECTURE.md` §3 批次 B（`DEC-66`：`DamageRequest`/`DamageResult` 欄位與可插拔管線） | `Q-P0-01`（DEF 適用魔傷、最低傷、抗性上下限、穿透與乘區、取整邊界）、`Q-P0-02`（`DEC-44` 暴擊殘留與敵方暴擊） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) |
+| `TDD-002` | Damage Source | `TECHNICAL_ARCHITECTURE.md` §3 批次 B（`DEC-66`：`sourceCategory` 枚舉與獨立 `LifePaymentRequest` 通道） | `Q-P0-05`（`sg_cloak` 與零傷／全盾統計邊界）、`Q-P0-06`（反傷防禦規則） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) |
+| `TDD-003` | HP & Shield System | `TECHNICAL_ARCHITECTURE.md` §3 批次 B（`DEC-66`：具名護盾池帳本 `ShieldEntry`、角鬥場暫停、`DEC-47` 移除超量轉盾） | `Q-P0-03`（招架 vs 夢境、多具名盾吸收序、`boundary` vs 樹人鎖血、命債致死交互）、`Q-P0-07`（`LI-06` `battleStartShield`/`regenPerRound`） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) |
+| `TDD-004` | Target System | `TECHNICAL_ARCHITECTURE.md` §3 批次 D（`DEC-64`, `DEC-65`：`TargetSpec` 與角鬥場作用域隔離） | `Q-P0-08`（目標提前死亡重選標／多段中止規則、角鬥場跨場 Boss 階段與召喚互動） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) |
+| `TDD-005` | Enemy System | `TECHNICAL_ARCHITECTURE.md` §3 批次 D（`DEC-64`, `DEC-65`：敵人 `templateId`/`instanceId` 統一表與入戰鎖定契約） | `Q-P0-08`（多敵死亡與跨場規則）、`Q-P2-03`（`BAL-40`～`42` 敵屬性與 1～4 人威脅預算曲線） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) & `PENDING_VALIDATION` (`P2`) |
+| `TDD-006` | Aggro System | `TECHNICAL_ARCHITECTURE.md` §3 批次 D（`DEC-65`：獨立仇恨表與一般選標 vs 特殊選標分離） | `Q-P0-08`（仇恨生成與衰減公式 `BAL-30`/`31`、聖騎 130%/×3 與樹精 150%/狼 50%/邀戰 +50% 合成方式） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) |
+| `TDD-007` | Status System | `TECHNICAL_ARCHITECTURE.md` §3 批次 C（`DEC-65`, `DEC-67`：四層生命週期標籤、三計時軌、互斥群組、煉金淨化白名單） | `Q-P0-05`（固定全局結算點 7 階段排序）、`Q-P0-07`（`DEC-17` 互斥覆蓋策略、一般 DOT 疊加、探索衰減量） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) |
+| `TDD-008` | Lifesteal System | `TECHNICAL_ARCHITECTURE.md` §3 批次 B.4（`DEC-13`, `DEC-47`, `DEC-66`：依 `isPrimaryTarget && hpDamage` 進統一治療管線） | `Q-P0-08`（多段累計取整與無效／不可指定目標判定） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) |
+| `TDD-009` | Reaction System | `TECHNICAL_ARCHITECTURE.md` §3 批次 C.5（`DEC-67`：Action/Effect/Event/Reaction 分層、`ReactionChainContext` 與四層防護架構） | `Q-P0-05`（全局反擊排序）、`Q-P0-06`（FIFO/LIFO、死亡後反應存續、四層硬性上限不截斷多敵燕返） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) |
+| `TDD-010` | Equipment System | `TECHNICAL_ARCHITECTURE.md` §3 批次 E（`DEC-64`, `DEC-69`：`equip:` 命名空間、技能欄位 CD 繼承、互斥阻擋、換裝防刷血） | `Q-P1-01`（固定槽位數、`DC-04` 47 件槽位表、智／卜重複裝去留、`LI-07` 舊欄位）、`Q-P2-03`（`BAL-38` 隨機詞條與掉落） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P1`) |
+| `TDD-011` | Enemy AI | `TECHNICAL_ARCHITECTURE.md` §3 批次 D.3（`DEC-65`：`EnemyAIStrategy` 與公開行動預告 `publicPreview` 契約） | `Q-P0-08`（選標與跨場規則）、`Q-P2-03`（`BAL-40`～`42` 普怪權重與 Boss 階段參數） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) & `PENDING_VALIDATION` (`P2`) |
+| `TDD-012` | Reforge System | 重鑄與附魔系統已依 `DEC-27` 暫時移除（本階段維持移除，不恢復） | 無 | `REMOVED` |
+| `TDD-013` | Event & Dungeon System | `TECHNICAL_ARCHITECTURE.md` §3 批次 E.4（`DEC-68`, `DEC-69`：`FloorPlan` 預規劃、`pendingForks` 選擇前鎖定、`EventStateMachine`） | `Q-P1-05`（死亡房主代理、`LI-10` 探索陷阱保留、背包滿格）、`Q-P2-03`（`BAL-43`～`47`）、`Q-P3-02`（`BAL-48`～`49` 首篇內容） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P1`) |
+| `TDD-014` | CTB & AP System | `TECHNICAL_ARCHITECTURE.md` §3 批次 C.2～C.3（`DEC-45`, `DEC-46`, `DEC-67`：可序列化 CTB、相對進度公式、六大行動隔離、角鬥場子時間軸） | `Q-P0-04`（固定 Tie-break、多開場優先排序、道具／換裝確切 AP、額外行動邊界）、`Q-P2-01`（`BAL-03` SPD 上下限模擬） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) & `PENDING_VALIDATION` (`P2`) |
+| `TDD-015` | Summon System | `TECHNICAL_ARCHITECTURE.md` §3 批次 D.3（`DEC-38`, `DEC-55`, `DEC-64`：獨立 `instanceId`/CTB、屬性快照、主人死與戰後全清） | `Q-P0-08`（角鬥場跨場互動與仇恨合成）、`Q-P2-02`（德魯伊 3 狼獨立 CTB 平衡模擬） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P0`) & `PENDING_VALIDATION` (`P2`) |
+| `TDD-016` | Multiplayer & Control | `TECHNICAL_ARCHITECTURE.md` §3 批次 F.2～F.4（`DEC-70`：`controlToken` 雜湊、`controlVersion`、雙通道 Envelope、房間單寫者佇列） | `Q-P1-05`（死亡房主平票與跳過敘事代理、離線自動普攻逾時、營地替換資源）、`Q-P1-06`（並發領取回饋） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P1`) |
+| `TDD-017` | Persistence & Recovery | `TECHNICAL_ARCHITECTURE.md` §3 批次 F.4～F.5（`DEC-65`, `DEC-70`, `DEC-71`：V2 六組概念表、7 天 TTL、樂觀鎖、無副作用純重演） | `Q-P1-06`（`DC-12` 戰中同步寫入 vs 非同步批次、重演 Hash 分歧回退策略） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P1`) |
+| `TDD-018` | Cloud Content Versioning | `TECHNICAL_ARCHITECTURE.md` §3 批次 F.6（`DEC-71`：`contentVersion` 開局鎖定、舊素材保留、純佔位符插值、Studio 資料沙箱） | `Q-P1-06`（`DC-11` 後端核心引擎升級與 7 天舊冒險相容策略） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P1`) |
+| `TDD-019` | RNG & Determinism | `TECHNICAL_ARCHITECTURE.md` §3 批次 C.6（`DEC-68`：可序列化 32-bit PRNG、穩定呼叫序、19 項卜者白名單註冊表） | `Q-P1-03`（`DC-24` 智者三態逆位區間分配、多卜者同觀測順序與空間不足轉移） | `TECHNICAL_CONFIRMED` 介面 / `PENDING_USER_CONFIRMATION` (`P1`) |
+| `TDD-020` | Tech Stack & Schema | `TECHNICAL_ARCHITECTURE.md` §1 & §3 批次 A/F（`DEC-63`, `DEC-64`, `DEC-65`, `DEC-71`, `DEC-72`：使用者確認技術棧、模組拓樸、ID 命名空間、JSDoc/JSON Schema/`node:test`、Supabase V2 概念表） | 技術選型核心已確認；細節受 `Q-P0-01`（取整）、`Q-P1-01`（裝備槽位鍵）、`Q-P1-06`（同步寫入與版本相容）聯動 | **`CONFIRMED` 技術棧 / `TECHNICAL_CONFIRMED` 契約**（`NOT_IMPLEMENTED`） |
