@@ -1,9 +1,19 @@
 # 吟遊詩人 (`bard`) — 職業專屬裝備（3 件）
 
-> 依 Phase 0.5 原則，以 V1 正式程式實際行為為準；已移除裝備腐蝕（DEC-12）。
+> **規格狀態**：`CONFIRMED`（`DEC-47`, `DEC-51` / 實作狀態：`NOT_IMPLEMENTED`）  
+> 固定部位映射依 `DEC-30` 與 `TDD-010`（專屬與通用裝備共用欄位）；已移除裝備腐蝕（`DEC-12`）。
 
-| 裝備 ID | 名稱 | 槽位 | 新版確認行為 | 唯一 | 狀態 | 圖示 |
-|---|---|---|---|---|---|---|
-| `b_harp` | 精靈木豎琴 | `CLASS_EXCLUSIVE` | 每件使 `b_heal` 治療 `+10%`（加算）。歷史 2 技 20% 減傷文案未實作不恢復 | 否 | `CONFIRMED` | `public/assets/equipment/exclusive/精靈木豎琴.webp` |
-| `b_robe` | 祝福絲綢袍 | `CLASS_EXCLUSIVE` | `bonusHp: 10`；每回合初自動治療隊伍最低血量友軍 `floor(p.maxHp * 0.05)` | 否 | `CONFIRMED` | `public/assets/equipment/exclusive/祝福絲綢袍.webp` |
-| `b_violin` | 妖精木提琴 | `CLASS_EXCLUSIVE` | `bonusAtk: 10`（魔法）；替換 1、2 技為 `b_nocturne` 與 `b_frenzy` | `unique: true` | `CONFIRMED` | `public/assets/equipment/exclusive/妖精木提琴.webp` |
+## 1. 專屬裝備規格表
+| 裝備 ID | 名稱 | 新版確認行為 | 狀態 | 圖示 |
+|---|---|---|---|---|
+| `b_harp` | 精靈木豎琴 | 治癒頌歌（`b_heal`）治療量 `+10%`；走音率由 `20%` 降至 `10%`；**不可疊加**；**不提供任何超量治療轉盾**（`DEC-47`）。 | `CONFIRMED` | `public/assets/equipment/exclusive/精靈木豎琴.webp` |
+| `b_robe` | 祝福絲綢袍 | `HP +10`；每個**全局回合結算點**，治療生命比例最低的存活隊友（**包含自身**），治療量為吟遊詩人最大生命 `5%`；不消耗 AP；**不可疊加**；**超量治療直接捨棄**（`DEC-47`）。 | `CONFIRMED` | `public/assets/equipment/exclusive/祝福絲綢袍.webp` |
+| `b_violin` | 妖精木提琴 | 魔攻 **`+5`**（自 V1 `+10` 調整）；**移除開場優先能力**；保留 `b_revive`；`b_heal` 替換為 `b_nocturne`（催眠夜曲）、`b_buff` 替換為 `b_frenzy`（狂亂殺戮曲）。 | `CONFIRMED` | `public/assets/equipment/exclusive/妖精木提琴.webp` |
+
+## 2. 裝備互斥與戰中換裝限制（`CONFIRMED`）
+- **共用武器欄位互斥**：`b_harp`（精靈木豎琴）與 `b_violin`（妖精木提琴）**共用武器欄位，不可同時裝備**。
+- **戰中切換與欄位冷卻繼承**：
+  - 允許戰鬥中消耗標準主動技能 AP 切換兩件樂器（每次限 1 部位）。
+  - 主動技能冷卻**依技能欄位繼承**（`b_heal` ↔ `b_nocturne` 共用 1 技槽 CD；`b_buff` ↔ `b_frenzy` 共用 2 技槽 CD），**嚴禁重新刷新冷卻**。
+  - 戰鬥中由提琴切回豎琴或卸除提琴，**不得重新取得開場優先**。
+  - 戰中換裝不得取消已存在之狂亂反噬獨立生命代價記錄，且變更 `b_robe`（`HP +10`）不得刷血。

@@ -1,6 +1,6 @@
 # Dungeon Abyss 2.0 — 專案索引 (`PROJECT_INDEX.md`)
 
-> **目前階段**：`Phase 1F — Design Documentation & Role Compatibility Audit Completed, Awaiting User Decisions`（Phase 1A～1E 設計整合與 15 職業相容性稽核完成，等待使用者逐項討論定案）。  
+> **目前階段**：`Phase 1F.1 — Core Combat Decisions & First Five Role Designs Consolidated`（核心戰鬥系統決策與第一批 5 個職業新版設計封存完成：`5 / 15`；下一個預計討論職業為織夢術士）。  
 > **實作狀態**：`NOT_IMPLEMENTED`（尚未開始任何正式核心引擎、職業模組、前端、GUI、測試程式或資料庫實作）。
 
 ---
@@ -34,10 +34,10 @@
 - [docs/HANDOFF.md](HANDOFF.md) — **當前進度交接、未確認議題與下輪討論順序**
 - [docs/GDD.md](GDD.md) — 遊戲設計文件（Phase 1A～1E 完整遊戲主循環與系統規格）
 - [docs/TDD.md](TDD.md) — 技術架構、共通戰鬥／持久化契約與 `Pending Technical Design Decisions`（`TDD-001` ～ `TDD-020`）
-- [docs/DECISIONS.md](DECISIONS.md) — 完整決策紀錄（`DEC-01` ～ `DEC-43`）
-- [docs/ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) — **全部 15 個職業之 Phase 1 相容性稽核報告**
-- [docs/DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md) — 跨系統設計矛盾與 V1 程式碼／文件差異清單（`DC-01` ～ `DC-17`）
-- [docs/LOGIC_ISSUES.md](LOGIC_ISSUES.md) — 尚待確認之實際遊戲邏輯議題（`LI-01` ～ `LI-12`）
+- [docs/DECISIONS.md](DECISIONS.md) — 完整決策紀錄（`DEC-01` ～ `DEC-52`）
+- [docs/ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) — **全部 15 個職業之 Phase 1F.1 相容性稽核與 14 項跨職交互矩陣**
+- [docs/DESIGN_CONFLICTS.md](DESIGN_CONFLICTS.md) — 跨系統設計矛盾與公式核對差異清單（`DC-01` ～ `DC-23`）
+- [docs/LOGIC_ISSUES.md](LOGIC_ISSUES.md) — 尚待確認之實際遊戲邏輯議題（`LI-01` ～ `LI-17`，`LI-03`/`LI-11` 已解決）
 - [docs/BALANCE_PENDING.md](BALANCE_PENDING.md) — 9 批次待定數值、公式與平衡清單（`BAL-01` ～ `BAL-49`）
 - [docs/PHASE_1_ACCEPTANCE.md](PHASE_1_ACCEPTANCE.md) — Phase 1 最終驗收項目清單
 - [docs/TEST_PLAN.md](TEST_PLAN.md) — 新版測試與驗收策略規格（無實作碼）
@@ -57,20 +57,20 @@
 
 ## 3. 15 職業規格目錄索引
 
-| 職業 | Module ID | 規格入口 | 隊長技狀態 |
-|---|---|---|---|
-| 戰士 | `warrior` | [docs/roles/warrior/overview.md](roles/warrior/overview.md) | `REMOVED` |
-| 法師 | `mage` | [docs/roles/mage/overview.md](roles/mage/overview.md) | `REMOVED` |
-| 弓箭手 | `archer` | [docs/roles/archer/overview.md](roles/archer/overview.md) | `REMOVED` |
-| 刺客 | `assassin` | [docs/roles/assassin/overview.md](roles/assassin/overview.md) | `REMOVED` |
-| 吟遊詩人 | `bard` | [docs/roles/bard/overview.md](roles/bard/overview.md) | `REMOVED` |
-| 鍊金術士 | `alchemist` | [docs/roles/alchemist/overview.md](roles/alchemist/overview.md) | `REMOVED` |
-| 德魯伊 | `druid` | [docs/roles/druid/overview.md](roles/druid/overview.md) | `REMOVED` |
-| 聖騎士 | `paladin` | [docs/roles/paladin/overview.md](roles/paladin/overview.md) | `REMOVED` |
-| 角鬥士 | `gladiator` | [docs/roles/gladiator/overview.md](roles/gladiator/overview.md) | `REMOVED` |
-| 觀星者 | `stargazer` | [docs/roles/stargazer/overview.md](roles/stargazer/overview.md) | `REMOVED` |
-| 織夢術士 | `dreamweaver` | [docs/roles/dreamweaver/overview.md](roles/dreamweaver/overview.md) | `REMOVED` |
-| 武士 | `samurai` | [docs/roles/samurai/overview.md](roles/samurai/overview.md) | `REMOVED` |
-| 智者 | `sage` | [docs/roles/sage/overview.md](roles/sage/overview.md) | `REMOVED` |
-| 卜者 | `augur` | [docs/roles/augur/overview.md](roles/augur/overview.md) | `REMOVED` |
-| 陰陽師 | `onmyoji` | [docs/roles/onmyoji/overview.md](roles/onmyoji/overview.md) | `REMOVED` |
+| 職業 | Module ID | 規格入口 | 新版設計狀態（Phase 1F.1） | 隊長技狀態 |
+|---|---|---|---|---|
+| 戰士 | `warrior` | [docs/roles/warrior/overview.md](roles/warrior/overview.md) | 尚未進入新版討論 | `REMOVED` |
+| 法師 | `mage` | [docs/roles/mage/overview.md](roles/mage/overview.md) | 尚未進入新版討論 | `REMOVED` |
+| 弓箭手 | `archer` | [docs/roles/archer/overview.md](roles/archer/overview.md) | 尚未進入新版討論 | `REMOVED` |
+| **刺客** | `assassin` | [docs/roles/assassin/overview.md](roles/assassin/overview.md) | **主要設計已確認，待驗收**（`DEC-48`） | `REMOVED` |
+| **吟遊詩人** | `bard` | [docs/roles/bard/overview.md](roles/bard/overview.md) | **主要設計已確認，待驗收**（`DEC-51`） | `REMOVED` |
+| 鍊金術士 | `alchemist` | [docs/roles/alchemist/overview.md](roles/alchemist/overview.md) | 尚未進入新版討論 | `REMOVED` |
+| 德魯伊 | `druid` | [docs/roles/druid/overview.md](roles/druid/overview.md) | 尚未進入新版討論 | `REMOVED` |
+| 聖騎士 | `paladin` | [docs/roles/paladin/overview.md](roles/paladin/overview.md) | 尚未進入新版討論 | `REMOVED` |
+| **角鬥士** | `gladiator` | [docs/roles/gladiator/overview.md](roles/gladiator/overview.md) | **主要設計已確認，待驗收**（`DEC-49`） | `REMOVED` |
+| **觀星者** | `stargazer` | [docs/roles/stargazer/overview.md](roles/stargazer/overview.md) | **主要設計已確認，待驗收**（`DEC-52`） | `REMOVED` |
+| 織夢術士 | `dreamweaver` | [docs/roles/dreamweaver/overview.md](roles/dreamweaver/overview.md) | **下一個預計討論職業** | `REMOVED` |
+| **武士** | `samurai` | [docs/roles/samurai/overview.md](roles/samurai/overview.md) | **主要設計已確認，待驗收**（`DEC-50`） | `REMOVED` |
+| 智者 | `sage` | [docs/roles/sage/overview.md](roles/sage/overview.md) | 尚未進入新版討論 | `REMOVED` |
+| 卜者 | `augur` | [docs/roles/augur/overview.md](roles/augur/overview.md) | 尚未進入新版討論 | `REMOVED` |
+| 陰陽師 | `onmyoji` | [docs/roles/onmyoji/overview.md](roles/onmyoji/overview.md) | 尚未進入新版討論 | `REMOVED` |

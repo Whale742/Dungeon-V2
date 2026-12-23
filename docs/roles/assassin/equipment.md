@@ -1,9 +1,16 @@
 # 刺客 (`assassin`) — 職業專屬裝備（3 件）
 
-> 依 Phase 0.5 原則，以 V1 正式程式實際行為為準；已移除裝備腐蝕（DEC-12）。
+> **規格狀態**：`CONFIRMED`（`DEC-48`；`LI-03` 已於 Phase 1F.1 解決 / 實作狀態：`NOT_IMPLEMENTED`）  
+> 固定部位映射依 `DEC-30` 與 `TDD-010`（專屬與通用裝備共用欄位）；已移除裝備腐蝕（`DEC-12`）。
 
-| 裝備 ID | 名稱 | 槽位 | 新版確認行為 | 唯一 | 狀態 | 圖示 |
-|---|---|---|---|---|---|---|
-| `s_blade` | 染毒刺刃 | `CLASS_EXCLUSIVE` | `bonusAtk: -10, bonusCrit: 0.30`（首件 +30% 暴擊不疊加；第 2／3 件提升每回合追擊上限至 3／4） | 否 | `CONFIRMED` | `public/assets/equipment/exclusive/染毒刺刃.webp` |
-| `s_armor` | 暗影皮甲 | `CLASS_EXCLUSIVE` | `bonusHp: -10, bonusAtk: 10`（物理）。歷史 50% 留匿蹤文案未實作不恢復 | 否 | `CONFIRMED` | `public/assets/equipment/exclusive/暗影皮甲.webp` |
-| `s_boots` | 赫米斯之靴 | `CLASS_EXCLUSIVE` | V1 正式程式無任何屬性與被動（歷史追加攻擊文案未實作，不恢復） | 否 | `PENDING_DESIGN`（現行無功能，待確認保留或重設計） | `public/assets/equipment/exclusive/赫米斯之靴.webp` |
+## 1. 專屬裝備規格表
+| 裝備 ID | 名稱 | 新版確認行為 | 狀態 | 圖示 |
+|---|---|---|---|---|
+| `s_blade` | 染毒刺刃 | `ATK -5`；初始中毒機率 `25%`，每次適用攻擊判定後提高 `25` 個百分點，達 `100%` 後重新累計；中毒固定每全局回合造成 `5` 點傷害，持續 `3` 個全局回合，**不可疊加**。（已移除舊版 +30% 暴擊與多把提升追擊上限機制） | `CONFIRMED`（部分計數邊界 `PENDING_DESIGN`） | `public/assets/equipment/exclusive/染毒刺刃.webp` |
+| `s_armor` | 暗影皮甲 | `ATK +5`（已移除舊版 HP 懲罰及暴擊相關效果）；每兩次**正常主動攻擊**，第二次必定取得匿蹤，**取代原本機率判定**；不計入額外行動或被動攻擊；可跨個人回合累計，**不可跨戰鬥累計**。 | `CONFIRMED` | `public/assets/equipment/exclusive/暗影皮甲.webp` |
+| `s_boots` | 赫米斯之靴 | `SPD +5`；完成第三次額外行動後，有獨立 `5%` 機率取得第四次額外行動；不提高前三次額外行動機率；**不得觸發第五次額外行動**。（正式解決原 `LI-03`） | `CONFIRMED`（平衡 `PENDING_VALIDATION`） | `public/assets/equipment/exclusive/赫米斯之靴.webp` |
+
+## 2. 裝備互斥與換裝限制
+- 專屬裝備與通用裝備共用固定部位欄位（具體部位表待 `TDD-010` / `BAL-37` 定案）；三件裝備間目前無明文互斥規則。
+- 戰中換裝消耗相當於標準主動技能的 AP（每次限 1 部位，`DEC-30`）；卸除 `s_armor` 或 `s_blade` 時應清理對應裝備被動與計數（細節待 `TDD-010`）。
+- 變更 `s_boots`（`SPD +5`）時，依 `DEC-45` 保留相對 CTB 行動進度，不重置累積時間。

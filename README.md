@@ -2,7 +2,7 @@
 
 多人合作回合制地下城 RPG **Dungeon Abyss 2.0** 的全新獨立專案。
 
-> **目前開發階段**：**`Phase 1F — Design Documentation & Role Compatibility Audit Completed, Awaiting User Decisions`**（已完成 Phase 1A～1E 文件整合與 15 職業相容性稽核；待使用者逐項拍板矛盾與數值，尚未完成 Phase 1 驗收）  
+> **目前開發階段**：**`Phase 1F.1 — Core Combat Decisions & First Five Role Designs Consolidated`**（已完成核心戰鬥系統規則定案與第一批 5 個職業新版設計封存：`5 / 15`；下一個預計討論職業為**織夢術士 `dreamweaver`**；尚未完成 Phase 1 驗收）  
 > **實作狀態**：`NOT_IMPLEMENTED` — 本專案尚未開始任何正式核心引擎、職業程式碼、網頁前端、GUI、動畫播放器、正式測試程式或資料庫實作，不具可遊玩狀態。
 
 ---
@@ -26,8 +26,9 @@
 
 ---
 
-## 3. Phase 1F 文件整合與稽核成果
+## 3. Phase 1F & Phase 1F.1 文件整合、稽核與第一批五職業封存成果
 
-- **完整設計整合**：[docs/GDD.md](docs/GDD.md)、[docs/TDD.md](docs/TDD.md)（`TDD-001` ～ `TDD-020`）、[docs/DECISIONS.md](docs/DECISIONS.md)（`DEC-01` ～ `DEC-43`）、[docs/LOGIC_ISSUES.md](docs/LOGIC_ISSUES.md)（`LI-01` ～ `LI-12`）。
-- **15 職業相容性稽核與待辦**：[docs/ROLE_COMPATIBILITY.md](docs/ROLE_COMPATIBILITY.md)、[docs/DESIGN_CONFLICTS.md](docs/DESIGN_CONFLICTS.md)（`DC-01` ～ `DC-17`）、[docs/BALANCE_PENDING.md](docs/BALANCE_PENDING.md)（`BAL-01` ～ `BAL-49`）、[docs/TEST_PLAN.md](docs/TEST_PLAN.md)、[docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md)、[docs/HANDOFF.md](docs/HANDOFF.md)。
-- **下一階段方向（等待使用者決策）**：依 [docs/HANDOFF.md](docs/HANDOFF.md) 建議順序逐批討論 `DC-01` ～ `DC-17`、`LI-01` ～ `LI-12`、`BAL-01` ～ `BAL-49` 與 `TDD-001` ～ `TDD-020`，完成 [docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md) 驗收後始得進入 Phase 2。
+- **完整設計整合**：[docs/GDD.md](docs/GDD.md)、[docs/TDD.md](docs/TDD.md)（`TDD-001` ～ `TDD-020`，`TDD-012` 已移除）、[docs/DECISIONS.md](docs/DECISIONS.md)（`DEC-01` ～ `DEC-52`）、[docs/LOGIC_ISSUES.md](docs/LOGIC_ISSUES.md)（`LI-01` ～ `LI-17`，其中 `LI-03`、`LI-11` 已解決）。
+- **Phase 1F.1 核心戰鬥決策與第一批五職業（`5 / 15`）**：正式定案移除通用雙爆（`DEC-44`）、SPD／CTB／AP 延遲與雙軌回合（`DEC-45`）、基礎 AP 3 與個人回合冷卻（`DEC-46`）、全面移除超量治療轉盾（`DEC-47`），以及**刺客、角鬥士、武士、吟遊詩人、觀星者**五個職業之新版規格（`DEC-48` ～ `DEC-52`，狀態皆為 `CONFIRMED / PENDING_VALIDATION / NOT_IMPLEMENTED`）。
+- **15 職業相容性稽核與標準化驗證矩陣**：[docs/ROLE_COMPATIBILITY.md](docs/ROLE_COMPATIBILITY.md)（含 14 項跨職業相容稽核）、[docs/DESIGN_CONFLICTS.md](docs/DESIGN_CONFLICTS.md)（`DC-01` ～ `DC-23`）、[docs/BALANCE_PENDING.md](docs/BALANCE_PENDING.md)（`BAL-01` ～ `BAL-49` 與理論基準）、[docs/TEST_PLAN.md](docs/TEST_PLAN.md)（含標準化數值驗收矩陣）、[docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md)、[docs/HANDOFF.md](docs/HANDOFF.md)。
+- **下一階段方向（等待使用者驗收與後續討論）**：下一個預計討論職業為**織夢術士（`dreamweaver`）**，其後依序完成智者、卜者及其餘尚未定案職業之新版設計，並於全 15 職業定案後進行模擬驗收與 [docs/PHASE_1_ACCEPTANCE.md](docs/PHASE_1_ACCEPTANCE.md) 結案，始得進入 Phase 2。

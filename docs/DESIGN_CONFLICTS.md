@@ -1,6 +1,6 @@
 # Dungeon Abyss 2.0 — 跨系統與職業規格矛盾清單 (`DESIGN_CONFLICTS.md`)
 
-> **文件狀態**：`Phase 1F — Awaiting User Decisions`（所有項目皆標記為待討論，**未自行裁決任何矛盾**）。  
+> **文件狀態**：`Phase 1F.1 — Core Combat Decisions & First Five Role Designs Consolidated`（已回填本階段解決之衝突並保留原始追溯，新增跨系統與公式核對矛盾，**未自行裁決任何未確認矛盾**）。  
 > **實作狀態**：`NOT_IMPLEMENTED`  
 > **分類說明**：本文件集中追蹤 (1) 阻礙核心規格定案之跨系統矛盾、(2) 影響多職業的共通相容矛盾、(3) 稽核發現之 V1 正式碼與 Phase 0.5 文件數值差異。個別職業細部項目詳見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md)。
 
@@ -16,7 +16,8 @@
   - 改為 CTB 獨立回合後，若直接套用「全局回合結束到期」，慢速角色施放 1 回合增益／護盾／減益／架刀／蹲伏會因該全局回合將結束而直接浪費；且 `onm_detonate`（原 Priority `-1`）與延遲符咒老化（原 Priority `0`）、`aug_bind`（原 Priority `1`）、`sg_clock`（原統一冷卻後延遲結算）失去原有同步屏障。
 - **影響職業**：全部 15 個職業（尤其 `warrior`、`archer`、`assassin`、`bard`、`paladin`、`gladiator`、`stargazer`、`dreamweaver`、`samurai`、`sage`、`augur`、`onmyoji`）。
 - **推薦處理方向**：確立「狀態計時綁定三原則」— (1) DOT／HOT／仇恨衰減綁定 **Global Round**；(2) 單回合個人狀態（蹲伏、架刀、護盾保護、增益、控場、取樣）綁定 **施法者下次 Personal Turn** 或 **目標下次 Personal Turn**；(3) `sg_clock` 改為即時結算並排除自身重置，`onm` 符咒老化改於目標敵人 Personal Turn 初執行。
-- **狀態**：`DESIGN_CONFLICT` / 需使用者確認。
+- **Phase 1F.1 進度更新**：核心雙軌回合與計時規則已定案（`DEC-45`：一般 BUFF／DEBUFF 採完整全局虛擬時間、DOT／HOT 於固定全局結算點、硬控消耗目標個人回合且冷卻照推），且第一批 5 職（刺客、角鬥士、武士、吟遊詩人、觀星者）含 `sg_clock` 即時結算與禁自刷均已完成定案（`DEC-48`～`DEC-52`）；**其餘 10 職（含 `onm` 符咒老化、`aug_bind`、戰士／聖騎士／織夢／智者等）仍維持待討論**。
+- **狀態**：`PARTIALLY_RESOLVED`（核心規則與第 1 批 5 職 `CONFIRMED`，其餘 10 職 `PENDING_DESIGN`）。
 
 ### `DC-02`：AP 單回合多行動 vs 職業原「每回合 1 行動」核心循環
 - **涉及規則**：`DEC-33`（普攻 1 AP、主動技獨立 AP、每個人回合同主動技限 1 次） vs 職業原 1 行動／回合設計。
@@ -24,14 +25,16 @@
 - **矛盾內容**：
   - 若基礎 AP 足以在單一 Personal Turn 同時施放 `basic` ＋ 主動技（或兩招主動技），智者可能在同回合完成「假設＋求解」直接爆方程、重弩弓箭手同回合裝填＋齊射跳過蹲伏風險、陰陽師同回合疊符＋引爆。
 - **推薦處理方向**：在第一／三批數值討論時，透過「基礎 AP 與主動技能 AP 成本」搭配明確的職業週期規則（如智者每個 Personal Turn 鎖定為單一階段，不於同回合跨階求解）。
-- **狀態**：`DESIGN_CONFLICT` / 需使用者確認。
+- **Phase 1F.1 進度更新**：基礎 `AP = 3`、普攻 `1 AP` 限 1 次、同主動技限 1 次與個人回合冷卻規則已定案（`DEC-46`），並確立第 1 批 5 職全部技能 AP 成本（`DEC-48`～`DEC-52`）；智者 2 回合假設→求解、弓箭手重弩裝填→齊射、戰士／鍊金／陰陽師 0 CD 技待後續職業討論定案。
+- **狀態**：`PARTIALLY_RESOLVED`（共通 AP 規則與第 1 批 5 職 `CONFIRMED`，其餘 10 職 `PENDING_DESIGN`）。
 
 ### `DC-03`：固定扣除 `DEF` 公式 vs 多段低基傷／全體均分傷害技能
 - **涉及規則**：`DEC-34`（防禦採固定扣除 `DEF`，再算抗性） vs V1 百分比防禦 `DEF / (DEF + 50)`（`stats.js:50-55`）。
 - **原始證據**：`role-mechanics.js:894-919`（`samurai` `sa_tsubame` 4～8+ 段，每段基礎僅 `2`～`10`）、`Room.js:6119-6178`（`archer` `a_rain` 10 箭 × `0.5P`）、`role-mechanics.js:1081-1088`（`sage` `sge_equation` 先除以存活敵人數再過防禦）。
 - **矛盾內容**：若每段或每份均分傷害皆全額固定扣除敵方 `DEF`，面對 `DEF >= 8` 的敵人時，武士燕返、弓箭手箭雨與智者多敵方程將大幅歸零或縮水至最低傷害，實質摧毀這三個職業的核心輸出循環。
 - **推薦處理方向**：於 `TDD-001` / `BAL-09` 明訂「多段與均分傷害的 `DEF` 分攤／穿透／保底機制」（例如多段攻擊按段數分攤 `DEF`，或給予 `sa_tsubame` 穿透防禦特性）。
-- **狀態**：`DESIGN_CONFLICT` / 需使用者確認。
+- **Phase 1F.1 進度更新**：武士 `sa_tsubame` 已正式定案為**每段扣除敵人 `50% DEF` 並保留 V1 物抗穿透**（`DEC-50`，待模擬驗證 `PENDING_VALIDATION`）；弓箭手 `a_rain` 與智者 `sge_equation` 及通用多段扣防規則仍維持 `PENDING_DESIGN`。
+- **狀態**：`PARTIALLY_RESOLVED`（武士 `CONFIRMED / PENDING_VALIDATION`，通用與弓箭手／智者 `PENDING_DESIGN`）。
 
 ### `DC-04`：專屬裝備與通用裝備共用固定部位 ＋ 戰鬥中 AP 換裝
 - **涉及規則**：`DEC-30`（固定武器／防具／飾品部位、共用欄位、戰中 1 AP 換裝） vs V1 3 格 `CLASS_EXCLUSIVE` 可疊裝與無戰中換裝。
@@ -41,7 +44,8 @@
   2. **戰中換裝切技能冷卻漏洞**：戰士 `w_greatsword`、弓箭手 `a_crossbow`、吟遊詩人 `b_violin` 換裝會替換主動技能，若無冷卻共享／保留機制，可透過換裝重置冷卻。
   3. **戰中換裝改 `maxHp` 刷血漏洞**：`dw_loom`（全隊 `+20`）、`sa_haori`（`+20`）、`sa_murasame`（`-15`）、`aug_gilded_box`（`+15`）、`aug_forbidden_tome`（`-10`）等於 V1 `p8RefreshEquipment` 會同步增減 `hp`，戰中反覆拆裝可能刷血或誤傷。
 - **推薦處理方向**：(1) 規劃 47 件專屬裝備部位映射並調整原依賴多件疊加之裝備（如 `s_blade`）；(2) 技能替換型裝備採「技能槽位共享冷卻」或「離場保留原冷卻」；(3) 戰中換裝異動 `maxHp` 時不贈送免費當前 HP（僅於上限下降時向下截斷 `hp = min(hp, maxHp)`）。
-- **狀態**：`DESIGN_CONFLICT` / 需使用者確認。
+- **Phase 1F.1 進度更新**：已定案武士 `sa_murasame`/`sa_haori` 規則直接互斥、吟遊詩人 `b_harp`/`b_violin` 共武器位互斥且戰中切換依**技能欄位繼承 CD**、第 1 批 5 職專屬裝取消疊裝依賴（`DEC-48`～`DEC-52`）；其餘 10 職部位映射、完整 47 件固定部位表與戰中 `maxHp` 防刷血仍維持 `PENDING_DESIGN`。
+- **狀態**：`PARTIALLY_RESOLVED`（第 1 批 5 職互斥與欄位冷卻繼承方向 `CONFIRMED`，全 47 件部位表與其餘 10 職 `PENDING_DESIGN`）。
 
 ---
 
@@ -55,14 +59,15 @@
   2. 須明確切割「戰鬥狀態（死亡清、跨戰預設留）」vs「限定戰鬥護盾／保護（`clearOnBattleEnd: true`）」vs「職業專屬資源（`warriorStacks`、`stealthStacks`、`ammo`、`sageX`、`sageDebt`、`rage`、`augurFateDebts` 各自定義死亡／戰後規則）」。
   3. 鍊金友軍反噬 DOT 若跨戰保留，戰後進非戰鬥遭遇會持續扣血（至 1 HP），大幅增加友軍消耗壓力。
 - **推薦處理方向**：建立四層生命週期標籤（`combat_only_status` / `persistent_status` / `battle_resource` / `adventure_resource`），強制 `paladin_basic` 與 `boundary` 標記 `clearOnBattleEnd: true`。
-- **狀態**：`DESIGN_CONFLICT` / 需使用者確認。
+- **Phase 1F.1 進度更新**：觀星者 `boundary`（宇宙邊界）已正式定案為單次致死鎖 `1 HP`、不可疊加、**不跨戰鬥保留（戰後清除）**（`DEC-52`）；`paladin_basic`、鍊金友軍反噬跨戰存續、刺客匿蹤初始與跨戰規則仍待確認。
+- **狀態**：`PARTIALLY_RESOLVED`（`boundary` 已解決，其餘項目 `PENDING_DESIGN`）。
 
-### `DC-06`：溢出治療預設捨棄 vs 舊版超量治療（Overheal）核心技能
-- **涉及規則**：`DEC-35`（溢出治療預設捨棄，明文設計之特殊效果可轉為護盾）。
+### `DC-06`：溢出治療預設捨棄 vs 舊版超量治療（Overheal）核心技能（**`RESOLVED` — `DEC-47`**）
+- **涉及規則**：`DEC-35`（舊）→ **`DEC-47`（全面移除超量治療轉盾）**。
 - **原始證據**：`Room.js:2209-2260, 6265-6297, 6539-6568, 6035-6073, 2738-2753`、`role-mechanics.js:981-1002`。
-- **矛盾內容**：V1 中 `alchemist` `alc_fate`、`bard` `b_heal`/`b_robe`、`mage` `m_robe`、`augur` `aug_reckon` 均呼叫 `applyHealWithOverheal` 將溢出治療轉為當回合 `tempHp`。須逐一決定哪些技能保留「明文溢出轉護盾（並入護盾池帳本）」，哪些改採「溢出捨棄」。
-- **推薦處理方向**：建議僅保留明確以超量治療為賣點的 `alc_fate` 與 `b_heal` 具「溢出轉 1 全局回合護盾」，其餘（`b_robe`、`m_robe`、`aug_reckon`）改為標準治療（上限 `maxHp`）。
-- **狀態**：`DESIGN_CONFLICT` / 需使用者確認。
+- **原矛盾內容**：V1 中 `alchemist` `alc_fate`、`bard` `b_heal`/`b_robe`、`mage` `m_robe`、`augur` `aug_reckon` 均將溢出治療轉盾，需決定白名單。
+- **正式決議（`DEC-47`）**：V2 **全面移除超量治療自動轉換護盾機制**，治療最多回復至 `maxHp`、溢出直接捨棄，不保留吟遊詩人或專屬裝備例外；保留獨立護盾、角鬥士治療轉鼓舞、卜者清償命債。
+- **狀態**：**`RESOLVED`**（`CONFIRMED` / `NOT_IMPLEMENTED`；吟遊詩人續航與後續鍊金／法師／卜者適配於各自階段驗證）。
 
 ### `DC-07`：召喚物獨立 CTB 與自有仇恨 vs 德魯伊原「共擊＋攔截散射」機制
 - **涉及規則**：`DEC-38`（召喚物獨立 `instanceId`、獨立 CTB、自動行動、自有仇恨、戰後與主人死亡全數消失）。
@@ -71,15 +76,14 @@
 - **推薦處理方向**：全面採用 Phase 1 召喚物模型（獨立 CTB、自有仇恨、主人死亡即清除），並給予小樹精顯著偏高的嘲諷權重（連動 `TDD-006` / `BAL-33`）以保留保護職能。
 - **狀態**：`DESIGN_CONFLICT` / 需使用者確認。
 
-### `DC-08`：高難度個別職業 CTB 結構性衝突（角鬥場／刺客隱身／復活雙暈）
+### `DC-08`：高難度個別職業 CTB 結構性衝突（角鬥場／刺客隱身／復活雙暈）（**`RESOLVED` — `DEC-48`, `DEC-49`, `DEC-51`**）
 - **涉及規則**：`DEC-32`（CTB）、`DEC-40`（復活後 CTB 從 0 累積）。
 - **原始證據**：`role-mechanics.js:448-511`（`gladiator` `g_arena`）、`Room.js:2530-2540, 5815-5817`（`assassin` `isHiddenThisRound`）、`Room.js:6332-6344`（`bard` `b_revive`）。
-- **矛盾內容**：
-  1. **角鬥士 1v1 角鬥場**：CTB 中非決鬥單位的行動條應凍結或跳過？決鬥應持續 1 全局回合還是「角鬥士 1 個人回合＋目標敵人 1 個人回合」？
-  2. **刺客高 SPD 破隱**：若刺客因高 SPD 搶先於隊友出手並立刻破隱，全回合皆無法觸發隊友聯動 `follow_up`。
-  3. **吟遊詩人 `b_revive` 雙重鎖定**：復活角色已從 CTB `0` 重新起跑，若再附帶原版 1 回合暈眩，會被迫等待整整 2 輪行動條才能出手。
-- **推薦處理方向**：詳見 [ROLE_COMPATIBILITY.md](ROLE_COMPATIBILITY.md) 各職業選項（角鬥場採「凍結場外 CTB 之 1v1 子決鬥」、刺客明確化隱身刷新點與追擊條件、復活暈眩檢討是否僅暈施法者或縮短目標限制）。
-- **狀態**：`DESIGN_CONFLICT` / 需使用者確認。
+- **正式決議**：
+  1. **角鬥士 1v1 角鬥場（`DEC-49`）**：採獨立 CTB 子戰鬥，凍結場外所有角色與敵人（保持 CTB/AP/計時），場內雙方保留原進度與剩餘 AP 各完成 1 次個人回合（DEF 與抗性正常生效、一般減傷失效、一般護盾暫停退場恢復）。
+  2. **刺客高 SPD 破隱（`DEC-48`）**：移除舊版隊友追擊與回合初破隱結構，改為匿蹤上限 5（受適用攻消耗 1 層免傷）＋持匿蹤 25% 額外行動遞減連擊。
+  3. **吟遊詩人 `b_revive` 雙重鎖定（`DEC-51`）**：改為每場最多一次，僅吟遊詩人跳過下一個個人回合，復活目標不再承受暈眩且 CTB 從 0 開始累積。
+- **狀態**：**`RESOLVED`**（`CONFIRMED` / `PENDING_VALIDATION` / `NOT_IMPLEMENTED`）。
 
 ---
 
@@ -101,7 +105,20 @@
 
 | 編號 | 職業／項目 | V1 正式程式碼證據 | Phase 0.5 文件記載 | 建議方案 |
 |---|---|---|---|---|
-| `DC-14` (`BRD-07`) | `bard` / `b_frenzy` 傷害公式 | `archive/v1/role-logic/stats.js:74`：`7 + 2 * M`（初始 M=19 → 45） | `docs/roles/bard/skills.md:28`：`Math.round(11 + M)`（初始 M=19 → 30） | 建議依 `DEC-03` 採 V1 程式 `Math.round(7 + 2 * M)`，待確認 |
+| `DC-14` (`BRD-07`) | `bard` / `b_frenzy` 傷害公式 | `archive/v1/role-logic/stats.js:74`：`7 + 2 * M` | `docs/roles/bard/skills.md:28`（舊）：`Math.round(11 + M)` | **`RESOLVED`（`DEC-51` 正式確認採 `7 + 2M`，已同步至 `bard/skills.md`）** |
 | `DC-15` (`ONM-01`) | `onmyoji` / `onm_talisman` 傷害公式 | `archive/v1/role-logic/stats.js:78` & `role-config.js:50`：`2 + 1.5 * M` | `docs/roles/onmyoji/skills.md:11`：`Math.round(8 + M)` | 建議依 `DEC-03` 採 V1 程式 `Math.round(2 + 1.5 * M)`，待確認 |
 | `DC-16` (`ONM-02`) | `onmyoji` / `onm_detonate` 冷卻回合 | `archive/v1/role-logic/role-config.js:51`：CD `2` | `docs/roles/onmyoji/skills.md:19`：CD `1` | 建議依 `DEC-03` 採 V1 程式 CD `2`，待確認 |
 | `DC-17` (`ONM-03`) | `onmyoji` / 三件專屬裝備屬性與唯一性 | `archive/v1/role-logic/role-config.js:77-79`：`onm_brush` (`+5 ATK, unique: true`)、`onm_kariginu` (`+20 HP, unique: true`)、`onm_mirror` (`unique: true`) | `docs/roles/onmyoji/equipment.md:7-9`：漏列 `+5 ATK` / `+20 HP` 且標為非唯一 | 建議依 `DEC-03` 補回 V1 屬性與 `unique: true`，待確認 |
+
+---
+
+## 五、Phase 1F.1 新增跨系統相容性與公式核對矛盾（`PENDING_DESIGN`）
+
+| 編號 | 涉及職業／系統 | 矛盾／待確認內容 | 狀態 |
+|---|---|---|---|
+| `DC-18` | `samurai` / `sa_tsubame` 燕返有殘心段傷害公式核對 | V1 `archive/v1/role-logic/role-mechanics.js:904` 為加算 `B + R`（`round(1+0.08P) + round(4+0.30P)`，初始 `P=13` 時 `2 + 8 = 10`）；先前聊天整理曾將有殘心段傷害簡寫為 `8`（等同以 `R` 取代 `B`）。依規則保留證據待使用者最終確認，不得擅自修改公式。 | `PENDING_DESIGN` |
+| `DC-19` | `bard` (`b_buff`) ＋ `stargazer` (`sg_clock`) 連環拉條與冷卻重置 | `DEC-51`/`DEC-52` 完整允許 `sg_clock` 縮短及重置 `b_buff`，在高運氣或 `sg_watch` 構築下可能造成連續行動壓縮敵方正常行動機會，須透過壓力模擬驗證是否需後續調參。 | `PENDING_VALIDATION` |
+| `DC-20` | 特殊生命保護與免傷疊加優先順序（`boundary` / 匿蹤 / 招架 / `bloodsong` / 狂亂反噬 / 夢境轉換） | 多種保護機制（觀星者宇宙邊界、刺客匿蹤免傷、武士狂刀招架、角鬥士血池、德魯伊樹人鎖血）與獨立生命消耗（狂亂反噬、卜者命債）同時存在時，尚缺統一的結算先後排序契約（`TDD-003`）。 | `PENDING_DESIGN` |
+| `DC-21` | `sg_cloak` 有效傷害段數邊界與多全局結算效果排序 | (1) `sg_cloak` 對零傷害、全盾吸收、`N = 0` 觸發、目標死亡與段數並列之認定規則未定案（建議排除無實際血損事件，待確認）；(2) 全局回合結算點同時觸發 `b_robe`、武士反擊、`sg_cloak`、DOT／HOT 與狂亂反噬時，尚缺統一優先順序（`TDD-007`）。 | `PENDING_DESIGN` |
+| `DC-22` | 通用暴擊移除（`DEC-44`）後既有 TDD／敵方暴擊與未重製 10 職殘留條文同步 | `DEC-44` 移除通用雙爆，但既有多段獨立暴擊描述（`TDD-001`）、敵方暴擊定義與其餘 10 職（如弓箭手、法師等）之暴擊相關假設尚未同步重審，不得自行擴大移除範圍或重建新暴擊公式。 | `PENDING_DESIGN` |
+| `DC-23` | 卜者機率干涉、織夢術士夢境轉換、智者階段與第 1 批 5 職之跨職邊界 | 保留待第二批起討論：(1) 卜者是否可干涉刺客匿蹤／額外行動、觀星者天體／時計、武士獨立狂刀、詩人走音／催眠；(2) 織夢夢境轉換與狂亂反噬／角鬥士負面免疫之邊界；(3) 智者方程與過載躍遷／凱旋之邊界。 | `PENDING_DESIGN` |

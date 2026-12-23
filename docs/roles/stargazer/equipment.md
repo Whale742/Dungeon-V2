@@ -1,7 +1,15 @@
 # 觀星者 (`stargazer`) — 職業專屬裝備（3 件）
 
-| 裝備 ID | 名稱 | 槽位 | 新版確認行為 | 唯一 | 狀態 | 圖示 |
-|---|---|---|---|---|---|---|
-| `sg_cloak` | 流浪占星師的斗篷 | `CLASS_EXCLUSIVE` | 菁英／Boss 敵人實例（`instanceId`）行動後，統計本回合玩家端對該實例的有效傷害段數 `N`，追加 `10 + N` 魔法傷害（每回合每觀星者限 1 次；角鬥場外略過） | 否（每回合限 1 次） | `CONFIRMED` | `public/assets/equipment/exclusive/流浪占星師的斗篷.webp` |
-| `sg_watch` | 赫密斯的星盤懷錶 | `CLASS_EXCLUSIVE` | `sg_clock` 機率改為 50% / 25% / 25% / 0% | 否（boolean） | `CONFIRMED` | `public/assets/equipment/exclusive/赫密斯的星盤懷錶.webp` |
-| `sg_eye` | 克卜勒的深空天眼 | `CLASS_EXCLUSIVE` | `sg_observe` 移除星座改為 4×25% 強化版 | `unique: true` | `CONFIRMED` | `public/assets/equipment/exclusive/克卜勒的深空天眼.webp` |
+> **規格狀態**：`CONFIRMED`（`DEC-52` / 平衡待驗收：`PENDING_VALIDATION` / 實作狀態：`NOT_IMPLEMENTED`）  
+> 固定部位映射依 `DEC-30` 與 `TDD-010`（專屬與通用裝備共用欄位）；已移除裝備腐蝕（`DEC-12`）。
+
+## 1. 專屬裝備規格表
+| 裝備 ID | 名稱 | 新版確認行為 | 狀態 | 圖示 |
+|---|---|---|---|---|
+| `sg_cloak` | 流浪占星師的斗篷 | 被動「星塵回響」：每個**全局回合結算一次**（不要求敵人當回合已行動），僅適用於**菁英與 Boss**；若存在多名適用敵人，選擇有效傷害段數 `N` 最高的一名，造成 `D = 10 + 25N / (N + 10)` 魔法傷害（理論上限趨近 `35`）。`N` 由核心引擎直接統計（計入主動攻擊、多段攻擊、額外行動、追擊、召喚物攻擊；排除 DOT、反傷與星塵回響本身），**嚴禁**從視覺演出、動畫命中或 UI 紀錄推算。 | `CONFIRMED`（零傷／全盾／`N=0`／死亡與並列邊界 `PENDING_DESIGN`） | `public/assets/equipment/exclusive/流浪占星師的斗篷.webp` |
+| `sg_watch` | 赫密斯的星盤懷錶 | 完整保留原版特殊機率：軌道微調 `50%`、超新星重啟 `25%`、過載躍遷 `25%`、星軌虛耗 `0%`。不增加其他屬性，不修改 `sg_clock` AP、CD 或自身 2 技干涉限制。 | `CONFIRMED` | `public/assets/equipment/exclusive/赫密斯的星盤懷錶.webp` |
+| `sg_eye` | 克卜勒的深空天眼 | 移除星座，其餘四種天體各 `25%`：<br>• **星球**：`2 + 3M` 魔法傷害 + `30%` 暈眩。<br>• **星系**：全隊 `ATK_base` 增加 `min(15, round(0.75A))`（上限 `+15`，完整 1 全局回合）。<br>• **黑洞**：`2.5M` 真實傷害，**不再傷害隊友**。<br>• **宇宙邊界**：選 2 名尚未具有邊界的最低生命存活隊友各獲 1 次生命保護（不可疊加；目標不足 2 名時不得對同一角色重複施加）。 | `CONFIRMED` | `public/assets/equipment/exclusive/克卜勒的深空天眼.webp` |
+
+## 2. 裝備互斥與換裝限制
+- 專屬裝備與通用裝備共用固定部位欄位（具體部位表待 `TDD-010` / `BAL-37` 定案）；三件專屬裝備間無明文互斥規則。
+- 戰中換裝消耗相當於標準主動技能的 AP（每次限 1 部位）；戰中更換 `sg_cloak`、`sg_watch` 或 `sg_eye` 後的段數追蹤與即刻生效邊界列入待驗收項目（`PENDING_VALIDATION`）。
