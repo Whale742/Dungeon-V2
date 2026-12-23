@@ -8,6 +8,7 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "start": "node server.js",
     "verify:phase0": "node scripts/verify-phase0-archive.mjs"
   },
   "dependencies": {},

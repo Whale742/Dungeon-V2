@@ -3,7 +3,26 @@
 多人合作回合制地下城 RPG **Dungeon Abyss 2.0** 的全新獨立專案。
 
 > **目前開發階段**：**`Phase 1G — Technical Architecture Planned / Pending User Decisions`**（**15 / 15 職業主要設計、跨職稽核與底層技術架構／六批次引擎契約已規劃完成**；所有數值仍為 `PENDING_VALIDATION`，待使用者拍板 [docs/PHASE_1G_DECISION_QUEUE.md](docs/PHASE_1G_DECISION_QUEUE.md) 後始得授權進入 Phase 2）  
-> **實作狀態**：`NOT_IMPLEMENTED` — 本專案尚未開始任何正式核心引擎、職業程式碼、網頁前端、GUI、動畫播放器、正式測試程式或資料庫實作，不具可遊玩狀態。
+> **實作狀態**：核心引擎、職業後端模組、房間服務、正式測試與資料庫仍為 `NOT_IMPLEMENTED`；已提供純本機靜態預覽伺服器（[server.js](server.js)）與套用自樣本的正式大廳前端頁面（`public/pages/index.html`）。
+
+---
+
+## 本機開發與預覽啟動方式
+
+需求：**Node.js 22 以上**（無須執行 `npm install`，零外部套件依賴）。
+
+```bash
+npm start
+```
+
+預設監聽 `127.0.0.1:3000`（可透過環境變數 `PORT` / `HOST` 覆寫），啟動後可開啟：
+
+- **正式大廳首頁**：`http://127.0.0.1:3000/`（導向 `/pages/index.html`）
+- **正式大廳頁面**：`http://127.0.0.1:3000/pages/index.html`
+- **Showcase 大廳樣本**：`http://127.0.0.1:3000/showcase/lobby/`
+- **Showcase GUI Lab**：`http://127.0.0.1:3000/showcase/gui-lab/`
+
+> 安全邊界：本機預覽伺服器僅開放 `public/` 與 `showcase/`，禁止存取 `archive/`、`server/`、`docs/`、`.git/` 及任何隱藏檔或路徑穿越。未來進入正式後端階段時將依 Phase 1G 技術契約轉換至 Express ＋ Socket.IO。
 
 ---
 
