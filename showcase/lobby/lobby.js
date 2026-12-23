@@ -295,9 +295,13 @@
   const sfxPaperOpen = new Audio('../../public/assets/sound/ui/paper.mp3');
   const sfxPaperClose = new Audio('../../public/assets/sound/ui/paper_close.mp3');
   const sfxSwoosh = new Audio('../../public/assets/sound/sfx/swoosh.mp3');
+  const sfxSignature = new Audio('../../public/assets/sound/ui/signature.mp3');
+  const sfxStamp = new Audio('../../public/assets/sound/ui/stamp.mp3');
   sfxPaperOpen.volume = 0.55;
   sfxPaperClose.volume = 0.6;
   sfxSwoosh.volume = 0.32;
+  sfxSignature.volume = 0.65;
+  sfxStamp.volume = 0.72;
 
   let audioCtx = null;
   function ensureAudioCtx() {
@@ -322,70 +326,11 @@
   }
 
   function playStampImpactSfx() {
-    if (!state.audioEnabled) return;
-    const ctx = ensureAudioCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(145, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-    gain.gain.setValueAtTime(0.32, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.24);
-
-    const clickOsc = ctx.createOscillator();
-    const clickGain = ctx.createGain();
-    clickOsc.type = 'sine';
-    clickOsc.frequency.setValueAtTime(620, now + 0.02);
-    clickOsc.frequency.exponentialRampToValueAtTime(240, now + 0.09);
-    clickGain.gain.setValueAtTime(0.08, now + 0.02);
-    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-    clickOsc.connect(clickGain);
-    clickGain.connect(ctx.destination);
-    clickOsc.start(now + 0.02);
-    clickOsc.stop(now + 0.11);
+    playArchivedAudio(sfxStamp);
   }
 
-  function playQuillScratchSfx(durationMs) {
-    if (!state.audioEnabled) return;
-    const ctx = ensureAudioCtx();
-    if (!ctx) return;
-    try {
-      const durSec = Math.max(0.4, durationMs / 1000);
-      const sampleRate = ctx.sampleRate;
-      const buf = ctx.createBuffer(1, Math.floor(sampleRate * durSec), sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        const t = i / sampleRate;
-        // Modulate soft parchment grain scratch in rhythmic handwriting strokes
-        const strokeEnv = 0.35 + 0.65 * Math.pow(Math.abs(Math.sin(t * 15)), 1.6);
-        const fade = Math.min(1, t / 0.08) * Math.min(1, (durSec - t) / 0.12);
-        data[i] = (Math.random() * 2 - 1) * 0.09 * strokeEnv * fade;
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 2600;
-      filter.Q.value = 1.8;
-
-      const gain = ctx.createGain();
-      gain.gain.value = 0.55;
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start();
-    } catch {
-      // ignore audio context issue
-    }
+  function playQuillScratchSfx() {
+    playArchivedAudio(sfxSignature);
   }
 
   function playHoverChime() {
@@ -475,6 +420,10 @@
       cancelAnimationFrame(quillFrameId);
       quillFrameId = 0;
     }
+    sfxSignature.pause();
+    sfxSignature.currentTime = 0;
+    sfxStamp.pause();
+    sfxStamp.currentTime = 0;
   }
 
   function animateQuillWriting(playerName, onComplete) {

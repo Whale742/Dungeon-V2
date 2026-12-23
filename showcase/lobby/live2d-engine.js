@@ -70,9 +70,10 @@
       this.entranceElapsed = 0;
       this.entranceSfxFired = false;
       this.entranceMidSfxFired = false;
+      this.entranceExtraSfxFired = new Set();
 
       // Periodic action timer
-      this.actionCooldown = 3.2;
+      this.actionCooldown = 10.0;
       this.actionElapsed = -1;
       this.actionSfxFired = false;
       this.actionRepeatSfxFired = false;
@@ -213,6 +214,9 @@
             if (entranceScene.cues[1] != null) {
               preloads.push(this._preloadSfx(rig.sfxAction, rig.sfxIntro === rig.sfxAction ? 1 : 0));
             }
+            if (entranceScene.extraSfx) {
+              entranceScene.extraSfx.forEach(([, url]) => preloads.push(this._preloadSfx(url)));
+            }
           }
           await Promise.allSettled(preloads);
           if (loadToken !== this.loadToken || !this.enabled) return;
@@ -246,8 +250,9 @@
       this.entranceElapsed = 0;
       this.entranceSfxFired = false;
       this.entranceMidSfxFired = false;
+      this.entranceExtraSfxFired = new Set();
       this.actionElapsed = -1;
-      this.actionCooldown = 3.2;
+      this.actionCooldown = 10.0;
       this.onActionLabel('');
       this._resize();
       if (this.enabled) this.start();
@@ -260,7 +265,7 @@
         this.entranceElapsed = this.entranceScene.duration;
         this.onEntranceChange(false);
         this._resize();
-        this.actionCooldown = 3.2;
+        this.actionCooldown = 10.0;
       }
     }
 
@@ -275,7 +280,7 @@
 
     _playActionStrike(rig, voice = 0) {
       if (rig.action.flashOnStrike) this.actionFlashAt = this.actionElapsed;
-      this._playSfx(rig.sfxAction, 0.32, voice);
+      if (!rig.action.silent) this._playSfx(rig.sfxAction, 0.32, voice);
     }
 
     _setStageFlash(alpha) {
@@ -289,7 +294,7 @@
       this.loadToken = {};
       this.onEntranceChange(false);
       this.playMode = 'idle';
-      this.actionCooldown = 3.2;
+      this.actionCooldown = 10.0;
       this.activeModel = null;
       this.sfxCache.forEach((audio) => audio.pause());
       this.activeRoleId = null;
@@ -361,20 +366,61 @@
           this.entranceMidSfxFired = true;
           this._playSfx(rig.sfxAction, 0.4, rig.sfxIntro === rig.sfxAction ? 1 : 0);
         }
+        if (scene.extraSfx) {
+          scene.extraSfx.forEach(([cueAt, url, vol = 0.4], idx) => {
+            if (!this.entranceExtraSfxFired?.has(idx) && entranceNorm >= cueAt) {
+              if (!this.entranceExtraSfxFired) this.entranceExtraSfxFired = new Set();
+              this.entranceExtraSfxFired.add(idx);
+              this._playSfx(url, vol);
+            }
+          });
+        }
         if (scene.pose) {
           actionU = clamp((entranceNorm - scene.pose[0]) / (scene.pose[1] - scene.pose[0]), 0, 1);
           actionAmp = actionEnvelope(actionU);
         }
 
+        if (scene.stopSfxOnEnd && entranceNorm >= 0.85 && entranceNorm < 1) {
+          const fade = 1 - entrances.ease(0.85, 1.0, entranceNorm);
+          const targets = [
+            ...(scene.cues[0] != null ? [[rig.sfxIntro, 0.38, 0]] : []),
+            ...(scene.cues[1] != null ? [[rig.sfxAction, 0.4, rig.sfxIntro === rig.sfxAction ? 1 : 0]] : []),
+            ...(scene.extraSfx || []).map(([, url, vol = 0.4]) => [url, vol, 0])
+          ];
+          for (const [url, baseVol, voice] of targets) {
+            if (!url) continue;
+            const key = voice === 0 ? url : url + '#voice-' + voice;
+            const audio = this.sfxCache.get(key);
+            if (audio && !audio.paused) {
+              audio.volume = Math.max(0, baseVol * fade);
+            }
+          }
+        }
         if (entranceNorm >= 1) {
+          if (scene.stopSfxOnEnd) {
+            const urls = [
+              ...(scene.cues[0] != null ? [rig.sfxIntro] : []),
+              ...(scene.cues[1] != null ? [rig.sfxAction] : []),
+              ...(scene.extraSfx || []).map(([, url]) => url)
+            ].filter(Boolean);
+            for (const url of urls) {
+              for (const key of [url, url + '#voice-1']) {
+                const audio = this.sfxCache.get(key);
+                if (audio) {
+                  audio.pause();
+                  audio.currentTime = 0;
+                }
+              }
+            }
+          }
           this.playMode = 'idle';
-          this.actionCooldown = 3.0;
+          this.actionCooldown = 10.0;
           this.onEntranceChange(false);
           this._resize();
           scene = null;
         }
       } else {
-        // Periodic Signature Action every ~4.6-5.4 seconds
+        // Periodic Signature Action every 10 seconds
         if (this.actionElapsed >= 0) {
           this.actionElapsed += dt;
           const dur = rig.action.duration || 1.6;
@@ -390,7 +436,7 @@
           }
           if (this.actionElapsed >= dur) {
             this.actionElapsed = -1;
-            this.actionCooldown = rig.action.interval || 5.0;
+            this.actionCooldown = rig.action.interval || 10.0;
             this.onActionLabel('');
           }
         } else {
@@ -447,7 +493,8 @@
         const bg = this.bgCtx;
         bg.clearRect(0, 0, W, H);
         bg.save();
-        bg.globalAlpha = 1 - entrances.ease(0.78, 0.99, entranceNorm);
+        const bgFade = scene.bgFade || [0.78, 0.99];
+        bg.globalAlpha = 1 - entrances.ease(bgFade[0], bgFade[1], entranceNorm);
         bg.fillStyle = '#03040a';
         bg.fillRect(0, 0, W, H);
         const halo = bg.createRadialGradient(W * 0.5, H * 0.5, 0, W * 0.5, H * 0.5, H * 0.68);
@@ -462,12 +509,18 @@
         this._renderParts(W, H, rig, cam, charToView, drawW, drawH, alpha, actionAmp, actionU,
           scene.armLift?.(entranceNorm) ?? 0, afterimageProgress(scene.afterimage, entranceNorm),
           scene.displacement?.(entranceNorm) ?? 0);
+        if (scene.silhouetteReveal && alpha > 0.001) {
+          this._applySilhouetteReveal(W, H, scene.silhouetteReveal(entranceNorm));
+        }
         if (scene.orbMask) {
           this._maskMageOrbs(W, H, cam, charToView, drawW, drawH, scene.orbMask(entranceNorm));
         }
-        if (cam.black > 0) this._maskEntrance(W, H, cam.black);
+        if (cam.black > 0) this._maskEntrance(W, H, cam.black, scene.mask?.(entranceNorm));
         entrances.render(scene, this.fgCtx, W, H, entranceNorm, charToView,
           (key) => this._getFxImage(scene.assets?.[key]), rig.accent);
+        if (scene.renderLayers) {
+          scene.renderLayers(this.bgCtx, this.fgCtx, W, H, entranceNorm, (key) => this._getFxImage(scene.assets?.[key]));
+        }
       } else {
         this._renderBgFx(W, H, rig, cam, charToView, entranceNorm, actionAmp, actionU, dt);
         const vanish = rig.action.fxType === 'assassin_slash' && this.actionElapsed >= 0
@@ -481,19 +534,147 @@
       }
     }
 
-    _maskEntrance(w, h, strength) {
+    _applySilhouetteReveal(W, H, { sweep = 0 }) {
+      if (sweep >= 1) return;
+      if (!this._silhouetteCanvas) {
+        this._silhouetteCanvas = document.createElement('canvas');
+        this._silhouetteCtx = this._silhouetteCanvas.getContext('2d');
+        this._sweepCanvas = document.createElement('canvas');
+        this._sweepCtx = this._sweepCanvas.getContext('2d');
+      }
+      const orig = this._silhouetteCanvas;
+      const origCtx = this._silhouetteCtx;
+      const swp = this._sweepCanvas;
+      const swpCtx = this._sweepCtx;
+      if (orig.width !== W || orig.height !== H) {
+        orig.width = swp.width = W;
+        orig.height = swp.height = H;
+      }
+
+      // Preserve the exact rendered illustration pixels & alpha mask.
+      origCtx.clearRect(0, 0, W, H);
+      origCtx.drawImage(this.meshCanvas, 0, 0);
+
+      const angle = 0.36; // diagonal brush sweep (~20.6 deg)
+      const diag = Math.hypot(W, H);
+      const bandWidth = diag * 0.24;
+      const leadX = -diag * 0.42 + sweep * (diag * 0.92 + bandWidth);
+      const tailX = leadX - bandWidth;
+
+      // 1. Base silhouette (dark sepia-black clipped to illustration alpha).
+      const ctx = this.partCtx;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = '#0e0a07';
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      if (sweep <= 0) return;
+
+      // 2. Unified brush pass:
+      //    - Ahead of leadX: dark silhouette
+      //    - [tailX, leadX]: yellow / brown / white gradient + white coordinate grid
+      //    - Behind tailX: real full-color illustration (本尊) emerges immediately
+      swpCtx.clearRect(0, 0, W, H);
+
+      // 2a. Real illustration behind tailX.
+      swpCtx.save();
+      swpCtx.translate(W * 0.5, H * 0.5);
+      swpCtx.rotate(angle);
+      swpCtx.beginPath();
+      swpCtx.rect(-diag, -diag, diag + tailX, diag * 2);
+      swpCtx.clip();
+      swpCtx.rotate(-angle);
+      swpCtx.translate(-W * 0.5, -H * 0.5);
+      swpCtx.drawImage(orig, 0, 0);
+      swpCtx.restore();
+
+      // 2b. Unified brown -> yellow/gold -> white gradient band [tailX, leadX].
+      swpCtx.save();
+      swpCtx.translate(W * 0.5, H * 0.5);
+      swpCtx.rotate(angle);
+      swpCtx.beginPath();
+      swpCtx.rect(tailX, -diag, bandWidth, diag * 2);
+      swpCtx.clip();
+
+      const grad = swpCtx.createLinearGradient(tailX, 0, leadX, 0);
+      grad.addColorStop(0.0, 'rgba(92, 54, 22, 0.92)');
+      grad.addColorStop(0.32, 'rgba(176, 118, 40, 0.95)');
+      grad.addColorStop(0.68, 'rgba(242, 193, 90, 0.97)');
+      grad.addColorStop(0.90, 'rgba(255, 248, 220, 1.0)');
+      grad.addColorStop(1.0, 'rgba(255, 255, 255, 1.0)');
+      swpCtx.fillStyle = grad;
+      swpCtx.fillRect(tailX, -diag, bandWidth, diag * 2);
+
+      // White coordinate grid inside the sweeping band.
+      swpCtx.rotate(-angle);
+      swpCtx.translate(-W * 0.5, -H * 0.5);
+      const step = Math.max(14, Math.round(Math.min(W, H) / 28));
+      swpCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      swpCtx.lineWidth = Math.max(0.9, step * 0.05);
+      swpCtx.beginPath();
+      for (let gx = 0; gx <= W; gx += step) {
+        swpCtx.moveTo(gx, 0);
+        swpCtx.lineTo(gx, H);
+      }
+      for (let gy = 0; gy <= H; gy += step) {
+        swpCtx.moveTo(0, gy);
+        swpCtx.lineTo(W, gy);
+      }
+      swpCtx.stroke();
+      swpCtx.restore();
+
+      // 2c. Crisp glowing white-gold edge lines on both sides of the band.
+      swpCtx.save();
+      swpCtx.translate(W * 0.5, H * 0.5);
+      swpCtx.rotate(angle);
+      const frontGlow = swpCtx.createLinearGradient(leadX - 24, 0, leadX + 8, 0);
+      frontGlow.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      frontGlow.addColorStop(0.7, 'rgba(255, 252, 235, 0.98)');
+      frontGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      swpCtx.fillStyle = frontGlow;
+      swpCtx.fillRect(leadX - 24, -diag, 32, diag * 2);
+
+      const seamGlow = swpCtx.createLinearGradient(tailX - 18, 0, tailX + 18, 0);
+      seamGlow.addColorStop(0, 'rgba(242, 193, 90, 0)');
+      seamGlow.addColorStop(0.5, 'rgba(255, 238, 178, 0.9)');
+      seamGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      swpCtx.fillStyle = seamGlow;
+      swpCtx.fillRect(tailX - 18, -diag, 36, diag * 2);
+      swpCtx.restore();
+
+      // Clip the unified sweep strictly to the character silhouette alpha.
+      swpCtx.save();
+      swpCtx.globalCompositeOperation = 'destination-in';
+      swpCtx.drawImage(orig, 0, 0);
+      swpCtx.restore();
+
+      ctx.drawImage(swp, 0, 0);
+    }
+
+    _maskEntrance(w, h, strength, opts) {
       const ctx = this.partCtx;
       const x = w * 0.5;
       const y = h * 0.50;
       const r = Math.min(w, h);
-      const gradient = ctx.createRadialGradient(x, y, r * 0.072, x, y, r * 0.44);
-      gradient.addColorStop(0, '#000');
-      gradient.addColorStop(0.42, 'rgba(0,0,0,' + (1 - strength * 0.35) + ')');
-      gradient.addColorStop(1, 'rgba(0,0,0,' + (1 - strength) + ')');
+      const inner = opts?.inner ?? 0.072;
+      const outer = opts?.outer ?? 0.44;
+      const mid = opts?.mid ?? 0.42;
+      const midFade = opts?.midFade ?? 0.35;
+      const scaleY = opts?.scaleY ?? 1;
       ctx.save();
       ctx.globalCompositeOperation = 'destination-in';
+      if (scaleY !== 1) {
+        ctx.translate(x, y);
+        ctx.scale(1, scaleY);
+        ctx.translate(-x, -y);
+      }
+      const gradient = ctx.createRadialGradient(x, y, r * inner, x, y, r * outer);
+      gradient.addColorStop(0, '#000');
+      gradient.addColorStop(mid, 'rgba(0,0,0,' + (1 - strength * midFade) + ')');
+      gradient.addColorStop(1, 'rgba(0,0,0,' + (1 - strength) + ')');
       ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(0, y - y / scaleY, w, h / scaleY);
       ctx.restore();
     }
 
@@ -555,13 +736,13 @@
       ctx.translate(rootX, rootY);
       ctx.rotate(breathSigned * 0.0045 * breathBlend + (pose.chestRot || 0) * amplitude * 0.34);
       ctx.translate(-rootX, -rootY);
-      const drawPose = (opacity, shift, horizontalStretch = 1) => {
+      const drawPose = (opacity, shift, scaleX = 1, scaleY = 1, pivotX = rootX, pivotY = 0) => {
         if (opacity <= 0) return;
         ctx.save();
         ctx.globalAlpha = opacity;
-        ctx.translate(shift + rootX, 0);
-        ctx.scale(horizontalStretch, 1);
-        ctx.translate(-rootX, 0);
+        ctx.translate(shift + pivotX, pivotY);
+        ctx.scale(scaleX, scaleY);
+        ctx.translate(-pivotX, -pivotY);
         for (const { bone, pivot: [x, y], rect, offset } of parts) {
           ctx.save();
           ctx.translate(x, y);
@@ -588,18 +769,31 @@
       };
 
       // Draw the trail in the same coordinates as the body, so the camera also scales it.
+      const lungePivotX = (rig.bones.eyes?.[0] ?? 0.53) * width;
+      const lungePivotY = (rig.bones.eyes?.[1] ?? 0.118) * height;
       if (afterimage > 0 && afterimage < 1) {
         const drift = width * (0.018 + afterimage * 0.068);
         const opacity = Math.sin(afterimage * Math.PI);
         if (displacement > 0) {
-          drawPose(opacity * 0.31, drift * 0.37, 1.08);
-          drawPose(opacity * 0.57, drift * 2.25, 1.17);
+          // Rapidly expanding forward-zoom afterimages simulating a lunge toward the lens.
+          const rush = Math.pow(afterimage, 0.65);
+          const zoom1 = 1.12 + rush * 0.55;
+          const zoom2 = 1.28 + rush * 1.10;
+          const zoom3 = 1.48 + rush * 1.75;
+          drawPose(opacity * 0.52, 0, zoom1, zoom1, lungePivotX, lungePivotY);
+          drawPose(opacity * 0.34, 0, zoom2, zoom2, lungePivotX, lungePivotY);
+          drawPose(opacity * 0.18, 0, zoom3, zoom3, lungePivotX, lungePivotY);
         } else {
           drawPose(opacity * 0.22, -drift * 2);
           drawPose(opacity * 0.49, -drift);
         }
       }
-      drawPose(alpha, width * displacement * 0.22, 1 + displacement * 0.10);
+      if (displacement > 0) {
+        const lungeZoom = 1 + Math.pow(displacement, 0.8) * 1.05;
+        drawPose(alpha, 0, lungeZoom, lungeZoom, lungePivotX, lungePivotY);
+      } else {
+        drawPose(alpha, 0);
+      }
       ctx.restore();
     }
 

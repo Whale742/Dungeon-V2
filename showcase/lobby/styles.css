@@ -92,12 +92,12 @@ body {
 .abyss-ui-btn--primary {
   min-width: 240px;
   height: 60px;
-  padding: 0 10px;
+  padding: 0 16px;
   font-size: 1.02rem;
-  border-width: 28px 54px;
+  border-width: 20px 24px;
   border-image-source: url("../assets/gui/btn-primary.png");
   border-image-slice: 82 164 82 164 fill;
-  border-image-width: 28px 54px;
+  border-image-width: 24px 48px;
   border-image-repeat: stretch;
 }
 
@@ -132,8 +132,7 @@ body {
   border-image-slice: 108 108 108 108;
   border-image-width: 40px;
   border-image-repeat: stretch;
-  background-color: rgba(13, 17, 22, 0.9);
-  background-clip: padding-box;
+  background: transparent;
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.76);
 }
 
@@ -145,8 +144,7 @@ body {
   border-image-slice: 88 88 88 88;
   border-image-width: 14px;
   border-image-repeat: stretch;
-  background-color: rgba(11, 14, 18, 0.9);
-  background-clip: padding-box;
+  background: transparent;
 }
 
 /* =========================================================
@@ -928,7 +926,7 @@ body.phase-roster .roster-scene-overlay {
 .hero-floor-pedestal {
   position: absolute;
   left: 50%;
-  bottom: 4px;
+  bottom: clamp(26px, 6.5%, 42px);
   width: min(340px, 78%);
   height: 44px;
   transform: translateX(-50%);
@@ -1973,8 +1971,9 @@ body.phase-lobby .lobby-guide-bar {
 }
 
 .modal-action-btn {
-  min-width: 156px;
+  min-width: 196px;
   height: 48px;
+  padding: 0 16px;
   font-size: 0.9rem;
 }
 

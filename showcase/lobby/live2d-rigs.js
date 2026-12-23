@@ -39,7 +39,7 @@
       action: {
         id: 'sword_ground_strike',
         name: '震地重擊',
-        interval: 4.6,
+        interval: 10.0,
         duration: 1.38,
         soundAt: 0.59,
         pose: {},
@@ -53,7 +53,7 @@
       sfxIntro: `${SFX}mage-skill-1.mp3`,
       sfxAction: `${SFX}mage-basic.mp3`,
       fxAssets: {
-        core: `${FX}mage/arcane-core.png`,
+        core: `${FX}mage/arcane_ring.png`,
         burst: `${FX}mage/arcane-beam-burst.png`
       },
       bones: {
@@ -79,7 +79,7 @@
       action: {
         id: 'arcane_cast',
         name: '奧術聚能',
-        interval: 4.9,
+        interval: 10.0,
         duration: 1.75,
         pose: { chestY: -0.015, headRot: -0.03, armLRot: 0.11, armLY: -0.035, armRRot: -0.11, armRY: -0.035 },
         fxType: 'mage_cast'
@@ -118,7 +118,7 @@
       action: {
         id: 'bow_draw',
         name: '拉弓鎖定',
-        interval: 5.0,
+        interval: 10.0,
         duration: 1.6,
         pose: { chestRot: -0.032, headRot: 0.02, armLRot: 0.08, armLX: -0.028, armRRot: -0.09, armRY: -0.028 },
         fxType: 'archer_aim'
@@ -135,7 +135,7 @@
       },
       bones: {
         head: [0.54, 0.14],
-        eyes: [0.55, 0.135],
+        eyes: [0.530, 0.118],
         chest: [0.49, 0.32],
         pelvis: [0.49, 0.52],
         armL: [0.27, 0.47],
@@ -156,12 +156,12 @@
       action: {
         id: 'dagger_flash',
         name: '雙匕瞬閃',
-        interval: 4.6,
+        interval: 10.0,
         duration: 1.3,
         soundAt: 0.25,
         repeatSoundAt: 0.25 + 0.39 * 0.29, // Second crossing slash.
         flashOnStrike: true,
-        afterimage: [0.08, 0.38],
+        afterimage: [0.08, 0.23],
         pose: { chestY: 0.02, chestRot: 0.045, headRot: -0.03, armLRot: -0.14, armLX: 0.03, armRRot: 0.12 },
         fxType: 'assassin_slash'
       }
@@ -197,7 +197,7 @@
       action: {
         id: 'lute_strum',
         name: '撥弦詠唱',
-        interval: 4.8,
+        interval: 10.0,
         duration: 1.85,
         soundAt: 0.16,
         pose: { chestRot: 0.025, headRot: 0.055, armLRot: 0.12, armLY: -0.02, armRRot: -0.05 },
@@ -238,7 +238,7 @@
       action: {
         id: 'flask_swirl',
         name: '搖晃試劑',
-        interval: 4.9,
+        interval: 10.0,
         duration: 1.7,
         pose: { chestRot: -0.024, headRot: 0.04, armRRot: -0.14, armRY: -0.032, armRX: 0.015 },
         fxType: 'alchemist_brew'
@@ -277,7 +277,7 @@
       action: {
         id: 'nature_channel',
         name: '自然喚靈',
-        interval: 5.3,
+        interval: 10.0,
         duration: 1.8,
         pose: { chestY: -0.012, headRot: -0.03, armLRot: 0.10, armLY: -0.032, armRY: -0.02 },
         fxType: 'druid_leaves'
@@ -317,7 +317,7 @@
       action: {
         id: 'holy_oath',
         name: '聖光誓言',
-        interval: 5.4,
+        interval: 10.0,
         duration: 1.75,
         pose: { chestY: -0.014, headRot: -0.035, armRRot: -0.14, armRY: -0.04, armLRot: 0.06 },
         fxType: 'paladin_radiance'
@@ -357,7 +357,7 @@
       action: {
         id: 'arena_roar',
         name: '浴血戰吼',
-        interval: 4.8,
+        interval: 10.0,
         duration: 1.5,
         pose: { chestY: -0.016, chestRot: -0.03, headRot: -0.05, armRRot: -0.14, armRY: -0.04, armLRot: 0.10 },
         fxType: 'gladiator_embers'
@@ -397,7 +397,7 @@
       action: {
         id: 'star_observe',
         name: '觀測星軌',
-        interval: 5.2,
+        interval: 10.0,
         duration: 1.85,
         pose: { chestRot: -0.025, headRot: -0.055, armRRot: -0.14, armRY: -0.036 },
         fxType: 'stargazer_rings'
@@ -435,10 +435,11 @@
       action: {
         id: 'butterfly_weave',
         name: '蝶夢翩飛',
-        interval: 4.8,
+        interval: 10.0,
         duration: 1.9,
         pose: { chestY: -0.018, headRot: 0.04, armLRot: 0.11, armLY: -0.03, armRRot: -0.11, armRY: -0.03 },
-        fxType: 'dream_butterflies'
+        fxType: 'dream_butterflies',
+        silent: true
       }
     },
 
@@ -476,7 +477,7 @@
       action: {
         id: 'iai_draw',
         name: '拔刀・武魂解放',
-        interval: 4.8,
+        interval: 10.0,
         duration: 1.65,
         pose: { chestY: 0.014, chestRot: -0.036, headRot: 0.03, armLRot: 0.16, armLY: -0.048, armRRot: -0.10 },
         fxType: 'samurai_iai'
@@ -486,7 +487,7 @@
     sage: {
       accent: '#f2c15a',
       accentSoft: 'rgba(242, 193, 90, 0.44)',
-      sfxIntro: `${SFX}sage_snap.mp3`,
+      sfxIntro: `${SFX}sage_func.mp3`,
       sfxAction: `${SFX}sage_cal.mp3`,
       bones: {
         head: [0.52, 0.14],
@@ -511,9 +512,10 @@
       action: {
         id: 'finger_snap',
         name: '彈指演算',
-        interval: 5.0,
+        interval: 10.0,
         duration: 1.85,
         soundAt: 0.23,
+        silent: true,
         pose: { chestRot: 0.024, headRot: -0.025, armLRot: -0.14, armLY: -0.036 },
         fxType: 'sage_curves'
       }
@@ -522,8 +524,8 @@
     augur: {
       accent: '#b478ff',
       accentSoft: 'rgba(180, 120, 255, 0.42)',
-      sfxIntro: `${SFX}glass.mp3`,
-      sfxAction: `${SFX}stargazer-confir.mp3`,
+      sfxIntro: null,
+      sfxAction: null,
       fxAssets: {
         omen: `${FX}augur/augur1.png`,
         hands: `${FX}augur/augur2.png`,
@@ -552,8 +554,9 @@
       action: {
         id: 'fate_cards',
         name: '翻轉命牌',
-        interval: 5.1,
+        interval: 10.0,
         duration: 1.8,
+        silent: true,
         pose: { chestY: -0.012, headRot: 0.03, armLRot: 0.10, armLY: -0.028, armRRot: -0.10, armRY: -0.028 },
         fxType: 'augur_cards'
       }
@@ -563,7 +566,7 @@
       accent: '#f06448',
       accentSoft: 'rgba(240, 100, 72, 0.44)',
       sfxIntro: `${SFX}swoosh.mp3`,
-      sfxAction: `${SFX}mage-basic.mp3`,
+      sfxAction: `${SFX}Onmyoji-intro-1.mp3`,
       fxAssets: {
         talisman: `${FX}onmyoji/Onmyoji-1.png`,
         card: `${FX}onmyoji/talisman-card.png`
@@ -591,7 +594,7 @@
       action: {
         id: 'talisman_seal',
         name: '靈符結印',
-        interval: 4.9,
+        interval: 10.0,
         duration: 1.75,
         pose: { chestRot: 0.025, headRot: -0.025, armLRot: -0.14, armLY: -0.036, armRRot: 0.07 },
         fxType: 'onmyoji_talismans'
