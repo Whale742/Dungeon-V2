@@ -47,6 +47,9 @@
       this.onEntranceChange = opts.onEntranceChange;
       this.onStageFlash = opts.onStageFlash || (() => {});
       this.getPortraitRect = opts.getPortraitRect;
+      this.idleOnly = Boolean(opts.idleOnly);
+      this.maxFps = Number(opts.maxFps) > 0 ? Number(opts.maxFps) : 0;
+      this._lastFrameMs = 0;
 
       this.bgCtx = this.bgFxCanvas.getContext('2d');
       this.fgCtx = this.fgFxCanvas.getContext('2d');
@@ -86,9 +89,12 @@
       this._seedParticles();
 
       this._boundLoop = this._loop.bind(this);
+      this._boundResize = () => this._resize();
       this._resize();
-      new ResizeObserver(() => this._resize()).observe(this.hostEl);
-      opts.viewportEl?.addEventListener('gameviewportresize', () => this._resize());
+      this._resizeObserver = new ResizeObserver(this._boundResize);
+      this._resizeObserver.observe(this.hostEl);
+      this._viewportEl = opts.viewportEl || null;
+      this._viewportEl?.addEventListener('gameviewportresize', this._boundResize);
     }
 
     _seedParticles() {
@@ -203,7 +209,8 @@
         if (loadToken !== this.loadToken || !this.enabled) return;
 
         const entranceScene = window.AbyssRosterEntrances.scenes[roleId];
-        if (playEntrance) {
+        const shouldPlayEntrance = playEntrance && !this.idleOnly;
+        if (shouldPlayEntrance) {
           const urls = Object.values(entranceScene.assets || {});
           const preloads = urls.map(async (url) => {
             this._getFxImage(url);
@@ -240,7 +247,7 @@
         }
         onReady();
         this._resize();
-        if (playEntrance) this.playEntrance();
+        if (shouldPlayEntrance) this.playEntrance();
         // Render before the next paint so the static fallback never flashes away.
         this._updateAndRender(0);
         this.start();
@@ -318,6 +325,12 @@
       this._clearCanvases();
     }
 
+    destroy() {
+      this.clear();
+      this._resizeObserver?.disconnect();
+      this._viewportEl?.removeEventListener('gameviewportresize', this._boundResize);
+    }
+
     _clearCanvases() {
       this.bgCtx.clearRect(0, 0, this.bgFxCanvas.width, this.bgFxCanvas.height);
       this.fgCtx.clearRect(0, 0, this.fgFxCanvas.width, this.fgFxCanvas.height);
@@ -341,12 +354,21 @@
 
     _loop(now) {
       if (!this.running) return;
+      if (this.maxFps > 0 && now - this._lastFrameMs < (1000 / this.maxFps)) {
+        this.rafId = requestAnimationFrame(this._boundLoop);
+        return;
+      }
+      this._lastFrameMs = now;
       const dt = Math.min(0.12, Math.max(0.001, (now - this.lastTs) / 1000));
       this.lastTs = now;
       this.time += dt;
 
-      // Advance entrance or periodic signature action
+      // Advance entrance or periodic signature action (skipped in idleOnly mode)
       if (this.activeRig && this.activeImg) {
+        if (this.idleOnly) {
+          this.actionElapsed = -1;
+          this.actionCooldown = 9999;
+        }
         this._updateAndRender(dt);
       }
 

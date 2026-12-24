@@ -1,0 +1,1287 @@
+/* Dungeon Abyss 2.0 — Oath Hall (深淵誓約之廳), Closed Gate & Corridor Transition Styles
+   Uses existing bronze/iron tokens and 9-slice GUI primitives from lobby.css. */
+
+/* =========================================================
+   CLOSED CENTRAL ABYSSAL GATE (CSS 3D DOUBLE DOOR LEAVES)
+   ========================================================= */
+.gate-visual-stack {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: filter, transform;
+  filter: brightness(1) drop-shadow(0 0 0 transparent);
+  transition: filter 280ms var(--ease-tactile), transform 280ms var(--ease-tactile);
+}
+
+/* Override per-image glow on obj-join so ONE unified aura covers BOTH the doorless frame & the two door leaves */
+.obj-join:is(.is-hovered, :focus-visible) .scene-object-img {
+  filter: none;
+  transform: none;
+}
+
+.obj-join:is(.is-hovered, :focus-visible) .gate-visual-stack {
+  filter:
+    brightness(1.24)
+    contrast(1.06)
+    drop-shadow(0 0 6px var(--glow-gate-core))
+    drop-shadow(0 0 20px var(--glow-gate-outer))
+    drop-shadow(0 0 42px rgba(96, 174, 208, 0.44));
+  transform: scale(1.012);
+}
+
+.obj-join.is-pressed .scene-object-img {
+  filter: none;
+  transform: none;
+}
+
+.obj-join.is-pressed .gate-visual-stack {
+  transform: scale(0.992);
+  filter: brightness(1.34) drop-shadow(0 0 14px var(--bronze-highlight));
+  transition-duration: 70ms;
+}
+
+.gate-door-overlay {
+  position: absolute;
+  /* Pixel-exact alignment inside the stone archway of obj-abyssal-gate.png (338x458):
+     x: 73..265 (width 192), y: 188..445 (height 257) */
+  left: 21.6%;
+  top: 41.0%;
+  width: 56.8%;
+  height: 56.1%;
+  z-index: 3;
+  perspective: 680px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.gate-seam-light {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  bottom: 2%;
+  width: 10px;
+  transform: translateX(-50%) scaleX(0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(130, 212, 248, 0.2) 0%,
+    rgba(164, 228, 255, 0.88) 48%,
+    rgba(120, 198, 232, 0.4) 100%
+  );
+  box-shadow:
+    0 0 16px rgba(132, 214, 248, 0.65),
+    0 0 36px rgba(72, 152, 198, 0.42);
+  opacity: 0;
+  transition: opacity 420ms ease, transform 520ms var(--ease-cinematic);
+}
+
+.gate-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.4%;
+  background:
+    linear-gradient(180deg, rgba(16, 18, 22, 0.36) 0%, rgba(10, 12, 15, 0.08) 55%, rgba(8, 10, 13, 0.48) 100%),
+    url("../../assets/environments/lobby/gate-door-left.png") center / cover no-repeat,
+    linear-gradient(90deg, #211912 0%, #32261b 45%, #1d150f 100%);
+  box-shadow:
+    inset 0 0 16px rgba(0, 0, 0, 0.68),
+    inset 0 0 0 1.5px rgba(74, 58, 38, 0.46);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 680ms cubic-bezier(0.28, 0.08, 0.22, 1), filter 380ms ease;
+}
+
+.gate-door-leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), transparent 24%, transparent 76%, rgba(0, 0, 0, 0.36));
+  pointer-events: none;
+}
+
+.gate-door-leaf--left {
+  left: -0.2%;
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  border-right: 1px solid rgba(18, 13, 9, 0.9);
+}
+
+.gate-door-leaf--right {
+  right: -0.2%;
+  transform-origin: right center;
+  transform: rotateY(0deg);
+  background:
+    linear-gradient(180deg, rgba(16, 18, 22, 0.36) 0%, rgba(10, 12, 15, 0.08) 55%, rgba(8, 10, 13, 0.48) 100%),
+    url("../../assets/environments/lobby/gate-door-right.png") center / cover no-repeat,
+    linear-gradient(90deg, #211912 0%, #32261b 45%, #1d150f 100%);
+  border-left: 1px solid rgba(18, 13, 9, 0.9);
+}
+
+/* Hover state: Right door leaf cracks slightly ajar inward; left door stays closed */
+.obj-join:is(.is-hovered, :focus-visible):not(.is-opening) .gate-door-leaf--right {
+  transform: rotateY(-22deg);
+}
+
+.obj-join:is(.is-hovered, :focus-visible) .gate-seam-light {
+  opacity: 0.42;
+  transform: translateX(-50%) scaleX(1.1);
+}
+
+/* Stage 1: Gate unseals — seam lights up, BOTH door leaves swing INWARD up to max 70deg */
+.obj-join.is-unsealing .gate-seam-light {
+  opacity: 0.85;
+  transform: translateX(-50%) scaleX(1.6);
+}
+
+.obj-join.is-opening .gate-seam-light {
+  opacity: 0.55;
+  transform: translateX(-50%) scaleX(2.4);
+}
+
+.obj-join.is-opening .gate-door-leaf--left {
+  transform: rotateY(70deg);
+}
+
+.obj-join.is-opening .gate-door-leaf--right {
+  transform: rotateY(-70deg);
+}
+
+.gate-mist-puff {
+  position: absolute;
+  left: -22%;
+  right: -22%;
+  bottom: -6%;
+  height: 70%;
+  background: radial-gradient(ellipse at 50% 80%, rgba(146, 206, 232, 0.34) 0%, rgba(100, 146, 174, 0.14) 48%, transparent 74%);
+  opacity: 0;
+  transform: translateY(12px) scale(0.86);
+  pointer-events: none;
+  transition: opacity 640ms ease, transform 900ms var(--ease-cinematic);
+}
+
+.obj-join.is-opening .gate-mist-puff {
+  opacity: 1;
+  transform: translateY(-6px) scale(1.16);
+}
+
+/* Stage 2: 2.5D Layered Push-In toward the central gate (no flat HTML zoom) */
+.scene-lobby.is-gate-pushing .scene-bg-img {
+  transform-origin: 50% 44%;
+  transform: scale(1.52);
+  transition: transform 920ms cubic-bezier(0.32, 0.04, 0.26, 1);
+}
+
+.scene-lobby.is-gate-pushing .obj-join {
+  transform-origin: 50% 52%;
+  transform: scale(1.78);
+  transition: transform 920ms cubic-bezier(0.32, 0.04, 0.26, 1);
+}
+
+.scene-lobby.is-gate-pushing .obj-create {
+  transform: translate3d(-34%, 20%, 0) scale(1.36);
+  opacity: 0;
+  transition: transform 760ms cubic-bezier(0.36, 0.04, 0.26, 1), opacity 520ms ease;
+}
+
+.scene-lobby.is-gate-pushing .obj-roster {
+  transform: translate3d(34%, 14%, 0) scale(1.36);
+  opacity: 0;
+  transition: transform 760ms cubic-bezier(0.36, 0.04, 0.26, 1), opacity 520ms ease;
+}
+
+.scene-lobby.is-gate-pushing .object-caption {
+  opacity: 0 !important;
+  transition: opacity 220ms ease;
+}
+
+/* Lobby ambient dim while gate is opening */
+body.is-entering-party .lobby-hud,
+body.is-entering-party .lobby-guide-bar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+/* =========================================================
+   UNIFIED GATE MENU (CREATE / JOIN) & TUTORIAL NOTICE
+   ========================================================= */
+.gate-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 12px 0 6px;
+}
+
+.gate-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px;
+  border: 1px solid rgba(200, 166, 116, 0.38);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(20, 25, 32, 0.88) 0%, rgba(12, 15, 20, 0.94) 100%);
+  color: var(--ink-primary);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 180ms ease, transform 180ms var(--ease-tactile), box-shadow 200ms ease;
+}
+
+.gate-choice-card:hover,
+.gate-choice-card:focus-visible {
+  border-color: var(--bronze-highlight);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(132, 204, 232, 0.22);
+}
+
+.gate-choice-icon {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--bronze-pale);
+}
+
+.gate-choice-title {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--bronze-highlight);
+  letter-spacing: 0.08em;
+}
+
+.gate-choice-desc {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  border: 1px solid rgba(200, 166, 116, 0.48);
+  background: rgba(20, 24, 30, 0.88);
+  color: var(--bronze-pale);
+  white-space: nowrap;
+}
+
+.mode-pill--showcase {
+  border-color: rgba(136, 198, 224, 0.55);
+  color: #bce4f4;
+}
+
+.gate-hint-line {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.tutorial-notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 4px;
+  color: var(--ink-secondary);
+  line-height: 1.72;
+  font-size: 0.92rem;
+}
+
+.tutorial-notice-body strong {
+  color: var(--bronze-highlight);
+}
+
+/* =========================================================
+   STAGE 3: CORRIDOR TRANSITION OVERLAY
+   ========================================================= */
+.corridor-transition-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  background-color: #07090c;
+  transition: opacity 420ms ease;
+}
+
+.corridor-transition-layer.is-visible {
+  opacity: 1;
+}
+
+.corridor-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 48%;
+  transform: scale(1.0);
+  will-change: transform, opacity;
+  transition: transform 980ms cubic-bezier(0.28, 0.06, 0.24, 1), opacity 480ms ease;
+}
+
+.corridor-transition-layer.is-paused .corridor-img {
+  transform: scale(1.14);
+}
+
+.corridor-transition-layer.is-advancing .corridor-img {
+  transform: scale(1.64);
+}
+
+body.is-in-corridor .modal-backdrop {
+  background-color: rgba(6, 8, 11, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.corridor-fog-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(124, 192, 224, 0.14) 0%, rgba(10, 14, 20, 0.36) 44%, rgba(6, 8, 11, 0.88) 100%);
+  pointer-events: none;
+}
+
+.corridor-depth-arch {
+  position: absolute;
+  inset: -6%;
+  border: 36px solid rgba(7, 9, 12, 0.86);
+  border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+  transform: scale(1.02);
+  opacity: 0.72;
+  transition: transform 820ms cubic-bezier(0.32, 0.02, 0.24, 1), opacity 520ms ease;
+}
+
+.corridor-transition-layer.is-advancing .corridor-depth-arch {
+  transform: scale(1.88);
+  opacity: 0;
+}
+
+/* =========================================================
+   OATH HALL SCENE (PartyRoomScene — 個人選角 & 隊伍全覽共用)
+   ========================================================= */
+.party-room-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  background-color: #080a0d;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 520ms var(--ease-cinematic);
+}
+
+.party-room-scene.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* WORLD LAYER: ONLY this layer receives CameraController transforms! */
+.party-world-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #080a0d;
+}
+
+.party-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Exact 16:9 world canvas covering the stage symmetrically */
+  width: max(100%, calc(100cqh * 16 / 9));
+  height: max(100cqh, calc(100cqw * 9 / 16));
+  aspect-ratio: 16 / 9;
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(var(--cam-scale, 1)) translate3d(var(--cam-tx, 0%), var(--cam-ty, 0%), 0);
+  transition: transform 680ms cubic-bezier(0.24, 0.08, 0.22, 1);
+  will-change: transform;
+}
+
+.party-room-scene.is-cam-entrance .party-world {
+  transition-duration: 780ms;
+}
+
+.party-room-scene.is-cam-expedition .party-world {
+  transition-duration: 1200ms;
+}
+
+.party-hall-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Subtle environmental glows synced to prepare-hall.jpeg (2688x1512) */
+.party-ambient-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hall-portal-glow {
+  position: absolute;
+  left: 42%;
+  top: 7%;
+  width: 16%;
+  height: 32%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(110, 200, 255, 0.22) 0%, rgba(62, 130, 210, 0.08) 54%, transparent 76%);
+  mix-blend-mode: screen;
+  animation: portalBreath 4.6s ease-in-out infinite alternate;
+  transition: opacity 600ms ease, transform 900ms var(--ease-cinematic);
+}
+
+.party-room-scene.is-cam-expedition .hall-portal-glow {
+  transform: scale(2.25);
+  opacity: 0.92;
+}
+
+@keyframes portalBreath {
+  0% { opacity: 0.55; transform: scale(0.96); }
+  100% { opacity: 0.92; transform: scale(1.06); }
+}
+
+.hall-floor-rune-pulse {
+  position: absolute;
+  left: 16%;
+  top: 41%;
+  width: 68%;
+  height: 41%;
+  border-radius: 50%;
+  border: 2px solid rgba(132, 206, 240, 0);
+  box-shadow: inset 0 0 0 rgba(124, 202, 242, 0), 0 0 0 rgba(124, 202, 242, 0);
+  pointer-events: none;
+  transition: border-color 520ms ease, box-shadow 680ms ease;
+}
+
+.party-room-scene.is-cam-expedition .hall-floor-rune-pulse {
+  border-color: rgba(136, 214, 252, 0.65);
+  box-shadow: inset 0 0 46px rgba(102, 186, 240, 0.34), 0 0 48px rgba(102, 186, 240, 0.38);
+}
+
+.hall-mist-drift {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 12%;
+  height: 28%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(164, 188, 208, 0.14) 0%, transparent 72%);
+  animation: mistDrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes mistDrift {
+  0% { transform: translateX(-2.5%); opacity: 0.45; }
+  100% { transform: translateX(2.5%); opacity: 0.72; }
+}
+
+/* Soft edge bleed vignette so extreme Player 1/4 pan never reveals a harsh edge */
+.party-world-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(6, 8, 11, 0.76) 0%, transparent 14%, transparent 86%, rgba(6, 8, 11, 0.76) 100%),
+    radial-gradient(ellipse at 50% 54%, transparent 48%, rgba(6, 8, 11, 0.68) 100%);
+}
+
+/* =========================================================
+   CHARACTER STAGE — 4 FIXED WORLD SLOTS ON RUNE FLOOR
+   Player 1: x=24%, Player 2: x=41.33%, Player 3: x=58.67%, Player 4: x=76%
+   ========================================================= */
+.party-character-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.party-slot-actor {
+  position: absolute;
+  /* Ground anchor placed directly on the circular rune floor chord */
+  top: var(--slot-y, 66%);
+  left: var(--slot-x, 50%);
+  width: 24%;
+  height: 50%;
+  transform: translate(-50%, -94%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition: opacity 480ms ease, filter 480ms ease;
+}
+
+.party-slot-actor.is-empty {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Neighbor dimming in personal view — uses cheap opacity/filter, zero realtime blur! */
+.party-slot-actor.is-neighbor-dim {
+  opacity: 0.54;
+  filter: brightness(0.68) saturate(0.72);
+}
+
+.party-slot-actor.is-local {
+  z-index: 4;
+}
+
+.party-slot-actor.is-teammate {
+  z-index: 2;
+}
+
+/* Ground contact shadow + rune ring under each standing hero */
+.actor-ground-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 58%;
+  height: 11%;
+  transform: translate(-50%, 40%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(4, 6, 9, 0.88) 0%, rgba(4, 6, 9, 0.42) 56%, transparent 78%);
+  pointer-events: none;
+}
+
+.actor-ready-rune {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 68%;
+  height: 14%;
+  transform: translate(-50%, 42%) scale(0.86);
+  border-radius: 50%;
+  border: 2px solid rgba(132, 206, 240, 0);
+  box-shadow: 0 0 0 rgba(124, 202, 242, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease, transform 420ms var(--ease-cinematic), border-color 300ms ease, box-shadow 360ms ease;
+}
+
+.party-slot-actor.is-ready .actor-ready-rune {
+  opacity: 1;
+  transform: translate(-50%, 42%) scale(1);
+  border-color: rgba(164, 224, 250, 0.72);
+  box-shadow: 0 0 22px rgba(120, 198, 240, 0.46), inset 0 0 14px rgba(120, 198, 240, 0.28);
+}
+
+.party-slot-actor.is-ready-confirm .actor-ready-rune {
+  transform: translate(-50%, 42%) scale(1.18);
+  box-shadow: 0 0 38px rgba(170, 232, 255, 0.78), inset 0 0 22px rgba(170, 232, 255, 0.44);
+}
+
+.actor-figure-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.actor-static-img {
+  position: absolute;
+  bottom: 0;
+  left: 4%;
+  width: 92%;
+  height: 94%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.8));
+  transition: opacity 220ms ease;
+}
+
+.actor-static-img.is-hidden-for-live2d {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.actor-static-img.is-mystery-sil {
+  filter: brightness(0.45) contrast(1.08) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.88));
+}
+
+.actor-live2d-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.actor-live2d-layer[hidden] {
+  display: none;
+}
+
+.actor-live2d-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.actor-mystery-q {
+  position: absolute;
+  left: 50%;
+  bottom: 38%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--bronze-pale);
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.96), 0 0 18px rgba(200, 166, 116, 0.42);
+}
+
+/* Ground nameplate shown cleanly in Party Overview mode */
+.actor-world-plate {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 14px);
+  transform: translateX(-50%) translateY(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 148px;
+  padding: 6px 14px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(200, 166, 116, 0.34);
+  background: linear-gradient(180deg, rgba(12, 15, 20, 0.88) 0%, rgba(9, 11, 14, 0.94) 100%);
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 320ms ease, transform 360ms var(--ease-cinematic);
+}
+
+.party-room-scene.is-view-overview .actor-world-plate {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.plate-name-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.plate-role {
+  font-size: 0.78rem;
+  color: var(--bronze-pale);
+}
+
+.plate-status {
+  margin-top: 2px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.plate-status.is-ready {
+  color: #a6e2fa;
+}
+
+.host-crown-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #16110a;
+  background: linear-gradient(180deg, #f2dbb0, #c8a674);
+  letter-spacing: 0.04em;
+}
+
+/* =========================================================
+   PARTY UI LAYER (INDEPENDENT FROM CAMERA TRANSFORMS!)
+   ========================================================= */
+.party-ui-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  padding: max(14px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+/* Top bar */
+.party-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 380ms ease, transform 420ms var(--ease-cinematic);
+}
+
+.party-room-scene.is-ui-visible .party-topbar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.party-room-scene.is-cam-expedition .party-topbar,
+.party-room-scene.is-cam-expedition .party-overview-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.party-topbar-left,
+.party-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.party-room-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid rgba(200, 166, 116, 0.36);
+  border-radius: 3px;
+  background: rgba(11, 14, 18, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--bronze-highlight);
+}
+
+.party-topbar .abyss-ui-btn--secondary {
+  --button-height: 36px;
+  min-width: 96px;
+  font-size: 0.78rem;
+  border-width: 12px 16px;
+  border-image-width: 12px 16px;
+  padding: 0 8px;
+}
+
+/* Showcase seat/party quick controls (subtle, clearly marked) */
+.party-sim-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid rgba(136, 198, 224, 0.28);
+  border-radius: 3px;
+  background: rgba(10, 14, 19, 0.76);
+}
+
+.party-sim-label {
+  font-size: 0.7rem;
+  color: #9ec8dc;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.party-sim-btn {
+  padding: 2px 7px;
+  border: 1px solid rgba(200, 166, 116, 0.28);
+  border-radius: 2px;
+  background: rgba(18, 22, 28, 0.9);
+  color: var(--ink-secondary);
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.party-sim-btn:hover,
+.party-sim-btn.is-active {
+  border-color: var(--bronze-highlight);
+  color: var(--bronze-highlight);
+  background: rgba(58, 44, 28, 0.78);
+}
+
+/* =========================================================
+   PERSONAL ROLE SELECTION UI
+   ========================================================= */
+.party-personal-ui {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 268px;
+  gap: 14px;
+  padding-top: 10px;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 320ms ease, transform 380ms var(--ease-cinematic);
+}
+
+.party-room-scene.is-view-personal.is-ui-visible .party-personal-ui {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Left Column: Compact Reused Honeycomb + Stats & Radar */
+.party-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.party-honeycomb-box {
+  --hex-w: 62px;
+  --hex-h: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px 12px;
+  border: 1px solid rgba(150, 115, 72, 0.28);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(11, 14, 18, 0.72) 0%, rgba(11, 14, 18, 0.56) 100%);
+}
+
+.party-honeycomb-box .hex-role-caption {
+  bottom: 10px;
+  font-size: 0.56rem;
+  padding: 1px 4px;
+}
+
+.party-honeycomb-box .hex-mystery-q {
+  font-size: 1.35rem;
+}
+
+.party-honeycomb-box .hex-mystery-tag {
+  font-size: 0.44rem;
+}
+
+.party-stats-card {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(150, 115, 72, 0.32);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(11, 14, 18, 0.80) 0%, rgba(9, 11, 15, 0.86) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.party-role-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid rgba(150, 115, 72, 0.24);
+  padding-bottom: 4px;
+}
+
+.party-role-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  color: var(--bronze-highlight);
+}
+
+.party-role-dmg {
+  font-size: 0.72rem;
+  color: var(--bronze-pale);
+  border: 1px solid rgba(150, 115, 72, 0.36);
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+.party-stats-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.role-radar-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.radar-grid-ring {
+  fill: rgba(20, 25, 32, 0.48);
+  stroke: rgba(150, 115, 72, 0.28);
+  stroke-width: 1;
+}
+
+.radar-spoke {
+  stroke: rgba(150, 115, 72, 0.24);
+  stroke-width: 1;
+}
+
+.radar-data-poly {
+  fill: rgba(132, 200, 232, 0.26);
+  stroke: rgba(176, 226, 248, 0.9);
+  stroke-width: 1.8;
+  transition: all 260ms var(--ease-cinematic);
+}
+
+.radar-data-poly.is-empty {
+  fill: rgba(150, 115, 72, 0.08);
+  stroke: rgba(150, 115, 72, 0.4);
+  stroke-dasharray: 3 3;
+}
+
+.radar-dot {
+  fill: var(--bronze-highlight);
+}
+
+.radar-label {
+  fill: var(--ink-secondary);
+  font-size: 10.5px;
+  font-family: var(--font-body);
+}
+
+.party-stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+}
+
+.party-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 6px;
+  background: rgba(20, 24, 30, 0.62);
+  border-radius: 2px;
+}
+
+.party-stat-row span {
+  color: var(--ink-muted);
+}
+
+.party-stat-row strong {
+  font-family: var(--font-mono);
+  color: var(--ink-primary);
+}
+
+.party-traits-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.party-trait-tag {
+  font-size: 0.68rem;
+  color: var(--bronze-pale);
+  border: 1px solid rgba(150, 115, 72, 0.3);
+  background: rgba(20, 24, 30, 0.68);
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+/* Center Column: Transparent window over the rune floor + skill chips on the left of the active hero */
+.party-center-col {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  pointer-events: none;
+  padding-bottom: 18px;
+  padding-left: 16px;
+}
+
+.party-skill-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 196px;
+  pointer-events: auto;
+}
+
+.party-skill-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(200, 166, 116, 0.32);
+  border-left: 3px solid var(--bronze-mid);
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(11, 14, 18, 0.86) 0%, rgba(11, 14, 18, 0.54) 100%);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.party-skill-chip[data-kind="basic"] {
+  border-left-color: #c8a674;
+}
+
+.party-skill-chip[data-kind="active"] {
+  border-left-color: #7cc6e8;
+}
+
+.party-skill-chip[data-kind="passive"] {
+  border-left-color: #a690d4;
+}
+
+.party-skill-kind {
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  margin-right: 4px;
+}
+
+.party-skill-cd {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--bronze-pale);
+}
+
+/* Right Column: Party Members Panel + Ready CTA */
+.party-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 12px 12px;
+  border-width: 24px;
+  border-image-width: 24px;
+  background: linear-gradient(180deg, rgba(11, 14, 18, 0.76) 0%, rgba(9, 11, 15, 0.86) 100%);
+  pointer-events: auto;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.party-panel-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  color: var(--bronze-highlight);
+  letter-spacing: 0.08em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(150, 115, 72, 0.28);
+}
+
+.party-member-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.party-member-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 9px;
+  align-items: center;
+  padding: 7px 8px;
+  border: 1px solid rgba(150, 115, 72, 0.26);
+  border-radius: 3px;
+  background: rgba(16, 20, 26, 0.76);
+}
+
+.party-member-card.is-local {
+  border-color: rgba(200, 166, 116, 0.65);
+  background: rgba(34, 28, 20, 0.72);
+}
+
+.party-member-card.is-empty {
+  border-style: dashed;
+  border-color: rgba(132, 120, 104, 0.28);
+  background: rgba(12, 15, 19, 0.42);
+}
+
+.member-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(150, 115, 72, 0.36);
+  background: #0d1015;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  color: var(--ink-muted);
+}
+
+.member-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.member-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.member-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  color: var(--ink-secondary);
+}
+
+.member-status-badge {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.member-status-badge.is-ready {
+  color: #a6e2fa;
+}
+
+.party-ready-btn {
+  width: 100%;
+  min-width: 0;
+}
+
+.party-ready-btn:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.55);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.party-ready-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+/* =========================================================
+   PARTY OVERVIEW BOTTOM BAR
+   ========================================================= */
+.party-overview-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(14px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  border: 1px solid rgba(200, 166, 116, 0.34);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(12, 15, 20, 0.82) 0%, rgba(9, 11, 14, 0.92) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 340ms ease, transform 420ms var(--ease-cinematic);
+}
+
+.party-room-scene.is-view-overview.is-ui-visible .party-overview-bar {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.overview-status-text {
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.overview-status-text strong {
+  color: var(--bronze-highlight);
+}
+
+.party-overview-bar .abyss-ui-btn {
+  min-width: 146px;
+}
+
+/* Expedition reserved status banner */
+.expedition-banner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 16;
+  padding: 18px 34px;
+  border: 1px solid rgba(164, 224, 250, 0.45);
+  border-radius: 4px;
+  background: rgba(8, 12, 17, 0.88);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+
+.party-room-scene.is-cam-expedition .expedition-banner {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.expedition-banner h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  color: var(--bronze-highlight);
+  letter-spacing: 0.14em;
+}
+
+.expedition-banner p {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+/* =========================================================
+   REDUCED MOTION SUPPORT
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .gate-door-leaf,
+  .gate-seam-light,
+  .gate-mist-puff,
+  .scene-lobby.is-gate-pushing .scene-bg-img,
+  .scene-lobby.is-gate-pushing .obj-join,
+  .scene-lobby.is-gate-pushing .obj-create,
+  .scene-lobby.is-gate-pushing .obj-roster,
+  .corridor-transition-layer,
+  .corridor-img,
+  .corridor-depth-arch,
+  .party-room-scene,
+  .party-world,
+  .party-slot-actor,
+  .actor-world-plate,
+  .party-personal-ui,
+  .party-overview-bar {
+    transition-duration: 140ms !important;
+    animation: none !important;
+  }
+}

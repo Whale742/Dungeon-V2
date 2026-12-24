@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/scenes/lobby.css?v=23" />
+  <link rel="stylesheet" href="../css/scenes/party-room.css?v=3" />
   <link rel="stylesheet" href="../css/scenes/game-viewport.css?v=3" />
   <link rel="stylesheet" href="../css/scenes/desktop-buttons.css?v=1" />
 </head>
@@ -45,13 +46,13 @@
           <div class="ambient-glow ambient-glow--gate" aria-hidden="true"></div>
           <div class="ambient-glow ambient-glow--codex" aria-hidden="true"></div>
 
-          <!-- CUTOUT OBJECT BUTTON 1: Expedition War Table (新建房間) -->
+          <!-- CUTOUT OBJECT BUTTON 1: Expedition War Table (新手教學入口) -->
           <button
             type="button"
             class="scene-object-btn obj-create"
             id="hotspotCreate"
-            data-action="create"
-            aria-label="新建房間：點擊遠征作戰桌以開啟新冒險"
+            data-action="tutorial"
+            aria-label="新手教學：點擊遠征作戰桌檢視教學規劃"
           >
             <img
               class="scene-object-img"
@@ -61,29 +62,37 @@
             />
             <span class="object-hit-mask" aria-hidden="true"></span>
             <span class="object-caption">
-              <span class="caption-title">新建房間</span>
+              <span class="caption-title">新手教學</span>
               <span class="caption-sub">遠征作戰桌</span>
             </span>
           </button>
 
-          <!-- CUTOUT OBJECT BUTTON 2: Abyssal Dungeon Gate (加入房間) -->
+          <!-- CUTOUT OBJECT BUTTON 2: Central Abyssal Gate (預設緊閉；整合建立與加入房間) -->
           <button
             type="button"
             class="scene-object-btn obj-join"
             id="hotspotJoin"
-            data-action="join"
-            aria-label="加入房間：點擊深淵秘門並輸入 6 位房號"
+            data-action="gate"
+            aria-label="深淵秘門：點擊建立房間或加入既有遠征隊伍"
           >
-            <img
-              class="scene-object-img"
-              src="../assets/environments/lobby/obj-abyssal-gate.png"
-              alt=""
-              draggable="false"
-            />
+            <span class="gate-visual-stack">
+              <img
+                class="scene-object-img"
+                src="../assets/environments/lobby/obj-abyssal-gate.png?v=2"
+                alt=""
+                draggable="false"
+              />
+              <span class="gate-door-overlay" id="gateDoorOverlay" aria-hidden="true">
+                <span class="gate-seam-light"></span>
+                <span class="gate-door-leaf gate-door-leaf--left"></span>
+                <span class="gate-door-leaf gate-door-leaf--right"></span>
+                <span class="gate-mist-puff"></span>
+              </span>
+            </span>
             <span class="object-hit-mask" aria-hidden="true"></span>
             <span class="object-caption">
-              <span class="caption-title">加入房間</span>
-              <span class="caption-sub">深淵秘門</span>
+              <span class="caption-title">深淵秘門</span>
+              <span class="caption-sub">建立 / 加入房間</span>
             </span>
           </button>
 
@@ -352,10 +361,66 @@
 
     <footer class="lobby-guide-bar" id="lobbyGuideBar" aria-live="polite">
       <span>滑過或點選場景物件進入：</span>
-      <button type="button" class="guide-link" data-trigger="create">遠征作戰桌（新建房間）</button>
-      <button type="button" class="guide-link" data-trigger="join">深淵秘門（加入房間）</button>
+      <button type="button" class="guide-link" data-trigger="tutorial">遠征作戰桌（新手教學）</button>
+      <button type="button" class="guide-link" data-trigger="gate">深淵秘門（建立 / 加入房間）</button>
       <button type="button" class="guide-link" data-trigger="roster">英靈碑廊（向右進入角色一覽）</button>
     </footer>
+
+    <!-- MODAL 0: Unified Abyssal Gate Menu (整合創建與加入房間) -->
+    <div class="modal-backdrop" id="modalGate" hidden role="dialog" aria-modal="true" aria-labelledby="modalGateTitle">
+      <div class="abyss-ui-panel modal-panel modal-panel--compact">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title" id="modalGateTitle">深淵秘門 · 遠征集結</h2>
+            <p class="modal-sub">
+              <span class="mode-pill mode-pill--showcase">展示模式（模擬連線）</span>
+              開啟深淵誓約之廳
+            </p>
+          </div>
+          <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
+        </div>
+
+        <div class="gate-choice-grid">
+          <button type="button" class="gate-choice-card" id="btnGateChooseCreate">
+            <span class="gate-choice-icon" aria-hidden="true">✦</span>
+            <span class="gate-choice-title">建立房間</span>
+            <span class="gate-choice-desc">鑄造六位深淵房號並以房主身分進入誓約之廳</span>
+          </button>
+          <button type="button" class="gate-choice-card" id="btnGateChooseJoin">
+            <span class="gate-choice-icon" aria-hidden="true">◈</span>
+            <span class="gate-choice-title">加入房間</span>
+            <span class="gate-choice-desc">輸入同行者分享的六位房號開啟秘門通道</span>
+          </button>
+        </div>
+
+        <p class="gate-hint-line">目前尚未接入正式房間伺服器；所有進房操作均為本地展示模擬。</p>
+      </div>
+    </div>
+
+    <!-- MODAL T: Tutorial Table Notice (左側桌子 — 新手教學規劃) -->
+    <div class="modal-backdrop" id="modalTutorial" hidden role="dialog" aria-modal="true" aria-labelledby="modalTutorialTitle">
+      <div class="abyss-ui-panel modal-panel modal-panel--compact">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title" id="modalTutorialTitle">遠征作戰桌 · 新手教學</h2>
+            <p class="modal-sub">互動式桌面教學場景（規劃中）</p>
+          </div>
+          <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
+        </div>
+
+        <div class="tutorial-notice-body">
+          <p>此處已預留為 <strong>Dungeon Abyss 2.0 新手教學入口</strong>。</p>
+          <p>後續版本將採用鏡頭靠近作戰桌、逐步轉為俯視桌面的連續轉場，透過書籍、羊皮紙與圖紙進行互動式引導。</p>
+          <p>目前尚無已定案之正式教學規則，本次先完成入口配置與場景預留。</p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
+            <span>返回大廳</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- MODAL 1: Create Room (新建房間) -->
     <div class="modal-backdrop" id="modalCreate" hidden role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle">
@@ -403,11 +468,11 @@
         <p class="modal-status-msg" id="createRoomMsg" aria-live="polite"></p>
 
         <div class="modal-footer">
-          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
-            <span>返回大廳</span>
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" id="btnBackToGateFromCreate">
+            <span>返回秘門選單</span>
           </button>
           <button type="button" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn" id="btnConfirmCreateRoom">
-            <span>進入選角備戰</span>
+            <span>解封進入誓約之廳</span>
           </button>
         </div>
       </div>
@@ -437,16 +502,145 @@
           <p class="modal-status-msg" id="joinRoomMsg" aria-live="polite"></p>
 
           <div class="modal-footer">
-            <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
-              <span>返回大廳</span>
+            <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" id="btnBackToGateFromJoin">
+              <span>返回秘門選單</span>
             </button>
-            <button type="submit" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn">
+            <button type="submit" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn" id="btnConfirmJoinRoom">
               <span>推開深淵秘門</span>
             </button>
           </div>
         </form>
       </div>
     </div>
+
+    <!-- STAGE 3 OVERLAY: Abyssal Stone Corridor Transition -->
+    <div class="corridor-transition-layer" id="corridorTransition" aria-hidden="true">
+      <img
+        class="corridor-img"
+        src="../assets/environments/lobby/abyss-corridor.png"
+        alt=""
+        draggable="false"
+      />
+      <div class="corridor-depth-arch"></div>
+      <div class="corridor-fog-veil"></div>
+    </div>
+
+    <!-- PARTY ROOM SCENE: 深淵誓約之廳 (Shared Camera World for Personal Selection & Party Overview) -->
+    <section class="party-room-scene" id="partyRoomScene" hidden aria-label="深淵誓約之廳 — 隊伍準備室">
+      <!-- WORLD LAYER: CameraController transforms ONLY this container -->
+      <div class="party-world-viewport">
+        <div class="party-world" id="partyWorld">
+          <img
+            class="party-hall-bg"
+            src="../assets/environments/lobby/prepare-hall.jpeg"
+            alt="深淵誓約之廳：哥德式圓形符文殿堂與中央深淵入口"
+            draggable="false"
+          />
+          <div class="party-ambient-layer" aria-hidden="true">
+            <div class="hall-portal-glow"></div>
+            <div class="hall-floor-rune-pulse"></div>
+            <div class="hall-mist-drift"></div>
+          </div>
+          <!-- Fixed world-space player slots (Player 1..4) -->
+          <div class="party-character-stage" id="partyCharacterStage"></div>
+        </div>
+        <div class="party-world-vignette" aria-hidden="true"></div>
+      </div>
+
+      <!-- INDEPENDENT GUI LAYER (Never scaled or distorted by camera transform) -->
+      <div class="party-ui-layer">
+        <header class="party-topbar">
+          <div class="party-topbar-left">
+            <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary" id="btnPartyLeave">
+              <span>返回大廳</span>
+            </button>
+            <div class="party-room-chip">
+              <span>房號</span>
+              <strong id="partyRoomCodeLabel">------</strong>
+            </div>
+            <span class="mode-pill mode-pill--showcase" id="partyModePill">展示模式（模擬連線）</span>
+          </div>
+
+          <div class="party-topbar-right">
+            <div class="party-sim-controls" aria-label="展示模式測試切換">
+              <span class="party-sim-label">站位</span>
+              <div id="partySimSeatRow" style="display:inline-flex;gap:3px;">
+                <button type="button" class="party-sim-btn is-active" data-seat="0">P1</button>
+                <button type="button" class="party-sim-btn" data-seat="1">P2</button>
+                <button type="button" class="party-sim-btn" data-seat="2">P3</button>
+                <button type="button" class="party-sim-btn" data-seat="3">P4</button>
+              </div>
+              <span class="party-sim-label" style="margin-left:6px;">人數</span>
+              <div id="partySimSizeRow" style="display:inline-flex;gap:3px;">
+                <button type="button" class="party-sim-btn" data-size="1">1</button>
+                <button type="button" class="party-sim-btn" data-size="2">2</button>
+                <button type="button" class="party-sim-btn" data-size="3">3</button>
+                <button type="button" class="party-sim-btn is-active" data-size="4">4</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- PERSONAL ROLE SELECTION UI -->
+        <div class="party-personal-ui" id="partyPersonalUi">
+          <!-- Left: Reused 15-Class Honeycomb + Bottom-Left Stats & Radar -->
+          <div class="party-left-col">
+            <div class="party-honeycomb-box">
+              <div class="honeycomb-grid" id="partyHoneycombGrid" role="listbox" aria-label="隊伍準備室職業列表"></div>
+            </div>
+            <div class="party-stats-card">
+              <div class="party-role-head">
+                <h3 class="party-role-name" id="partyRoleName">請選擇職業</h3>
+                <span class="party-role-dmg" id="partyRoleDmg">未選擇</span>
+              </div>
+              <div class="party-stats-body">
+                <div id="partyRadarWrap"></div>
+                <div class="party-stat-list" id="partyStatList"></div>
+              </div>
+              <div class="party-traits-row" id="partyTraitsRow"></div>
+            </div>
+          </div>
+
+          <!-- Center: Unobstructed circular rune floor + compact skill chips to the left -->
+          <div class="party-center-col">
+            <div class="party-skill-strip" id="partySkillStrip" aria-label="職業技能一覽"></div>
+          </div>
+
+          <!-- Right: Party Members Panel + Ready CTA -->
+          <aside class="abyss-ui-panel party-right-col" aria-label="隊伍成員狀態">
+            <h3 class="party-panel-title">
+              <span>誓約隊伍</span>
+              <span id="partyMemberCount">1 / 4</span>
+            </h3>
+            <div class="party-member-list" id="partyMemberList"></div>
+            <p class="party-ready-hint" id="partyReadyHint">請先選擇職業後再準備</p>
+            <button type="button" class="abyss-ui-btn abyss-ui-btn--primary party-ready-btn" id="btnPartyReady" disabled>
+              <span>準備</span>
+            </button>
+          </aside>
+        </div>
+
+        <!-- PARTY OVERVIEW BOTTOM BAR -->
+        <div class="party-overview-bar" id="partyOverviewBar">
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary" id="btnPartyCancelReady">
+            <span>取消準備</span>
+          </button>
+          <span class="overview-status-text" id="partyOverviewStatus">等待隊友準備中</span>
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--primary" id="btnPartyStartExpedition" disabled>
+            <span>開始遠征</span>
+          </button>
+        </div>
+
+        <!-- RESERVED EXPEDITION CAMERA PREVIEW BANNER -->
+        <div class="expedition-banner" id="expeditionBanner">
+          <h3>深淵入口已解除封印</h3>
+          <p>已預留 Expedition 鏡頭狀態；正式開幕劇情與戰鬥系統尚未接入。</p>
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary" id="btnPartyResetExpedition">
+            <span>返回隊伍全覽</span>
+          </button>
+        </div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -457,7 +651,9 @@
   <script src="../js/presentation/shared/live2d-rigs.js?v=30"></script>
   <script src="../js/presentation/shared/sage-snap-curves.js?v=2"></script>
   <script src="../js/presentation/shared/roster-entrances.js?v=66"></script>
-  <script src="../js/presentation/shared/live2d-engine.js?v=36"></script>
-  <script src="../js/scenes/lobby.js?v=22-frame"></script>
+  <script src="../js/presentation/shared/live2d-engine.js?v=37"></script>
+  <script src="../js/core/roles-data.js?v=1"></script>
+  <script src="../js/scenes/party-room.js?v=1"></script>
+  <script src="../js/scenes/lobby.js?v=24-corridor-flow"></script>
 </body>
 </html>
