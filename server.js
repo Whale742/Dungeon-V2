@@ -9,7 +9,6 @@ const __dirname = path.dirname(__filename);
 
 const ROOT_DIR = __dirname;
 const PUBLIC_DIR = path.resolve(ROOT_DIR, 'public');
-const SHOWCASE_DIR = path.resolve(ROOT_DIR, 'showcase');
 
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 3000;
@@ -44,6 +43,7 @@ const MIME_TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml; charset=utf-8',
@@ -79,11 +79,9 @@ function sendError(res, statusCode, message) {
 }
 
 /**
- * Resolve a decoded URL pathname into a safe file path inside allowed static roots.
+ * Resolve a decoded URL pathname into a safe file path inside `public/`.
  * Supports:
  *   - `/` -> `public/index.html`
- *   - `/showcase/...` -> `showcase/...`
- *   - `/public/...` -> `public/...` (supports showcase relative references `../../public/...`)
  *   - `/...` -> `public/...`
  *
  * @param {string} decodedPathname
@@ -105,16 +103,8 @@ function resolveStaticTarget(decodedPathname) {
     return { errorStatus: 403, errorMessage: '403 Forbidden' };
   }
 
-  let baseDir = PUBLIC_DIR;
-  let relSegments = rawSegments;
-
-  if (rawSegments[0] === 'showcase') {
-    baseDir = SHOWCASE_DIR;
-    relSegments = rawSegments.slice(1);
-  } else if (rawSegments[0] === 'public') {
-    baseDir = PUBLIC_DIR;
-    relSegments = rawSegments.slice(1);
-  }
+  const baseDir = PUBLIC_DIR;
+  const relSegments = rawSegments;
 
   const targetPath = relSegments.length === 0
     ? path.join(baseDir, 'index.html')
@@ -273,8 +263,7 @@ server.listen(PORT, HOST, () => {
   console.log('------------------------------------------------------------------------');
   console.log(`  正式大廳首頁 : ${baseUrl}/`);
   console.log(`  正式大廳頁面 : ${baseUrl}/pages/index.html`);
-  console.log(`  Showcase 大廳: ${baseUrl}/showcase/lobby/`);
-  console.log(`  Showcase GUI : ${baseUrl}/showcase/gui-lab/`);
+  console.log(`  手機版入口   : ${baseUrl}/pages/mobile.html`);
   console.log('------------------------------------------------------------------------');
   console.log(`  監聽位址     : ${HOST}:${PORT}（僅限本機；已封鎖 archive/、server/、docs/、.git/）`);
   console.log('  停止伺服器   : Ctrl + C');

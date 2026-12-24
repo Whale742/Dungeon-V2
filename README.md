@@ -19,10 +19,9 @@ npm start
 
 - **正式大廳首頁**：`http://127.0.0.1:3000/`（導向 `/pages/index.html`）
 - **正式大廳頁面**：`http://127.0.0.1:3000/pages/index.html`
-- **Showcase 大廳樣本**：`http://127.0.0.1:3000/showcase/lobby/`
-- **Showcase GUI Lab**：`http://127.0.0.1:3000/showcase/gui-lab/`
+- **手機版入口**：`http://127.0.0.1:3000/pages/mobile.html`
 
-> 安全邊界：本機預覽伺服器僅開放 `public/` 與 `showcase/`，禁止存取 `archive/`、`server/`、`docs/`、`.git/` 及任何隱藏檔或路徑穿越。未來進入正式後端階段時將依 Phase 1G 技術契約轉換至 Express ＋ Socket.IO。
+> 安全邊界：本機預覽伺服器僅開放 `public/`，禁止存取 `archive/`、`server/`、`docs/`、`.git/` 及任何隱藏檔或路徑穿越。未來進入正式後端階段時將依 Phase 1G 技術契約轉換至 Express ＋ Socket.IO。
 
 ---
 

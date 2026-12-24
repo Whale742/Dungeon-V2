@@ -447,22 +447,26 @@
       accent: '#38b6ff',
       accentSoft: 'rgba(56, 182, 255, 0.48)',
       sfxIntro: `${SFX}samurai-skill2-intro.mp3`,
-      sfxAction: `${SFX}samurai-skill.mp3`,
+      sfxAction: `${SFX}sword-slash-light.mp3`,
+      sfxActionHeavy: `${SFX}sword-slash-heavy.mp3`,
+      sfxSheathe: `${SFX}samurai-skill.mp3`,
       fxAssets: {
-        eyeStrip: `${FX}samurai/samurai-eye.png`,
-        soulActive: `${FX}samurai/soul/samurai_soul_active-512.webp`,
-        slash: `${FX}common/frost-slash.png`,
-        flare: `${FX}warrior/sword-glint-flare.png`
+        sheathed: '../assets/characters/roster-rigs/samurai-sheathed.png?v=1',
+        eye: `${FX}samurai/samurai-eye.png`,
+        soulBase: `${FX}samurai/soul/samurai_soul_base-256.webp`,
+        soulActive: `${FX}samurai/soul/samurai_soul_active-256.webp`,
+        soulMasks: `${FX}samurai/soul/samurai_soul_masks-256.webp`,
+        soulReadyFx: `${FX}samurai/soul/samurai_soul_ready_fx-256.webp`
       },
       bones: {
-        head: [0.53, 0.21],
-        eyes: [0.53, 0.21],
-        chest: [0.52, 0.37],
-        pelvis: [0.51, 0.54],
-        armL: [0.41, 0.19], // Upper katana draw grip
-        armR: [0.50, 0.35], // Lower hilt & blazing blue blade
-        cape: [0.50, 0.65],
-        feetY: 0.91
+        head: [0.525, 0.165],
+        eyes: [0.525, 0.172],
+        chest: [0.50, 0.31],
+        pelvis: [0.50, 0.48],
+        armL: [0.44, 0.08], // Upper katana draw grip
+        armR: [0.50, 0.38], // Lower hilt & blazing blue blade
+        cape: [0.35, 0.56],
+        feetY: 0.985
       },
       idle: {
         breathAmp: 0.0085,
@@ -475,12 +479,13 @@
         eyeGlow: '#3ec7ff'
       },
       action: {
-        id: 'iai_draw',
-        name: '拔刀・武魂解放',
+        id: 'swallow_idle',
+        name: '秘劍・燕返',
         interval: 10.0,
-        duration: 1.65,
-        pose: { chestY: 0.014, chestRot: -0.036, headRot: 0.03, armLRot: 0.16, armLY: -0.048, armRRot: -0.10 },
-        fxType: 'samurai_iai'
+        duration: 4.10,
+        silent: true,
+        pose: {},
+        fxType: 'samurai_swallow'
       }
     },
 

@@ -9,7 +9,7 @@
   "theme_color": "#0d0f12",
   "icons": [
     {
-      "src": "../assets/lobby/wax-seal.png",
+      "src": "../assets/environments/lobby/wax-seal.png",
       "sizes": "510x512",
       "type": "image/png"
     }

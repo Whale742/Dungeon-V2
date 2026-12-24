@@ -5,8 +5,8 @@
   'use strict';
 
   const tau = Math.PI * 2;
-  const samuraiDuration = 4.55;
-  const samuraiDrawBeat = 1 / samuraiDuration;
+  const samuraiDuration = 4.82;
+  const samuraiDrawBeat = 3.24 / samuraiDuration;
   const FX = '../assets/combat-fx/';
   const SFX = '../assets/sound/sfx/';
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -97,11 +97,165 @@
     ctx.restore();
   }
 
-  // Samurai beat-synced entrance: closed-eyes sheathed portrait -> pure white flash on audio beat -> cut to unsheathed portrait.
-  function drawSamuraiBeatCut(ctx, t, sheathed, flareImg, soulImg, slashImg, project) {
-    // Keep the ready pose visible until the blade reveal is hidden by whiteout.
-    if (sheathed?.naturalWidth && t < samuraiDrawBeat) {
-      const introA = ease(0, 0.055, t);
+  // V1 dungeon samurai blade / spark / speedline helpers (ported faithfully from samurai-animation.js)
+  const samuraiRnd = (n, sd = 1) => {
+    const v = Math.sin(n * 127.1 + sd * 311.7) * 43758.5453123;
+    return v - Math.floor(v);
+  };
+  let samuraiZanCache = null;
+
+  function getSamuraiZanSprites(img) {
+    if (!img?.naturalWidth) return null;
+    if (samuraiZanCache && samuraiZanCache.src === img) return samuraiZanCache;
+    const hw = Math.floor(img.naturalWidth / 2);
+    const h = img.naturalHeight;
+    // Slice left/right halves without getImageData() so it works cleanly on file:// origins.
+    const sliceHalf = (sx) => {
+      const c = document.createElement('canvas');
+      c.width = hw;
+      c.height = h;
+      const g = c.getContext('2d');
+      g.drawImage(img, sx, 0, hw, h, 0, 0, hw, h);
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, hw, h);
+      g.globalCompositeOperation = 'source-over';
+      return c;
+    };
+    samuraiZanCache = { src: img, full: sliceHalf(0), split: sliceHalf(hw) };
+    return samuraiZanCache;
+  }
+
+  function samuraiBladeShape(ctx, length, width) {
+    ctx.beginPath();
+    ctx.moveTo(-length * 0.52, 0);
+    ctx.lineTo(-length * 0.08, -width * 0.53);
+    ctx.lineTo(length * 0.52, 0);
+    ctx.lineTo(length * 0.08, width * 0.53);
+    ctx.closePath();
+  }
+
+  function drawSamuraiBlade(ctx, x, y, angle, length, width, opacity, progress = 1, sd = 1) {
+    if (opacity < 0.002 || progress <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.beginPath();
+    ctx.rect(-length * 0.56, -90, length * 1.12 * progress, 180);
+    ctx.clip();
+    // Layered additive passes replace expensive canvas shadowBlur so 4 rapid cuts never stutter.
+    ctx.globalAlpha = opacity * 0.14;
+    ctx.fillStyle = '#1d7cd6';
+    samuraiBladeShape(ctx, length * 1.04, width * 5.6);
+    ctx.fill();
+    ctx.globalAlpha = opacity * 0.24;
+    ctx.fillStyle = '#258ee7';
+    samuraiBladeShape(ctx, length, width * 3.4);
+    ctx.fill();
+    ctx.globalAlpha = opacity * 0.54;
+    ctx.fillStyle = '#58caff';
+    samuraiBladeShape(ctx, length, width * 1.75);
+    ctx.fill();
+    const core = ctx.createLinearGradient(-length / 2, 0, length / 2, 0);
+    core.addColorStop(0, 'rgba(71,180,255,0)');
+    core.addColorStop(0.17, '#91e4ff');
+    core.addColorStop(0.40, '#f2ffff');
+    core.addColorStop(0.65, '#ffffff');
+    core.addColorStop(0.88, '#a9e9ff');
+    core.addColorStop(1, 'rgba(72,170,255,0)');
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = core;
+    samuraiBladeShape(ctx, length, Math.max(1.5, width * 0.62));
+    ctx.fill();
+    ctx.globalAlpha = opacity * 0.24;
+    ctx.strokeStyle = '#7ccaff';
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < 2; i++) {
+      const offset = (i ? 1 : -1) * (4 + width * 0.8);
+      ctx.beginPath();
+      ctx.moveTo(-length * (0.42 + samuraiRnd(sd + i) * 0.05), offset);
+      ctx.lineTo(length * 0.40, offset);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSamuraiSparks(ctx, x, y, ms, sd, count = 20, power = 1, angle = -0.5) {
+    if (ms < 0 || ms > 340) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (let i = 0; i < count; i++) {
+      const life = 80 + samuraiRnd(i + 8, sd) * 180;
+      if (ms > life) continue;
+      const p = ms / life;
+      const a = angle + (samuraiRnd(i + 3, sd) > 0.5 ? Math.PI : 0) + (samuraiRnd(i + 11, sd) - 0.5) * 1.7;
+      const dist = (18 + samuraiRnd(i + 6, sd) * 130) * (1 - Math.pow(1 - p, 3)) * power;
+      const l = (3 + samuraiRnd(i + 12, sd) * 20) * (1 - p) * power;
+      const sx = x + Math.cos(a) * dist;
+      const sy = y + Math.sin(a) * dist + p * p * 12;
+      ctx.globalAlpha = Math.pow(1 - p, 1.5) * (0.42 + samuraiRnd(i + 22, sd) * 0.58);
+      ctx.strokeStyle = i % 4 ? '#8adfff' : '#f0fcff';
+      ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx - Math.cos(a) * l, sy - Math.sin(a) * l);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSamuraiSpeedLines(ctx, ms, duration, power = 1) {
+    if (ms < 0 || ms > duration) return;
+    const q = ms / duration;
+    const alpha = Math.sin(Math.PI * q) * 0.30 * power;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#acd9f3';
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 24; i++) {
+      const y = (-0.36 + samuraiRnd(i, 3) * 0.72) * 720;
+      const x = ((samuraiRnd(i + 7, 5) - 0.5) * 1280 + q * 340) % 1280;
+      const len = 48 + samuraiRnd(i + 8, 7) * 185;
+      ctx.lineWidth = i % 4 === 0 ? 1.3 : 0.65;
+      ctx.beginPath();
+      ctx.moveTo(x - len, y);
+      ctx.lineTo(x, y - 3);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // New Samurai 5-slash entrance:
+  // 1) Sheathed closed-eyes portrait + samurai-skill.mp3 -> fade to black
+  // 2) Pure black + centered samurai-eye.png (closed half) + samurai-skill2-intro.mp3 -> 1.0s later open eyes
+  // 3) V1 密劍・燕返 4-hit slashes (angles, blades, sparks, assassin-pursuit ×3 + sword-slash-heavy)
+  // 4) 0.5s delay -> samurai-skill1.png intact「斬」 -> 一刀兩斷 split「斬」+ heavy slash (NO samurai-skill.mp3)
+  // 5) Transition smoothly to the new Live2D unsheathed portrait
+  const SAMURAI_TIMELINE = {
+    fadeToBlackStart: 0.90,
+    fadeToBlackEnd: 1.12,
+    eyeIntroAt: 1.18,       // samurai-skill2-intro.mp3 plays here
+    eyeOpenAt: 2.18,        // exactly 1.00s after intro starts -> eyes open
+    eyeExitEnd: 2.58,       // samurai-eye.png fully gone before swallow cuts start
+    swallowStartAt: 2.62,   // 4 swallow cuts start AFTER eye strip vanishes
+    swallowInterval: 0.075, // exact V1 swallow interval (75ms)
+    swallowAngles: [-0.54, 0.57, -0.095, -0.81],
+    swallowOffsetY: [-3, 4, -6, 0],
+    zanAppearAt: 2.92,      // appears right as the 4th swallow slash ends (2.845s)
+    cleaveAt: 3.22,         // 5th slash: 一刀兩斷 (sword-slash-heavy only, no samurai-skill.mp3)
+    revealEnd: 3.40,
+  };
+
+  function drawSamuraiBeatCut(ctx, t, sheathed, eyeImg, zanImg, flareImg, soulImg, project) {
+    const sec = t * samuraiDuration;
+    const T = SAMURAI_TIMELINE;
+    const secPulse = (a, b, c, d) => ease(a, b, sec) * (1 - ease(c, d, sec));
+
+    // Phase 1: Closed-eyes sheathed portrait + subtle spirit aura + hilt glint
+    if (sheathed?.naturalWidth && sec < T.fadeToBlackEnd + 0.04) {
+      const introA = ease(0.0, 0.14, sec) * (1 - ease(T.fadeToBlackStart, T.fadeToBlackEnd, sec));
       const [tlx, tly] = project(0, 0);
       const [brx, bry] = project(1, 1);
       const w = brx - tlx;
@@ -109,30 +263,178 @@
       const cx = (tlx + brx) * 0.5;
       const cy = (tly + bry) * 0.5;
 
-      // Subtle gathering blue spirit tension behind the sheathed blade
-      const tension = ease(0.045, 0.195, t);
-      spriteDraw(ctx, soulImg, cx, cy - h * 0.08, w * (0.55 + tension * 0.25), introA * tension * 0.42, t * 1.1, 'screen');
+      const tension = ease(0.18, 0.90, sec);
+      spriteDraw(ctx, soulImg, cx, cy - h * 0.06, w * (0.58 + tension * 0.24), introA * tension * 0.42, sec * 0.9, 'screen');
 
       ctx.save();
       ctx.globalAlpha *= introA;
       ctx.drawImage(sheathed, tlx, tly, w, h);
       ctx.restore();
 
-      // Pre-flash gleam right on the hilt/scabbard throat before the beat drops
-      const preGlint = pulse(0.13, 0.18, 0.20, samuraiDrawBeat, t);
+      const preGlint = secPulse(0.32, 0.62, 0.72, 0.96);
       if (preGlint > 0) {
-        const [gx, gy] = project(0.47, 0.34);
-        spriteDraw(ctx, flareImg, gx, gy, 180 + preGlint * 220, preGlint * 0.92, 0.15, 'screen');
+        const [gx, gy] = project(0.48, 0.336);
+        spriteDraw(ctx, flareImg, gx, gy, 150 + preGlint * 190, preGlint * 0.88, 0.12, 'screen');
       }
     }
 
-    // The cut reveals the original drawing as the whiteout falls away.
-    const slashA = pulse(samuraiDrawBeat, 0.29, 0.39, 0.61, t);
-    if (slashA > 0) {
-      const expand = easeOut(samuraiDrawBeat, 0.60, t);
-      spriteDraw(ctx, soulImg, 0, -24, 340 + expand * 280, slashA * 0.72, t * 2.2, 'screen');
-      spriteDraw(ctx, slashImg, 0, -14, 540 + expand * 340, slashA * 0.96, -Math.PI * 0.44, 'screen');
-      spriteDraw(ctx, flareImg, 0, -24, 300 + expand * 220, slashA * 0.88, 0, 'screen');
+    // Solid black stage behind eye cut-in, 4 swallow cuts, and 一刀兩斷
+    const blackStage = ease(T.fadeToBlackStart, T.fadeToBlackEnd, sec) * (1 - ease(T.cleaveAt + 0.08, T.cleaveAt + 0.28, sec));
+    if (blackStage > 0.002) {
+      ctx.save();
+      ctx.fillStyle = `rgba(0,0,0,${blackStage.toFixed(3)})`;
+      ctx.fillRect(-1600, -1000, 3200, 2000);
+      ctx.restore();
+    }
+
+    // Speed lines during eye open and swallow burst
+    drawSamuraiSpeedLines(ctx, (sec - (T.eyeOpenAt - 0.04)) * 1000, 360, 0.72);
+    drawSamuraiSpeedLines(ctx, (sec - (T.swallowStartAt - 0.02)) * 1000, 420, 0.95);
+
+    // Phase 2: Centered samurai-eye.png cut-in (top half closed -> bottom half open at eyeOpenAt)
+    if (eyeImg?.naturalWidth && sec >= T.eyeIntroAt - 0.08 && sec <= T.eyeExitEnd + 0.05) {
+      const enter = easeOut(T.eyeIntroAt - 0.06, T.eyeIntroAt + 0.10, sec);
+      const exit = ease(T.eyeExitEnd - 0.14, T.eyeExitEnd, sec);
+      const alpha = clamp(enter * (1 - exit));
+      if (alpha > 0.005) {
+        const srcW = eyeImg.naturalWidth;
+        const halfH = Math.floor(eyeImg.naturalHeight / 2);
+        const stripW = 780;
+        const stripH = stripW * (halfH / srcW);
+        const isOpen = sec >= T.eyeOpenAt;
+        const slideX = (-1 + enter) * 70 + exit * 55;
+        const scl = 1.02 - 0.02 * enter + exit * 0.015;
+
+        ctx.save();
+        ctx.translate(slideX, 0);
+        ctx.rotate(-0.035);
+        ctx.scale(scl, scl);
+        ctx.globalAlpha *= alpha;
+
+        // Soft glowing blue aura behind strip
+        glow(ctx, 0, 0, stripW * 0.45, isOpen ? 'rgba(62, 199, 255, 0.48)' : 'rgba(56, 132, 205, 0.22)', 1);
+
+        // Clip cleanly so only the closed or open half renders with crisp dark framing
+        ctx.drawImage(eyeImg, 0, isOpen ? halfH : 0, srcW, halfH, -stripW / 2, -stripH / 2, stripW, stripH);
+
+        // Top & bottom subtle gold-cyan hairline borders
+        ctx.strokeStyle = isOpen ? 'rgba(130, 224, 255, 0.65)' : 'rgba(220, 196, 140, 0.35)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-stripW / 2, -stripH / 2);
+        ctx.lineTo(stripW / 2, -stripH / 2);
+        ctx.moveTo(-stripW / 2, stripH / 2);
+        ctx.lineTo(stripW / 2, stripH / 2);
+        ctx.stroke();
+
+        // Eye open flare & horizontal light sweep (from V1 samurai-animation.js)
+        const fMs = (sec - T.eyeOpenAt) * 1000;
+        if (fMs >= 0 && fMs < 180) {
+          const flash = Math.pow(1 - fMs / 180, 2);
+          glow(ctx, 0, 0, stripW * 0.38, `rgba(220, 245, 255, ${(0.95 * flash).toFixed(3)})`, 0.9);
+          const sweepX = (-1 + clamp(fMs / 110) * 2.0) * (stripW * 0.6);
+          const sweepA = fMs <= 110 ? Math.sin(Math.PI * fMs / 110) : 0;
+          if (sweepA > 0) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const sg = ctx.createLinearGradient(sweepX - 80, 0, sweepX + 80, 0);
+            sg.addColorStop(0, 'rgba(140,225,255,0)');
+            sg.addColorStop(0.5, `rgba(240,252,255,${(sweepA * 0.85).toFixed(3)})`);
+            sg.addColorStop(1, 'rgba(140,225,255,0)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(-stripW / 2, -stripH / 2, stripW, stripH);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Phase 3: V1 密劍・燕返 — 4 rapid cyan-white blade cuts + sparks (starts AFTER samurai-eye.png vanishes!)
+    for (let i = 0; i < 4; i++) {
+      const hitSec = T.swallowStartAt + i * T.swallowInterval;
+      const ms = (sec - (hitSec - 0.018)) * 1000;
+      if (ms < 0 || ms > 340) continue;
+      const isFinal = i === 3;
+      const alpha = Math.pow(1 - clamp((ms - 42) / (isFinal ? 265 : 210)), 2);
+      const width = (isFinal ? 12 : 7) * (isFinal ? 1.15 : 1);
+      const angle = T.swallowAngles[i];
+      const y = T.swallowOffsetY[i] * 2.2;
+      drawSamuraiBlade(ctx, 0, y, angle, isFinal ? 980 : 880, width, alpha, easeOut(0, 32, ms), i + 15);
+      drawSamuraiSparks(ctx, 0, y, (sec - hitSec) * 1000, i + 17, isFinal ? 30 : 20, isFinal ? 1.25 : 0.95, angle);
+    }
+
+    // Phase 4: 0.5s after 4th slash -> samurai-skill1.png intact「斬」-> 一刀兩斷 split「斬」+ 5th heavy slash!
+    if (sec >= T.zanAppearAt && sec <= T.cleaveAt + 0.95) {
+      const sprites = getSamuraiZanSprites(zanImg);
+      // Diagonal targeting lock line before cleave
+      if (sec < T.cleaveAt + 0.04) {
+        const prog = easeOut(T.zanAppearAt, T.zanAppearAt + 0.12, sec);
+        const gather = clamp((sec - (T.cleaveAt - 0.12)) / 0.12);
+        const fade = 1 - clamp((sec - T.cleaveAt) / 0.04);
+        ctx.save();
+        ctx.rotate(-0.485);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = '#a8ddf6';
+        ctx.globalAlpha = (0.28 + 0.45 * gather) * fade;
+        ctx.lineWidth = 1.2;
+        const len = 880;
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.5 * prog, 0);
+        ctx.lineTo(len * 0.5 * prog, 0);
+        ctx.stroke();
+        if (gather > 0) {
+          for (let i = 0; i < 8; i++) {
+            const side = i % 2 ? 1 : -1;
+            const lx = side * len * (0.12 + samuraiRnd(i, 8) * 0.39) * (1 - gather);
+            ctx.globalAlpha = (1 - gather) * 0.85 * fade;
+            ctx.strokeStyle = '#cbefff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(lx, 0);
+            ctx.lineTo(lx - side * 18, 0);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      if (sprites) {
+        const preIn = ease(T.zanAppearAt, T.zanAppearAt + 0.10, sec);
+        const preOut = 1 - ease(T.cleaveAt - 0.01, T.cleaveAt + 0.015, sec);
+        const pre = preIn * preOut;
+        const splitQ = clamp((sec - T.cleaveAt) / 0.85);
+        const splitA = sec >= T.cleaveAt ? (1 - ease(T.cleaveAt + 0.28, T.cleaveAt + 0.88, sec)) : 0;
+        const baseW = 300;
+        const baseH = baseW * (sprites.full.height / sprites.full.width);
+
+        ctx.save();
+        ctx.rotate(-0.227); // ~ -13deg V1 zanOverlay angle
+        ctx.globalCompositeOperation = 'screen';
+        if (pre > 0.005) {
+          const s = 0.86 + pre * 0.14;
+          ctx.save();
+          ctx.globalAlpha *= pre * 0.96;
+          ctx.drawImage(sprites.full, -baseW * s / 2, -baseH * s / 2, baseW * s, baseH * s);
+          ctx.restore();
+        }
+        if (splitA > 0.005) {
+          const s = 1.0 + splitQ * 0.48;
+          ctx.save();
+          ctx.globalAlpha *= splitA;
+          ctx.drawImage(sprites.split, -baseW * s / 2, -baseH * s / 2, baseW * s, baseH * s);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 5th slash blade & full-screen slice + sparks (一刀兩斷; no sword-glint-flare after draw)
+    if (sec >= T.cleaveAt - 0.015 && sec <= T.cleaveAt + 0.45) {
+      const ms = (sec - (T.cleaveAt - 0.015)) * 1000;
+      const alpha = Math.pow(1 - clamp((ms - 45) / 340), 1.8);
+      drawSamuraiBlade(ctx, 0, 8, -0.485, 1180, 15, alpha, easeOut(0, 32, ms), 99);
+      drawSamuraiSparks(ctx, 0, 8, (sec - T.cleaveAt) * 1000, 101, 34, 1.45, -0.485);
     }
   }
 
@@ -251,11 +553,13 @@
         let oy = 0; // screen-space offset in drawH units (-up)
         let black = 0;
         if (s < 1.426) {
+          zoom = 0.86;
+          oy = -0.025;
           black = lerp(0.34, 0.14, ease(0, 1.426, s));
         } else if (s < 2.507) {
           const p = ease(1.426, 2.507, s);
-          zoom = lerp(1.0, 1.16, p);
-          oy = lerp(0, 0.07, p);
+          zoom = lerp(0.86, 1.16, p);
+          oy = lerp(-0.025, 0.07, p);
           black = lerp(0.14, 0.24, p);
         } else if (s < 2.875) {
           const p = easeOut(2.507, 2.875, s);
@@ -290,15 +594,15 @@
           black
         };
       },
-      paint({ ctx, t, project, sprite }) {
+      paintBg({ ctx, t, project, sprite }) {
         const s = t * mageDuration;
-        // 1. Tilted perspective arcane summoning ring on the floor (fixed full-body framing)
+        // 1. Tilted perspective arcane summoning ring on the floor, layered beneath the mage portrait
         const ringImg = sprite('ring');
         const ringAlpha = pulse(0.0, 0.368, 1.196, 2.024, s);
         if (ringImg?.naturalWidth && ringAlpha > 0) {
-          const [fx, fy] = project(0.50, 0.89);
+          const [fx, fy] = project(0.50, 0.925);
           const ringScale = 0.38 + 0.62 * easeOut(0.0, 0.644, s);
-          const rw = 340 * ringScale;
+          const rw = 380 * ringScale;
           const rh = rw * ringImg.naturalHeight / ringImg.naturalWidth;
           ctx.save();
           ctx.translate(fx, fy);
@@ -309,37 +613,40 @@
           ctx.globalAlpha *= ringAlpha * 0.96;
           ctx.drawImage(ringImg, -rw / 2, -rh / 2, rw, rh);
           ctx.restore();
+        }
+      },
+      paint({ ctx, t, project, sprite }) {
+        const s = t * mageDuration;
+        const [fx, fy] = project(0.50, 0.925);
+        // Dramatic instant teleport light pillar & glow at arrival (0.828s)
+        const arrival = pulse(0.759, 0.837, 0.92, 1.564, s);
+        if (arrival > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha *= arrival * 0.92;
+          // Outer vivid purple light pillar
+          const beamW = lerp(190, 42, easeOut(0.828, 1.564, s));
+          const grad = ctx.createLinearGradient(fx - beamW, 0, fx + beamW, 0);
+          grad.addColorStop(0, 'transparent');
+          grad.addColorStop(0.28, 'rgba(138, 43, 226, 0.68)');
+          grad.addColorStop(0.5, 'rgba(176, 82, 255, 0.96)');
+          grad.addColorStop(0.72, 'rgba(138, 43, 226, 0.68)');
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.fillRect(fx - beamW, fy - 760, beamW * 2, 790);
 
-          // Dramatic instant teleport light pillar & glow at arrival (0.828s)
-          const arrival = pulse(0.759, 0.837, 0.92, 1.564, s);
-          if (arrival > 0) {
-            ctx.save();
-            ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha *= arrival * 0.92;
-            // Outer vivid purple light pillar
-            const beamW = lerp(190, 42, easeOut(0.828, 1.564, s));
-            const grad = ctx.createLinearGradient(fx - beamW, 0, fx + beamW, 0);
-            grad.addColorStop(0, 'transparent');
-            grad.addColorStop(0.28, 'rgba(138, 43, 226, 0.68)');
-            grad.addColorStop(0.5, 'rgba(176, 82, 255, 0.96)');
-            grad.addColorStop(0.72, 'rgba(138, 43, 226, 0.68)');
-            grad.addColorStop(1, 'transparent');
-            ctx.fillStyle = grad;
-            ctx.fillRect(fx - beamW, fy - 760, beamW * 2, 790);
+          // Inner white-hot core layered over purple for glowing effect
+          const coreW = beamW * 0.36;
+          const coreGrad = ctx.createLinearGradient(fx - coreW, 0, fx + coreW, 0);
+          coreGrad.addColorStop(0, 'transparent');
+          coreGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.95)');
+          coreGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = coreGrad;
+          ctx.fillRect(fx - coreW, fy - 760, coreW * 2, 790);
+          ctx.restore();
 
-            // Inner white-hot core layered over purple for glowing effect
-            const coreW = beamW * 0.36;
-            const coreGrad = ctx.createLinearGradient(fx - coreW, 0, fx + coreW, 0);
-            coreGrad.addColorStop(0, 'transparent');
-            coreGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.95)');
-            coreGrad.addColorStop(1, 'transparent');
-            ctx.fillStyle = coreGrad;
-            ctx.fillRect(fx - coreW, fy - 760, coreW * 2, 790);
-            ctx.restore();
-
-            glow(ctx, fx, fy - 180, 340, 'rgba(155, 65, 255, 0.90)', arrival * 0.85);
-            glow(ctx, fx, fy - 220, 150 + easeOut(0.828, 1.472, s) * 180, 'rgba(255, 255, 255, 0.95)', arrival * 0.72);
-          }
+          glow(ctx, fx, fy - 180, 340, 'rgba(155, 65, 255, 0.90)', arrival * 0.85);
+          glow(ctx, fx, fy - 220, 150 + easeOut(0.828, 1.472, s) * 180, 'rgba(255, 255, 255, 0.95)', arrival * 0.72);
         }
 
         // 2. Inward-sucking energy gather using arcane-beam-burst.png
@@ -763,27 +1070,81 @@
       };
     })(),
 
-    // 12. SAMURAI — Closed-eyes sheathed portrait -> beat-synced blinding white flash -> cut to unsheathed blazing-blue portrait!
-    samurai: {
-      duration: samuraiDuration, reveal: [samuraiDrawBeat, samuraiDrawBeat + 0.008],
-      pose: [0.24, 0.61], cues: [0, 0], preloadSfx: true,
-      assets: {
-        closed: '../assets/characters/roster-rigs/samurai-sheathed.webp?v=4',
-        flare: FX + 'warrior/sword-glint-flare.png',
-        soul: FX + 'samurai/soul/samurai_soul_active-512.webp',
-        slash: FX + 'common/frost-slash.png'
-      },
-      camera: [
-        [0.0, 0.52, 0.34, 1.85, 0.0, 0.88],
-        [0.20, 0.52, 0.31, 2.08, 0.0, 0.76],
-        [0.32, 0.52, 0.36, 1.65, 0.0, 0.32],
-        [0.82, 0.50, 0.50, 1.0, 0.0, 0.0]
-      ],
-      paint({ ctx, t, sprite, project }) {
-        drawSamuraiBeatCut(ctx, t, sprite('closed'), sprite('flare'), sprite('soul'), sprite('slash'), project);
-      },
-      wash: (t) => ['#ffffff', pulse(0.18, 0.20, 0.25, 0.38, t), 'source-over']
-    },
+    // 12. SAMURAI — Sheathed closed-eyes + samurai-skill.mp3 -> black -> samurai-eye.png closed ->
+    // samurai-skill2-intro.mp3 -> +1.0s open eyes + V1 密劍・燕返 4 cuts -> +0.5s samurai-skill1.png 一刀兩斷 (5th cut, no samurai-skill.mp3) -> new portrait!
+    samurai: (() => {
+      const S = (sec) => sec / samuraiDuration;
+      const T = SAMURAI_TIMELINE;
+      return {
+        duration: samuraiDuration,
+        reveal: [S(T.cleaveAt + 0.02), S(T.cleaveAt + 0.08)],
+        pose: [S(T.cleaveAt + 0.05), S(samuraiDuration - 0.15)],
+        cues: [null, null],
+        preloadSfx: true,
+        extraSfx: [
+          [0.0, SFX + 'samurai-skill.mp3', 0.42, 0],
+          [S(T.eyeIntroAt), SFX + 'samurai-skill2-intro.mp3', 0.44, 0],
+          // 密劍・燕返 4-hit SFX (after samurai-eye.png vanishes; all 4 use sword-slash-light.mp3)
+          [S(T.swallowStartAt), SFX + 'sword-slash-light.mp3', 0.44, 1],
+          [S(T.swallowStartAt + T.swallowInterval), SFX + 'sword-slash-light.mp3', 0.44, 2],
+          [S(T.swallowStartAt + T.swallowInterval * 2), SFX + 'sword-slash-light.mp3', 0.44, 3],
+          [S(T.swallowStartAt + T.swallowInterval * 3), SFX + 'sword-slash-light.mp3', 0.48, 4],
+          // 5th slash 一刀兩斷 (sword-slash-heavy.mp3, NO samurai-skill.mp3)
+          [S(T.cleaveAt), SFX + 'sword-slash-heavy.mp3', 0.52, 0],
+        ],
+        assets: {
+          closed: '../assets/characters/roster-rigs/samurai-sheathed.png?v=1',
+          eye: FX + 'samurai/samurai-eye.png',
+          zan: FX + 'samurai/samurai-skill1.png',
+          flare: FX + 'warrior/sword-glint-flare.png',
+          soul: FX + 'samurai/soul/samurai_soul_active-512.webp',
+        },
+        camera(t) {
+          const sec = t * samuraiDuration;
+          if (sec < T.fadeToBlackEnd) {
+            const p = ease(0, T.fadeToBlackStart, sec);
+            return {
+              x: 0.50,
+              y: lerp(0.32, 0.24, p),
+              zoom: lerp(1.55, 1.85, p),
+              rot: 0,
+              black: lerp(0.55, 1.0, ease(T.fadeToBlackStart, T.fadeToBlackEnd, sec))
+            };
+          }
+          if (sec < T.cleaveAt) {
+            return { x: 0.50, y: 0.28, zoom: 1.55, rot: 0, black: 1.0 };
+          }
+          // Brief impact shake on 5th slash (一刀兩斷), then smooth pull-back to full portrait
+          const d = sec - T.cleaveAt;
+          const shakeEnv = d >= 0 && d < 0.28 ? Math.exp(-d * 10) : 0;
+          const sx = Math.sin(d * 85) * 0.014 * shakeEnv;
+          const sy = Math.cos(d * 97) * 0.010 * shakeEnv;
+          const out = ease(T.cleaveAt + 0.05, samuraiDuration - 0.18, sec);
+          return {
+            x: 0.50 + sx,
+            y: lerp(0.34, 0.50, out) + sy,
+            zoom: lerp(1.32, 1.0, out),
+            rot: 0,
+            black: lerp(0.70, 0.0, ease(T.cleaveAt + 0.06, samuraiDuration - 0.55, sec))
+          };
+        },
+        paint({ ctx, t, sprite, project }) {
+          drawSamuraiBeatCut(
+            ctx, t,
+            sprite('closed'), sprite('eye'), sprite('zan'),
+            sprite('flare'), sprite('soul'),
+            project
+          );
+        },
+        wash: (t) => {
+          const sec = t * samuraiDuration;
+          const openFlash = pulse(T.eyeOpenAt - 0.005, T.eyeOpenAt + 0.01, T.eyeOpenAt + 0.03, T.eyeOpenAt + 0.12, sec) * 0.55;
+          const swallowFinal = pulse(T.swallowStartAt + T.swallowInterval * 3, T.swallowStartAt + T.swallowInterval * 3 + 0.01, T.swallowStartAt + T.swallowInterval * 3 + 0.025, T.swallowStartAt + T.swallowInterval * 3 + 0.11, sec) * 0.72;
+          const cleaveFlash = pulse(T.cleaveAt - 0.005, T.cleaveAt + 0.012, T.cleaveAt + 0.045, T.cleaveAt + 0.28, sec) * 0.96;
+          return ['#ffffff', Math.max(openFlash, swallowFinal, cleaveFlash), 'source-over'];
+        }
+      };
+    })(),
 
 
     // Sage: charge & snap hand pinned at exact curve origin -> golden equation curves burst from fingertip
@@ -838,7 +1199,7 @@
     // extended pause -> augur3 hand fades in/out while stroking down (mask aligned to middle finger, no green line) ->
     // pause -> exact pixel-locked 8-pointed star cutout stays glued 1:1 to card-good while camera zooms through to portrait. (All SFX disabled.)
     augur: (() => {
-      const duration = 15.35;
+      const duration = 14.65;
       const S = (sec) => sec / duration;
 
       // Exact timeline in seconds (normalized via S())
@@ -856,11 +1217,11 @@
       const explodeAt   = S(9.10); // 1.25s violent shake + continuous flipping
       const explodeEnd  = S(9.55); // 0.45s explosion burst flips out card-bad
 
-      const handStart   = S(11.00); // 1.45s EXTRA-LONG pause on card-bad before hand arrives
+      const handStart   = S(11.00); // 1.45s EXTRA-LONG pause on card-bad before hand arrives & camera zooms in
       const handEnd     = S(12.65); // 1.65s smooth hand stroke with fade-in/fade-out
 
-      const starStart   = S(13.45); // 0.80s pause holding blessed card-good
-      const starEnd     = S(15.25); // 1.80s continuous zoom through locked 8-pointed star portal
+      const starStart   = lerp(handStart, handEnd, 0.52); // Activate 8-pointed star cutout just past halfway of hand stroke
+      const starEnd     = S(14.55); // Continuous zoom finishes seamlessly back at portrait
 
       const cardCount = 9;
       const cardW = 228;
@@ -1180,26 +1541,12 @@
             spriteDraw(ctx, flareImg, 0, 0, 320 + ep * 680, burstA * 0.96, ep * 0.5, 'screen');
           }
 
-          // 5. augur3.png hand strokes downward with smooth fade-in and fade-out,
-          // masking card-bad -> card-good strictly along the middle finger.
-          if (t >= handStart && t < handEnd) {
-            const hu = clamp((t - handStart) / (handEnd - handStart));
-            drawMaskedGoodCard(ctx, cardBad, cardGood, hu);
-
-            const { x: hx, y: hy, rot: hRot } = handStrokePose(hu);
-            const hAlpha = ease(0, 0.22, hu) * (1 - ease(0.78, 1.0, hu));
-            ctx.save();
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
-            ctx.shadowBlur = 22;
-            spriteDraw(ctx, handStrokeImg, hx, hy, handDrawW, hAlpha, hRot, 'source-over');
-            ctx.restore();
-          }
-
-          // 6. Pause on card-good, then zoom straight through the EXACT pixel-locked 8-pointed star cutout
-          if (t >= handEnd) {
-            const zu = clamp((t - starStart) / (starEnd - starStart));
-            // Pure camera zoom with star mask locked 1:1 to card-good (zero drift / misalignment)
-            const zoom = t < starStart ? 1.0 : Math.pow(1.0 + zu * 3.8, 2.7);
+          // 5 & 6. Hand strokes downward with fade-in/fade-out masking card-bad -> card-good along the middle finger.
+          // Once the hand passes halfway (t >= starStart), BOTH the camera zoom AND the exact 1:1 8-pointed star
+          // cutout begin simultaneously, zooming straight through to the portrait.
+          if (t >= handStart) {
+            const zoomU = clamp((t - starStart) / (starEnd - starStart));
+            const zoom = t < starStart ? 1.0 : Math.pow(1.0 + zoomU * 4.2, 2.55);
             const cardFade = 1 - ease(starEnd - S(0.45), starEnd, t);
             const starCX = cardStarCenterX * cardW;
             const starCY = cardStarCenterY * cardH;
@@ -1209,25 +1556,45 @@
             ctx.scale(zoom, zoom);
             ctx.translate(-starCX, -starCY);
 
-            if (t >= handEnd && t < starStart) {
-              glow(ctx, starCX, starCY, 220, 'rgba(110, 240, 165, 0.40)', 0.5);
-            }
-            spriteDraw(ctx, cardGood, 0, 0, cardW, cardFade, 0, 'source-over');
-
+            // Golden rim glow drawn BEFORE destination-out so the portrait inside stays crisp
             if (t >= starStart) {
-              // Golden rim glow drawn BEFORE destination-out so the portrait inside stays crisp
+              const zu = clamp((t - starStart) / (starEnd - starStart));
               const rimA = pulse(0.0, 0.16, 0.52, 0.85, zu);
               if (rimA > 0.01) {
                 glow(ctx, starCX, starCY, 185, 'rgba(255, 222, 145, 0.58)', rimA * 0.45);
               }
+            }
+
+            // Card layer: masked bad -> good during hand stroke, solid good afterward
+            if (t < handEnd) {
+              const hu = clamp((t - handStart) / (handEnd - handStart));
+              drawMaskedGoodCard(ctx, cardBad, cardGood, hu);
+            } else {
+              spriteDraw(ctx, cardGood, 0, 0, cardW, cardFade, 0, 'source-over');
+            }
+
+            // Punch out exact 1:1 star cutout once hand has passed halfway
+            if (t >= starStart) {
               ctx.save();
               ctx.globalCompositeOperation = 'destination-out';
-              // Strictly scale = 1.0 so the cutout NEVER drifts off card-good.png's printed 8-pointed star
               traceCardStar(ctx, starCX, starCY, 1.0, cardW, cardH);
               ctx.fillStyle = '#000000';
               ctx.fill();
               ctx.restore();
             }
+
+            // Hand drawn ON TOP of the cutout so the hand never gets punched through while finishing its stroke
+            if (t < handEnd) {
+              const hu = clamp((t - handStart) / (handEnd - handStart));
+              const { x: hx, y: hy, rot: hRot } = handStrokePose(hu);
+              const hAlpha = ease(0, 0.22, hu) * (1 - ease(0.78, 1.0, hu));
+              ctx.save();
+              ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+              ctx.shadowBlur = 22;
+              spriteDraw(ctx, handStrokeImg, hx, hy, handDrawW, hAlpha, hRot, 'source-over');
+              ctx.restore();
+            }
+
             ctx.restore();
           }
 
@@ -1310,7 +1677,7 @@
         extraSfx: [
           [intro1Cue, SFX + 'Onmyoji-intro-1.mp3', 0.44],
           [intro2Cue, SFX + 'mage-intro-2.mp3', 0.42],
-          [intro2Cue, SFX + 'Onmyoji-intro-2.mp3', 0.44],
+          [scatterStart, SFX + 'Onmyoji-intro-2.mp3', 0.44, 0, convergeStart],
           [intro3Cue, SFX + 'Onmyoji-intro-3.mp3', 0.44]
         ],
         assets: {
@@ -1473,6 +1840,20 @@
     };
   }
 
+  function renderBg(scene, ctx, w, h, t, project, sprite, accent) {
+    local(ctx, w, h, () => {
+      ctx.globalAlpha = 1 - ease(0.79, 0.98, t);
+      const unit = Math.min(w, h) / 720;
+      scene.paintBg({
+        ctx, t, sprite, accent,
+        project: (u, v) => {
+          const [x, y] = project(u, v);
+          return [(x - 0.5) * w / unit, (y - 0.5) * h / unit];
+        }
+      });
+    });
+  }
+
   function render(scene, ctx, w, h, t, project, sprite, accent) {
     ctx.clearRect(0, 0, w, h);
     const washSpec = scene.wash ? scene.wash(t) : null;
@@ -1496,5 +1877,88 @@
     }
   }
 
-  window.AbyssRosterEntrances = { scenes, camera, render, ease, warriorLift, warriorImpact, assassinCuts, bardRipples, sageMath };
+  // Reusable idle 密劍・燕返 sequence: black stage -> samurai-eye.png closed -> open (+1.0s) -> exit -> 4 swallow cuts.
+  function drawSamuraiSwallowSequence(ctx, sec, eyeImg, timings) {
+    const T = timings;
+    // Solid black backdrop behind eye cut-in & 4 swallow cuts
+    const blackStage = ease(T.fadeToBlackStart, T.fadeToBlackEnd, sec) * (1 - ease(T.fadeOutStart, T.fadeOutEnd, sec));
+    if (blackStage > 0.002) {
+      ctx.save();
+      ctx.fillStyle = `rgba(0,0,0,${blackStage.toFixed(3)})`;
+      ctx.fillRect(-1600, -1000, 3200, 2000);
+      ctx.restore();
+    }
+
+    drawSamuraiSpeedLines(ctx, (sec - (T.eyeOpenAt - 0.04)) * 1000, 360, 0.72);
+    drawSamuraiSpeedLines(ctx, (sec - (T.swallowStartAt - 0.02)) * 1000, 420, 0.95);
+
+    if (eyeImg?.naturalWidth && sec >= T.eyeIntroAt - 0.08 && sec <= T.eyeExitEnd + 0.05) {
+      const enter = easeOut(T.eyeIntroAt - 0.06, T.eyeIntroAt + 0.10, sec);
+      const exit = ease(T.eyeExitEnd - 0.14, T.eyeExitEnd, sec);
+      const alpha = clamp(enter * (1 - exit));
+      if (alpha > 0.005) {
+        const srcW = eyeImg.naturalWidth;
+        const halfH = Math.floor(eyeImg.naturalHeight / 2);
+        const stripW = 780;
+        const stripH = stripW * (halfH / srcW);
+        const isOpen = sec >= T.eyeOpenAt;
+        const slideX = (-1 + enter) * 70 + exit * 55;
+        const scl = 1.02 - 0.02 * enter + exit * 0.015;
+
+        ctx.save();
+        ctx.translate(slideX, 0);
+        ctx.rotate(-0.035);
+        ctx.scale(scl, scl);
+        ctx.globalAlpha *= alpha;
+
+        glow(ctx, 0, 0, stripW * 0.45, isOpen ? 'rgba(62, 199, 255, 0.48)' : 'rgba(56, 132, 205, 0.22)', 1);
+        ctx.drawImage(eyeImg, 0, isOpen ? halfH : 0, srcW, halfH, -stripW / 2, -stripH / 2, stripW, stripH);
+
+        ctx.strokeStyle = isOpen ? 'rgba(130, 224, 255, 0.65)' : 'rgba(220, 196, 140, 0.35)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-stripW / 2, -stripH / 2);
+        ctx.lineTo(stripW / 2, -stripH / 2);
+        ctx.moveTo(-stripW / 2, stripH / 2);
+        ctx.lineTo(stripW / 2, stripH / 2);
+        ctx.stroke();
+
+        const fMs = (sec - T.eyeOpenAt) * 1000;
+        if (fMs >= 0 && fMs < 180) {
+          const flash = Math.pow(1 - fMs / 180, 2);
+          glow(ctx, 0, 0, stripW * 0.38, `rgba(220, 245, 255, ${(0.95 * flash).toFixed(3)})`, 0.9);
+          const sweepX = (-1 + clamp(fMs / 110) * 2.0) * (stripW * 0.6);
+          const sweepA = fMs <= 110 ? Math.sin(Math.PI * fMs / 110) : 0;
+          if (sweepA > 0) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const sg = ctx.createLinearGradient(sweepX - 80, 0, sweepX + 80, 0);
+            sg.addColorStop(0, 'rgba(140,225,255,0)');
+            sg.addColorStop(0.5, `rgba(240,252,255,${(sweepA * 0.85).toFixed(3)})`);
+            sg.addColorStop(1, 'rgba(140,225,255,0)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(-stripW / 2, -stripH / 2, stripW, stripH);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // 4 rapid 密劍・燕返 cuts AFTER samurai-eye.png vanishes
+    for (let i = 0; i < 4; i++) {
+      const hitSec = T.swallowStartAt + i * T.swallowInterval;
+      const ms = (sec - (hitSec - 0.018)) * 1000;
+      if (ms < 0 || ms > 340) continue;
+      const isFinal = i === 3;
+      const alpha = Math.pow(1 - clamp((ms - 42) / (isFinal ? 265 : 210)), 2);
+      const width = (isFinal ? 12 : 7) * (isFinal ? 1.15 : 1);
+      const angle = T.swallowAngles[i];
+      const y = T.swallowOffsetY[i] * 2.2;
+      drawSamuraiBlade(ctx, 0, y, angle, isFinal ? 980 : 880, width, alpha, easeOut(0, 32, ms), i + 15);
+      drawSamuraiSparks(ctx, 0, y, (sec - hitSec) * 1000, i + 17, isFinal ? 30 : 20, isFinal ? 1.25 : 0.95, angle);
+    }
+  }
+
+  window.AbyssRosterEntrances = { scenes, camera, render, renderBg, ease, warriorLift, warriorImpact, assassinCuts, bardRipples, sageMath, drawSamuraiBlade, drawSamuraiSparks, drawSamuraiSwallowSequence };
 })();
