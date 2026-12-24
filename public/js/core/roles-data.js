@@ -163,7 +163,7 @@
       id: 'gladiator', zhName: '角鬥士', enName: 'Gladiator', damageType: 'phys',
       hp: 85, atk: 12, def: 5, spd: 100,
       portrait: '../assets/characters/portraits/Gladiator.webp',
-      illustration: '../assets/characters/illustration/gladiator-roster.png',
+      illustration: '../assets/characters/illustration/Gladiator.png',
       lore: '免疫常規負面狀態的血戰狂徒，將治療與護盾轉化為鼓舞戰意，並可宣告 1v1 死鬥領域。',
       traits: ['單挑領域', '異常免疫', '血戰轉化'],
       skills: [

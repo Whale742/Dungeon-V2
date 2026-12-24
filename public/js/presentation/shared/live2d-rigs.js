@@ -327,7 +327,7 @@
     gladiator: {
       accent: '#e86842',
       accentSoft: 'rgba(232, 104, 66, 0.42)',
-      sfxIntro: `${SFX}Gladitor-back-2.mp3`,
+      sfxIntro: `${SFX}Gladitor-intro-1.mp3`,
       sfxAction: `${SFX}fight.mp3`,
       fxAssets: {
         blood: `${FX}common/blood-energy-stream.png`,

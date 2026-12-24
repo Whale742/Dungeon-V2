@@ -839,30 +839,336 @@
       wash: (t) => ['#ffefc4', pulse(0.34, 0.41, 0.45, 0.60, t) * 0.54]
     },
 
-    // 9. GLADIATOR — Redesigned! Visceral self-cut blood-oath declaration erupting into ruby embers!
-    gladiator: {
-      duration: 3.95, reveal: [0.08, 0.25], pose: [0.22, 0.72], cues: [0.18, 0.42],
-      assets: {
-        oath: FX + 'gladiator/blood-oath-burst.png',
-        blood: FX + 'common/blood-energy-stream.png',
-        spark: FX + 'common/impact-spark.png'
-      },
-      camera: [
-        [0.0, 0.48, 0.36, 2.95, 0.03, 1.0],
-        [0.29, 0.48, 0.33, 2.55, 0.015, 0.76],
-        [0.44, 0.50, 0.40, 2.02, -0.045, 0.42],
-        [0.78, 0.50, 0.50, 1.0, 0.0, 0.0]
-      ],
-      paint({ ctx, t, project, sprite }) {
-        const [x, y] = project(0.50, 0.34);
-        const burst = easeOut(0.29, 0.56, t);
-        const oathA = pulse(0.28, 0.35, 0.52, 0.72, t);
-        spriteDraw(ctx, sprite('oath'), x, y, 210 + burst * 520, oathA * 0.98, -0.18 + burst * 0.12, 'screen');
-        spriteDraw(ctx, sprite('blood'), x, y, 260 + burst * 380, oathA * 0.78, 0.3 + t * 0.4, 'screen');
-        spriteDraw(ctx, sprite('spark'), x, y, 180 + burst * 280, pulse(0.29, 0.34, 0.42, 0.58, t) * 0.85, 0, 'screen');
-      },
-      wash: (t) => ['#7a0d1e', pulse(0.30, 0.36, 0.41, 0.55, t) * 0.46]
-    },
+    // 9. GLADIATOR — Black-screen sword toss & extreme close-up slam (Gladitor-intro-1.mp3)
+    // -> split ground crack (back + sword + front) -> deep crimson shift & Death Colosseum unfold (NO zoom-out)
+    // -> arm grips & yanks sword straight up (握劍.png, exact sword alignment) -> darken & blood-oath-burst.png -> portrait.
+    gladiator: (() => {
+      const duration = 4.76;
+      const S = (sec) => sec / duration;
+
+      // Sprite geometry constants (measured & visually verified for pixel-perfect overlap)
+      const SWORD_ROT_DOWN = 0.0;                       // new 古羅馬劍.png (1024x1536) is already perfectly vertical
+      const SWORD_LEN_RATIO = 1530 / 1024;              // pommel-to-tip distance / sprite width (1024x1536)
+      const SWORD_TIP_U = 510 / 1024;                   // tip X inside 古羅馬劍.png
+      const SWORD_TIP_V = 1532 / 1536;                  // tip Y inside 古羅馬劍.png
+      const SWORD_GUARD_V = 532 / 1536;                 // lion crossguard Y inside 古羅馬劍.png
+      const SWORD_CENTER_V = (2 + 1532) / 2 / 1536;     // visual center Y inside 古羅馬劍.png
+      const GRIP_AXIS_X = 304.5 / 1024;                 // exact blade centerline X inside 握劍.png (1024x1536)
+      const GRIP_GUARD_V = 560 / 1536;                  // exact lion crossguard Y inside 握劍.png
+      const GRIP_WIDTH_RATIO = 1.115;                   // matches new 古羅馬劍.png lion crossguard width (387px vs 383px)
+      const CRACK_NOTCH_V = 432 / 724;                  // V-notch bottom seam Y inside 地板裂痕-後/前.png
+
+      // Timeline anchors (in seconds)
+      const tTossEnd = 0.34;        // sword reaches apex
+      const tSlam = 0.58;           // extreme close-up impact into ground
+      const tCrimsonStart = 1.05;   // black void shifts deep crimson
+      const tArenaStart = 1.20;     // Death Colosseum unfolds behind sword (no zoom-out)
+      const tGripInStart = 1.92;    // 握劍.png fades onto hilt at exact sword position
+      const tGripLocked = 2.22;     // hand locked onto sword hilt
+      const tPullStart = 2.40;      // instant fast sword yank straight upward
+      const tPullEnd = 2.54;
+      const tDarkStart = 2.50;      // snap to pure black right after pull
+      const tDarkPeak = 2.57;
+      const tBurstStart = 3.22;     // dramatic 0.65s blackout delay before blood-oath-burst.png erupts
+      const tBurstPeak = 3.46;
+      const tBurstFade = 4.20;
+      const tRevealStart = 3.88;    // Gladiator portrait reveals
+      const tRevealEnd = 4.26;
+
+      // Fixed close-up proportions (no zoom-out after Death Colosseum unfolds)
+      const curSwordW = 320;
+      const curBladeLen = curSwordW * SWORD_LEN_RATIO;
+      const curBury = curBladeLen * 0.11; // subtle embed depth inside the back/front crack slot
+      const crackW = 360 * 1.95;
+      const groundX = 0;
+      const groundY = 232;
+
+      // Helper: draw 古羅馬劍.png anchored at its visual center (for smooth spinning toss)
+      const drawSwordByCenter = (ctx, img, cx, cy, width, alpha, rot) => {
+        if (!img?.naturalWidth || alpha <= 0.002) return;
+        const h = width * img.naturalHeight / img.naturalWidth;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.globalAlpha *= alpha;
+        ctx.drawImage(img, -SWORD_TIP_U * width, -SWORD_CENTER_V * h, width, h);
+        ctx.restore();
+      };
+
+      // Helper: draw 古羅馬劍.png anchored cleanly at its tip
+      const drawSwordByTip = (ctx, img, tipX, tipY, width, alpha, rot) => {
+        if (!img?.naturalWidth || alpha <= 0.002) return;
+        const h = width * img.naturalHeight / img.naturalWidth;
+        ctx.save();
+        ctx.translate(tipX, tipY);
+        ctx.rotate(rot);
+        ctx.globalAlpha *= alpha;
+        ctx.drawImage(img, -SWORD_TIP_U * width, -SWORD_TIP_V * h, width, h);
+        ctx.restore();
+      };
+
+      // Helper: draw 握劍.png anchored cleanly at its lion crossguard (exact height & axis match)
+      const drawGripByGuard = (ctx, img, guardX, guardY, swordW, alpha, rot = 0) => {
+        if (!img?.naturalWidth || alpha <= 0.002) return;
+        const w = swordW * GRIP_WIDTH_RATIO;
+        const h = w * img.naturalHeight / img.naturalWidth;
+        ctx.save();
+        ctx.translate(guardX, guardY);
+        ctx.rotate(rot);
+        ctx.globalAlpha *= alpha;
+        ctx.drawImage(img, -GRIP_AXIS_X * w, -GRIP_GUARD_V * h, w, h);
+        ctx.restore();
+      };
+
+      return {
+        duration,
+        reveal: [S(tRevealStart), S(tRevealEnd)],
+        pose: [S(tRevealStart + 0.08), S(duration - 0.12)],
+        bgFade: [S(4.10), 0.99],
+        cues: [S(0.06), null], // Only Gladitor-intro-1.mp3 (no Gladitor-back-2.mp3)
+        extraSfx: [
+          [S(0.02), SFX + 'swoosh.mp3', 0.45, 0],
+          [S(tBurstStart + 0.20), SFX + 'Gladitor-intro-2.mp3', 0.46, 0],
+          [S(tBurstStart + 0.02), SFX + 'sword-slash-heavy.mp3', 0.48, 0]
+        ],
+        preloadSfx: true,
+        assets: {
+          sword: FX + 'gladiator/古羅馬劍.png',
+          crackBack: FX + 'gladiator/地板裂痕-後.png',
+          crackFront: FX + 'gladiator/地板裂痕-前.png',
+          arena: FX + 'gladiator/死亡角鬥場.png',
+          grip: FX + 'gladiator/握劍.png',
+          oath: FX + 'gladiator/blood-oath-burst.png',
+          blood: FX + 'common/blood-energy-stream.png',
+          spark: FX + 'common/impact-spark.png'
+        },
+        camera(t) {
+          const s = t * duration;
+          if (s < tRevealStart) {
+            return { x: 0.49, y: 0.34, zoom: 1.56, rot: 0.0, black: 0.0 };
+          }
+          const pull = ease(tRevealStart, duration - 0.08, s);
+          return {
+            x: lerp(0.49, 0.50, pull),
+            y: lerp(0.34, 0.50, pull),
+            zoom: lerp(1.56, 1.0, pull),
+            rot: lerp(-0.02, 0.0, pull),
+            black: 0.0
+          };
+        },
+        wash(t) {
+          const s = t * duration;
+          const slamFlash = s >= tSlam && s < tSlam + 0.14
+            ? Math.pow(1 - (s - tSlam) / 0.14, 2) * 0.42
+            : 0;
+          if (slamFlash > 0.01) return ['#ff9a76', slamFlash, 'screen'];
+          const burstFlash = pulse(tBurstStart, tBurstStart + 0.09, tBurstPeak + 0.06, tBurstPeak + 0.30, s) * 0.34;
+          if (burstFlash > 0.01) return ['#8e0e1e', burstFlash, 'screen'];
+          return null;
+        },
+        paint({ ctx, t, sprite }) {
+          const s = t * duration;
+          const swordImg = sprite('sword');
+          const crackBackImg = sprite('crackBack');
+          const crackFrontImg = sprite('crackFront');
+          const arenaImg = sprite('arena');
+          const gripImg = sprite('grip');
+          const oathImg = sprite('oath');
+          const bloodImg = sprite('blood');
+          const sparkImg = sprite('spark');
+
+          // Compute decaying camera shake on sword slam only (no shake while gripping/pulling)
+          let shakeX = 0;
+          let shakeY = 0;
+          if (s >= tSlam && s < tSlam + 0.30) {
+            const k = Math.pow(1 - (s - tSlam) / 0.30, 2.2);
+            shakeX += Math.sin(s * 95) * 16 * k;
+            shakeY += Math.cos(s * 120) * 18 * k;
+          }
+
+          const stageFadeOut = 1 - ease(tRevealStart, tRevealEnd + 0.08, s);
+
+          // 1. Base solid black void
+          if (stageFadeOut > 0.002) {
+            ctx.save();
+            ctx.globalAlpha = stageFadeOut;
+            ctx.fillStyle = '#040205';
+            ctx.fillRect(-1600, -1000, 3200, 2000);
+            ctx.restore();
+          }
+
+          // 2. Deep crimson backdrop wash
+          const crimsonA = ease(tCrimsonStart, tCrimsonStart + 0.40, s) * stageFadeOut;
+          if (crimsonA > 0.002) {
+            ctx.save();
+            ctx.globalAlpha = crimsonA;
+            const bgGrad = ctx.createRadialGradient(0, groundY * 0.45, 30, 0, 0, 920);
+            bgGrad.addColorStop(0, '#8f1122');
+            bgGrad.addColorStop(0.55, '#4c0610');
+            bgGrad.addColorStop(1, '#120105');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(-1600, -1000, 3200, 2000);
+            ctx.restore();
+          }
+
+          // 3. Death Colosseum unfold (死亡角鬥場.png) — stays full close-up framing, NO zoom-out
+          const arenaA = ease(tArenaStart, tArenaStart + 0.42, s) * stageFadeOut;
+          if (arenaImg?.naturalWidth && arenaA > 0.002) {
+            const unfoldP = easeOut(tArenaStart, tArenaStart + 0.68, s);
+            const arenaW = 1480;
+            const arenaH = arenaW * arenaImg.naturalHeight / arenaImg.naturalWidth;
+            const arenaY = 12;
+
+            ctx.save();
+            ctx.translate(shakeX * 0.45, shakeY * 0.45);
+            const clipW = lerp(420, 1900, unfoldP);
+            const clipH = lerp(60, 1200, Math.pow(unfoldP, 0.85));
+            ctx.beginPath();
+            ctx.ellipse(0, arenaY + 55, clipW * 0.72, clipH * 0.65, 0, 0, tau);
+            ctx.clip();
+
+            ctx.globalAlpha = arenaA * lerp(0.85, 1.0, unfoldP);
+            ctx.drawImage(arenaImg, -arenaW / 2, arenaY - arenaH / 2, arenaW, arenaH);
+
+            const vig = ctx.createRadialGradient(0, arenaY + 40, arenaW * 0.16, 0, arenaY, arenaW * 0.62);
+            vig.addColorStop(0, 'rgba(0,0,0,0)');
+            vig.addColorStop(1, 'rgba(6,0,2,0.68)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(-1600, -1000, 3200, 2000);
+            ctx.restore();
+
+            glow(ctx, 0, arenaY + 40, 420 + unfoldP * 320, 'rgba(220, 32, 48, 0.55)', pulse(tArenaStart, tArenaStart + 0.18, tArenaStart + 0.42, tArenaStart + 0.82, s) * 0.68);
+          }
+
+          // World-space container for BACK crack -> SWORD / GRIP -> FRONT crack
+          ctx.save();
+          ctx.translate(groundX + shakeX, groundY + shakeY);
+
+          const crackA = ease(tSlam - 0.02, tSlam + 0.05, s) * stageFadeOut;
+          const crackPop = easeOut(tSlam, tSlam + 0.12, s);
+          const crackScaleX = lerp(0.68, 1.0, crackPop);
+          const crackScaleY = lerp(0.58, 1.0, crackPop);
+
+          // 4a. Ground Crack BACK layer (地板裂痕-後.png) — BEHIND the sword
+          if (crackBackImg?.naturalWidth && crackA > 0.002) {
+            const crackH = crackW * crackBackImg.naturalHeight / crackBackImg.naturalWidth;
+            glow(ctx, 0, 8, crackW * 0.46, 'rgba(185, 24, 34, 0.48)', crackA * ease(tCrimsonStart, tCrimsonStart + 0.5, s) * 0.65);
+            ctx.save();
+            ctx.globalAlpha = crackA;
+            ctx.scale(crackScaleX, crackScaleY);
+            ctx.drawImage(crackBackImg, -crackW / 2, -crackH * CRACK_NOTCH_V, crackW, crackH);
+            ctx.restore();
+          }
+
+          const curSwordH = curSwordW * (1536 / 1024);
+          const curGuardY = curBury - (SWORD_TIP_V - SWORD_GUARD_V) * curSwordH;
+          const plantedCenterY = curBury - (SWORD_TIP_V - SWORD_CENTER_V) * curSwordH;
+
+          // 5. Planted / Thrown Roman Gladius (古羅馬劍.png) — BETWEEN back and front crack layers
+          const swordHandoffA = 1 - ease(tGripInStart + 0.04, tGripLocked, s);
+          if (swordImg?.naturalWidth && s < tGripLocked + 0.08 && swordHandoffA > 0.002) {
+            if (s < tSlam) {
+              if (s < tTossEnd) {
+                const u = s / tTossEnd;
+                const arc = Math.sin(u * Math.PI * 0.82);
+                const tossX = lerp(-120, 0, easeOut(0, tTossEnd, s));
+                const tossY = lerp(20, -470, arc);
+                const tossW = lerp(145, 275, ease(0, tTossEnd, s));
+                const tossRot = SWORD_ROT_DOWN - (1 - u) * tau * 1.15;
+                glow(ctx, tossX, tossY, 190, 'rgba(255, 190, 140, 0.25)', ease(0.05, 0.22, s) * 0.65);
+                drawSwordByCenter(ctx, swordImg, tossX, tossY, tossW, ease(0.0, 0.06, s), tossRot);
+              } else {
+                const u = clamp((s - tTossEnd) / (tSlam - tTossEnd));
+                const slamEase = Math.pow(u, 2.35);
+                const plungeCenterY = lerp(-470, plantedCenterY, slamEase);
+                const plungeW = lerp(275, curSwordW, slamEase);
+                const plungeRot = lerp(SWORD_ROT_DOWN - 0.28, SWORD_ROT_DOWN, slamEase);
+                drawSwordByCenter(ctx, swordImg, 0, plungeCenterY, plungeW, 1.0, plungeRot);
+              }
+            } else {
+              const shudder = s < tSlam + 0.22
+                ? Math.sin((s - tSlam) * 75) * 0.028 * Math.pow(1 - (s - tSlam) / 0.22, 2)
+                : 0;
+              drawSwordByTip(ctx, swordImg, 0, curBury, curSwordW, swordHandoffA, SWORD_ROT_DOWN + shudder);
+            }
+          }
+
+          // 6. Arm Gripping & Instant Fast Yank (握劍.png) — BETWEEN back and front crack layers
+          // Lion crossguard locked precisely onto the planted sword's crossguard (zero vertical shift)
+          if (gripImg?.naturalWidth && s >= tGripInStart && s < tDarkPeak + 0.08) {
+            const gripIn = easeOut(tGripInStart, tGripLocked, s);
+            const pullP = s >= tPullStart ? easeOut(tPullStart, tPullEnd, s) : 0;
+            const gripFadeOut = 1 - ease(tDarkStart + 0.01, tDarkPeak + 0.02, s);
+            const gripAlpha = gripIn * gripFadeOut * stageFadeOut;
+
+            const liftY = lerp(0, -curBladeLen * 1.68, pullP);
+
+            if (s >= tPullStart && s < tDarkPeak + 0.06) {
+              const pU = easeOut(tPullStart, tPullEnd, s);
+              const pullFxA = pulse(tPullStart, tPullStart + 0.03, tPullEnd - 0.02, tDarkPeak + 0.04, s);
+              spriteDraw(ctx, bloodImg, 0, -24 - pU * 140, 220 + pU * 260, pullFxA * 0.85, -Math.PI / 2, 'screen');
+              spriteDraw(ctx, sparkImg, 0, -8 - pU * 105, 190 + pU * 230, pullFxA * 0.92, 0, 'screen');
+            }
+
+            drawGripByGuard(ctx, gripImg, 0, curGuardY + liftY, curSwordW, gripAlpha, 0);
+          }
+
+          // 4b. Ground Crack FRONT layer (地板裂痕-前.png) — IN FRONT of the sword so it looks truly embedded
+          if (crackFrontImg?.naturalWidth && crackA > 0.002) {
+            const crackH = crackW * crackFrontImg.naturalHeight / crackFrontImg.naturalWidth;
+            ctx.save();
+            ctx.globalAlpha = crackA;
+            ctx.scale(crackScaleX, crackScaleY);
+            ctx.drawImage(crackFrontImg, -crackW / 2, -crackH * CRACK_NOTCH_V, crackW, crackH);
+            ctx.restore();
+          }
+
+          // 7. Impact dust / spark burst at slam moment (in front of crack)
+          if (s >= tSlam - 0.01 && s < tSlam + 0.52) {
+            const p = easeOut(tSlam, tSlam + 0.42, s);
+            const spA = pulse(tSlam - 0.01, tSlam + 0.03, tSlam + 0.08, tSlam + 0.46, s);
+            spriteDraw(ctx, sparkImg, 0, -6, 260 + p * 520, spA * 0.92, p * 0.45, 'screen');
+            glow(ctx, 0, -4, 180 + p * 260, 'rgba(255, 150, 90, 0.62)', spA * 0.72);
+            for (let i = 0; i < 16; i++) {
+              const ang = -Math.PI + seed(i * 3) * Math.PI;
+              const spd = 120 + seed(i * 5) * 340;
+              const dx = Math.cos(ang) * spd * p;
+              const dy = Math.sin(ang) * spd * 0.62 * p + p * p * 120;
+              const sz = 2.5 + seed(i * 7) * 5.0;
+              ctx.save();
+              ctx.globalAlpha = (1 - p) * 0.85;
+              ctx.fillStyle = i % 3 === 0 ? '#ffb578' : '#d6a07c';
+              ctx.beginPath();
+              ctx.arc(dx, dy, sz * (1 - p * 0.4), 0, tau);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          ctx.restore(); // end world-space crack/sword/grip
+
+          // 8. Instant blackout after sword pull
+          const darkVeilA = ease(tDarkStart, tDarkPeak, s) * stageFadeOut;
+          if (darkVeilA > 0.002) {
+            ctx.save();
+            ctx.globalAlpha = darkVeilA;
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(-1600, -1000, 3200, 2000);
+            ctx.restore();
+          }
+
+          // 9. blood-oath-burst.png erupts powerfully in the darkened screen
+          if (s >= tBurstStart && s < tBurstFade + 0.12) {
+            const burstGrow = easeOut(tBurstStart, tBurstPeak + 0.24, s);
+            const oathA = pulse(tBurstStart, tBurstStart + 0.10, tBurstPeak + 0.16, tBurstFade, s);
+            glow(ctx, 0, -12, 320 + burstGrow * 260, 'rgba(220, 26, 46, 0.52)', oathA * 0.72);
+            spriteDraw(ctx, oathImg, 0, -12, 260 + burstGrow * 640, oathA * 0.98, -0.16 + burstGrow * 0.14, 'screen');
+            spriteDraw(ctx, bloodImg, 0, -12, 280 + burstGrow * 460, oathA * 0.76, 0.28 + s * 0.35, 'screen');
+            spriteDraw(ctx, sparkImg, 0, -12, 210 + burstGrow * 340, pulse(tBurstStart, tBurstStart + 0.06, tBurstPeak, tBurstPeak + 0.26, s) * 0.88, 0, 'screen');
+          }
+        }
+      };
+    })(),
 
     // 10. STARGAZER — Burst-curve interstellar zoom-out with warp streaks + fade-through-black close-ups:
     // starry sky & planet -> [burst warp] constellation (short hold) -> [burst warp] galaxy + locked viewport pullback
