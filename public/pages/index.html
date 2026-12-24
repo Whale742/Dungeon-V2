@@ -22,7 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/scenes/lobby.css?v=23" />
-  <link rel="stylesheet" href="../css/scenes/party-room.css?v=3" />
+  <link rel="stylesheet" href="../css/gui/dynamic-mask.css?v=1" />
+  <link rel="stylesheet" href="../css/scenes/party-room.css?v=9" />
   <link rel="stylesheet" href="../css/scenes/game-viewport.css?v=4" />
   <link rel="stylesheet" href="../css/scenes/desktop-buttons.css?v=1" />
 </head>
@@ -524,6 +525,7 @@
       <div class="corridor-depth-arch"></div>
       <div class="corridor-fog-veil"></div>
     </div>
+    <div class="corridor-blackout" id="corridorBlackout" aria-hidden="true"></div>
 
     <!-- PARTY ROOM SCENE: 深淵誓約之廳 (Shared Camera World for Personal Selection & Party Overview) -->
     <section class="party-room-scene" id="partyRoomScene" hidden aria-label="深淵誓約之廳 — 隊伍準備室">
@@ -537,10 +539,20 @@
             draggable="false"
           />
           <div class="party-ambient-layer" aria-hidden="true">
-            <div class="hall-portal-glow"></div>
+            <div class="hall-portal-glow" id="hallPortalGlow"></div>
             <div class="hall-floor-rune-pulse"></div>
             <div class="hall-mist-drift"></div>
           </div>
+          <!-- Clickable Abyssal Portal trigger (replaces Start Expedition button when Host & all ready) -->
+          <button
+            type="button"
+            class="hall-portal-trigger"
+            id="btnPartyPortalStart"
+            aria-label="點擊深淵傳送門開始遠征"
+            disabled
+          >
+            <span class="hall-portal-tooltip" aria-hidden="true">開始遠征</span>
+          </button>
           <!-- Fixed world-space player slots (Player 1..4) -->
           <div class="party-character-stage" id="partyCharacterStage"></div>
         </div>
@@ -583,28 +595,67 @@
 
         <!-- PERSONAL ROLE SELECTION UI -->
         <div class="party-personal-ui" id="partyPersonalUi">
-          <!-- Left: Reused 15-Class Honeycomb + Bottom-Left Stats & Radar -->
+          <!-- Left: Maximizable Honeycomb + Collapsible Stats/Skills Card -->
           <div class="party-left-col">
-            <div class="party-honeycomb-box">
-              <div class="honeycomb-grid" id="partyHoneycombGrid" role="listbox" aria-label="隊伍準備室職業列表"></div>
+            <div class="party-honeycomb-box" id="partyHoneycombBox">
+              <div
+                class="party-honeycomb-scroll su-scroll-mask"
+                id="partyHoneycombScroll"
+                data-mask-direction="vertical"
+                data-mask-size="38"
+              >
+                <div class="honeycomb-grid" id="partyHoneycombGrid" role="listbox" aria-label="隊伍準備室職業列表"></div>
+              </div>
             </div>
-            <div class="party-stats-card">
+            <div class="party-stats-card is-collapsed" id="partyStatsCard">
               <div class="party-role-head">
-                <h3 class="party-role-name" id="partyRoleName">請選擇職業</h3>
-                <span class="party-role-dmg" id="partyRoleDmg">未選擇</span>
+                <div class="party-role-title-group">
+                  <h3 class="party-role-name" id="partyRoleName">請選擇職業</h3>
+                  <span class="party-role-dmg" id="partyRoleDmg">未選擇</span>
+                </div>
+                <div class="party-role-controls">
+                  <div class="party-tab-toggle" id="partyStatsToggle" role="tablist" aria-label="切換雷達圖與技能">
+                    <span class="party-tab-thumb" aria-hidden="true"></span>
+                    <button type="button" class="party-tab-btn is-active" data-tab="radar" role="tab" aria-selected="true">雷達</button>
+                    <button type="button" class="party-tab-btn" data-tab="skills" role="tab" aria-selected="false">技能</button>
+                  </div>
+                  <button
+                    type="button"
+                    class="party-collapse-btn"
+                    id="btnPartyStatsCollapse"
+                    aria-expanded="false"
+                    aria-controls="partyStatsCollapseWrap"
+                    title="展開／收起職業資訊"
+                  >
+                    <svg class="party-collapse-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                      <path d="M3.5 10L8 5.5L12.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
               </div>
-              <div class="party-stats-body">
-                <div id="partyRadarWrap"></div>
-                <div class="party-stat-list" id="partyStatList"></div>
+              <div class="party-stats-collapse-wrap" id="partyStatsCollapseWrap">
+                <div class="party-stats-collapse-inner">
+                  <div class="party-stats-slider" data-active-tab="radar">
+                    <div class="party-stats-track" id="partyStatsTrack">
+                      <div class="party-stats-pane party-stats-pane--radar" role="tabpanel" aria-label="能力雷達圖">
+                        <div class="party-stats-body">
+                          <div id="partyRadarWrap"></div>
+                          <div class="party-stat-list" id="partyStatList"></div>
+                        </div>
+                        <div class="party-traits-row" id="partyTraitsRow"></div>
+                      </div>
+                      <div class="party-stats-pane party-stats-pane--skills" role="tabpanel" aria-label="職業技能一覽">
+                        <div class="party-skill-strip" id="partySkillStrip"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="party-traits-row" id="partyTraitsRow"></div>
             </div>
           </div>
 
-          <!-- Center: Unobstructed circular rune floor + compact skill chips to the left -->
-          <div class="party-center-col">
-            <div class="party-skill-strip" id="partySkillStrip" aria-label="職業技能一覽"></div>
-          </div>
+          <!-- Center: Unobstructed circular rune floor -->
+          <div class="party-center-col"></div>
 
           <!-- Right: Party Members Panel + Ready CTA -->
           <aside class="abyss-ui-panel party-right-col" aria-label="隊伍成員狀態">
@@ -622,13 +673,7 @@
 
         <!-- PARTY OVERVIEW BOTTOM BAR -->
         <div class="party-overview-bar" id="partyOverviewBar">
-          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary" id="btnPartyCancelReady">
-            <span>取消準備</span>
-          </button>
           <span class="overview-status-text" id="partyOverviewStatus">等待隊友準備中</span>
-          <button type="button" class="abyss-ui-btn abyss-ui-btn--primary" id="btnPartyStartExpedition" disabled>
-            <span>開始遠征</span>
-          </button>
         </div>
 
         <!-- RESERVED EXPEDITION CAMERA PREVIEW BANNER -->
@@ -653,7 +698,8 @@
   <script src="../js/presentation/shared/roster-entrances.js?v=66"></script>
   <script src="../js/presentation/shared/live2d-engine.js?v=37"></script>
   <script src="../js/core/roles-data.js?v=1"></script>
-  <script src="../js/scenes/party-room.js?v=3"></script>
-  <script src="../js/scenes/lobby.js?v=24-corridor-flow"></script>
+  <script src="../js/gui/dynamic-mask.js?v=1"></script>
+  <script src="../js/scenes/party-room.js?v=8"></script>
+  <script src="../js/scenes/lobby.js?v=27-exit-blackout"></script>
 </body>
 </html>

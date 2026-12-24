@@ -21,7 +21,7 @@
   transform: none;
 }
 
-.obj-join:is(.is-hovered, :focus-visible) .gate-visual-stack {
+.obj-join:is(.is-hovered, :focus-visible):not(.is-opening) .gate-visual-stack {
   filter:
     brightness(1.24)
     contrast(1.06)
@@ -29,6 +29,11 @@
     drop-shadow(0 0 20px var(--glow-gate-outer))
     drop-shadow(0 0 42px rgba(96, 174, 208, 0.44));
   transform: scale(1.012);
+}
+
+.obj-join.is-opening .gate-visual-stack {
+  filter: none;
+  transform: none;
 }
 
 .obj-join.is-pressed .scene-object-img {
@@ -81,42 +86,29 @@
   top: 0;
   bottom: 0;
   width: 50.4%;
-  background:
-    linear-gradient(180deg, rgba(16, 18, 22, 0.36) 0%, rgba(10, 12, 15, 0.08) 55%, rgba(8, 10, 13, 0.48) 100%),
-    url("../../assets/environments/lobby/gate-door-left.png") center / cover no-repeat,
-    linear-gradient(90deg, #211912 0%, #32261b 45%, #1d150f 100%);
-  box-shadow:
-    inset 0 0 16px rgba(0, 0, 0, 0.68),
-    inset 0 0 0 1.5px rgba(74, 58, 38, 0.46);
-  transform-style: preserve-3d;
+  background: url("../../assets/environments/lobby/gate-door-left.png") center / 100% 100% no-repeat;
+  box-shadow: none;
+  border: none;
+  outline: 1px solid transparent;
   backface-visibility: hidden;
   transition: transform 680ms cubic-bezier(0.28, 0.08, 0.22, 1), filter 380ms ease;
 }
 
 .gate-door-leaf::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), transparent 24%, transparent 76%, rgba(0, 0, 0, 0.36));
-  pointer-events: none;
+  content: none;
 }
 
 .gate-door-leaf--left {
-  left: -0.2%;
+  left: 0;
   transform-origin: left center;
   transform: rotateY(0deg);
-  border-right: 1px solid rgba(18, 13, 9, 0.9);
 }
 
 .gate-door-leaf--right {
-  right: -0.2%;
+  right: 0;
   transform-origin: right center;
   transform: rotateY(0deg);
-  background:
-    linear-gradient(180deg, rgba(16, 18, 22, 0.36) 0%, rgba(10, 12, 15, 0.08) 55%, rgba(8, 10, 13, 0.48) 100%),
-    url("../../assets/environments/lobby/gate-door-right.png") center / cover no-repeat,
-    linear-gradient(90deg, #211912 0%, #32261b 45%, #1d150f 100%);
-  border-left: 1px solid rgba(18, 13, 9, 0.9);
+  background: url("../../assets/environments/lobby/gate-door-right.png") center / 100% 100% no-repeat;
 }
 
 /* Hover state: Right door leaf cracks slightly ajar inward; left door stays closed */
@@ -136,7 +128,7 @@
 }
 
 .obj-join.is-opening .gate-seam-light {
-  opacity: 0.55;
+  opacity: 0;
   transform: translateX(-50%) scaleX(2.4);
 }
 
@@ -166,29 +158,31 @@
   transform: translateY(-6px) scale(1.16);
 }
 
-/* Stage 2: 2.5D Layered Push-In toward the central gate (no flat HTML zoom) */
-.scene-lobby.is-gate-pushing .scene-bg-img {
-  transform-origin: 50% 44%;
-  transform: scale(1.52);
-  transition: transform 920ms cubic-bezier(0.32, 0.04, 0.26, 1);
+/* Always keep the central gate & door leaves visible across all lobby camera pans */
+.obj-join {
+  opacity: 1 !important;
 }
 
-.scene-lobby.is-gate-pushing .obj-join {
-  transform-origin: 50% 52%;
-  transform: scale(1.78);
-  transition: transform 920ms cubic-bezier(0.32, 0.04, 0.26, 1);
+/* Stage 2: Locked Push-In — background & gate frame scale as ONE rigid plane (no drift/clipping) */
+.scene-lobby .scene-aspect-box {
+  transform-origin: 50% 43%;
+  transition: transform 900ms cubic-bezier(0.32, 0.04, 0.26, 1);
+}
+
+.scene-lobby.is-gate-pushing .scene-aspect-box {
+  transform: scale(1.62);
 }
 
 .scene-lobby.is-gate-pushing .obj-create {
-  transform: translate3d(-34%, 20%, 0) scale(1.36);
+  transform: translate3d(-18%, 12%, 0);
   opacity: 0;
-  transition: transform 760ms cubic-bezier(0.36, 0.04, 0.26, 1), opacity 520ms ease;
+  transition: transform 720ms cubic-bezier(0.36, 0.04, 0.26, 1), opacity 460ms ease;
 }
 
 .scene-lobby.is-gate-pushing .obj-roster {
-  transform: translate3d(34%, 14%, 0) scale(1.36);
+  transform: translate3d(18%, 10%, 0);
   opacity: 0;
-  transition: transform 760ms cubic-bezier(0.36, 0.04, 0.26, 1), opacity 520ms ease;
+  transition: transform 720ms cubic-bezier(0.36, 0.04, 0.26, 1), opacity 460ms ease;
 }
 
 .scene-lobby.is-gate-pushing .object-caption {
@@ -327,11 +321,11 @@ body.is-entering-party .lobby-guide-bar {
 }
 
 .corridor-transition-layer.is-paused .corridor-img {
-  transform: scale(1.14);
+  transform: scale(1.22);
 }
 
 .corridor-transition-layer.is-advancing .corridor-img {
-  transform: scale(1.64);
+  transform: scale(2.45);
 }
 
 body.is-in-corridor .modal-backdrop {
@@ -358,8 +352,24 @@ body.is-in-corridor .modal-backdrop {
 }
 
 .corridor-transition-layer.is-advancing .corridor-depth-arch {
-  transform: scale(1.88);
+  transform: scale(2.35);
   opacity: 0;
+}
+
+/* Black fade curtain for Corridor -> Party Hall transition */
+.corridor-blackout {
+  position: absolute;
+  inset: 0;
+  z-index: 32;
+  background-color: #000000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 460ms ease;
+}
+
+.corridor-blackout.is-active {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* =========================================================
@@ -446,6 +456,64 @@ body.is-in-corridor .modal-backdrop {
 .party-room-scene.is-cam-expedition .hall-portal-glow {
   transform: scale(2.25);
   opacity: 0.92;
+}
+
+/* Clickable Abyssal Portal trigger in Party Overview mode (Host & all ready) */
+.hall-portal-trigger {
+  position: absolute;
+  left: 42%;
+  top: 7%;
+  width: 16%;
+  height: 32%;
+  border: none;
+  border-radius: 50% 50% 38% 38%;
+  background: transparent;
+  padding: 0;
+  z-index: 5;
+  pointer-events: none;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 260ms ease, transform 260ms var(--ease-tactile);
+}
+
+.party-room-scene.is-view-overview.is-ui-visible.is-portal-ready .hall-portal-trigger {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.party-room-scene.is-portal-ready .hall-portal-glow {
+  background: radial-gradient(ellipse at center, rgba(136, 224, 255, 0.44) 0%, rgba(72, 160, 238, 0.18) 54%, transparent 78%);
+  box-shadow: 0 0 36px rgba(120, 206, 255, 0.36);
+}
+
+.party-room-scene.is-portal-ready:has(.hall-portal-trigger:is(:hover, :focus-visible)) .hall-portal-glow {
+  transform: scale(1.22);
+  filter: brightness(1.45);
+  box-shadow: 0 0 56px rgba(156, 230, 255, 0.62);
+}
+
+.hall-portal-tooltip {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #eaf8ff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98), 0 0 18px rgba(124, 212, 255, 0.85);
+  padding: 6px 16px;
+  border: 1px solid rgba(156, 226, 255, 0.55);
+  border-radius: 3px;
+  background: rgba(8, 16, 24, 0.68);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 240ms var(--ease-tactile);
+}
+
+.party-room-scene.is-portal-ready .hall-portal-trigger:is(:hover, :focus-visible) .hall-portal-tooltip {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @keyframes portalBreath {
@@ -661,24 +729,25 @@ body.is-in-corridor .modal-backdrop {
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.96), 0 0 18px rgba(200, 166, 116, 0.42);
 }
 
-/* Ground nameplate shown cleanly in Party Overview mode */
+/* Ground nameplate shown cleanly in Party Overview mode (GUI bar frame, no box background) */
 .actor-world-plate {
   position: absolute;
   left: 50%;
-  top: calc(100% + 14px);
+  top: calc(100% + 10px);
   transform: translateX(-50%) translateY(6px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-width: 148px;
-  padding: 6px 14px 7px;
-  border-radius: 3px;
-  border: 1px solid rgba(200, 166, 116, 0.34);
-  background: linear-gradient(180deg, rgba(12, 15, 20, 0.88) 0%, rgba(9, 11, 14, 0.94) 100%);
+  min-width: 164px;
+  padding: 0;
+  border: none;
+  background: transparent;
   text-align: center;
   white-space: nowrap;
   opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96), 0 0 12px rgba(0, 0, 0, 0.9);
   transition: opacity 320ms ease, transform 360ms var(--ease-cinematic);
 }
 
@@ -688,13 +757,41 @@ body.is-in-corridor .modal-backdrop {
 }
 
 .plate-name-row {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
+  min-width: 164px;
+  height: 34px;
+  padding: 0 26px;
+  background: transparent;
   font-family: var(--font-serif);
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--ink-primary);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+}
+
+.plate-name-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 13px 32px;
+  border-image-source: url("../../assets/gui/bar-frame.png");
+  border-image-slice: 58 144 58 144;
+  border-image-width: 13px 32px;
+  border-image-repeat: stretch;
+  pointer-events: none;
+}
+
+.plate-name-row > * {
+  position: relative;
+  z-index: 1;
 }
 
 .plate-role {
@@ -703,7 +800,7 @@ body.is-in-corridor .modal-backdrop {
 }
 
 .plate-status {
-  margin-top: 2px;
+  margin-top: 1px;
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   color: var(--ink-muted);
@@ -711,6 +808,26 @@ body.is-in-corridor .modal-backdrop {
 
 .plate-status.is-ready {
   color: #a6e2fa;
+}
+
+.actor-cancel-ready-btn {
+  display: none;
+  margin-top: 8px;
+  --button-height: 36px;
+  min-width: 112px;
+  font-size: 0.78rem;
+  border-width: 12px 18px;
+  border-image-width: 12px 18px;
+  padding: 0 8px;
+  pointer-events: none;
+}
+
+.party-slot-actor.is-local .actor-cancel-ready-btn {
+  display: inline-flex;
+}
+
+.party-room-scene.is-view-overview.is-ui-visible .party-slot-actor.is-local .actor-cancel-ready-btn {
+  pointer-events: auto;
 }
 
 .host-crown-badge {
@@ -836,7 +953,7 @@ body.is-in-corridor .modal-backdrop {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 268px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   padding-top: 10px;
   opacity: 0;
@@ -851,43 +968,102 @@ body.is-in-corridor .modal-backdrop {
   pointer-events: auto;
 }
 
-/* Left Column: Compact Reused Honeycomb + Stats & Radar */
+/* Left Column: Maximizable Honeycomb (scroll + dynamic mask) + Collapsible Stats/Skills Card */
 .party-left-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.party-room-scene.is-view-personal.is-ui-visible .party-left-col,
+.party-room-scene.is-view-personal.is-ui-visible .party-right-col,
+.party-room-scene.is-view-personal.is-ui-visible .party-skill-strip {
   pointer-events: auto;
 }
 
 .party-honeycomb-box {
-  --hex-w: 62px;
-  --hex-h: 74px;
+  --hex-w: 84px;
+  --hex-h: 100px;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 4px 12px;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid rgba(150, 115, 72, 0.28);
   border-radius: 4px;
   background: linear-gradient(180deg, rgba(11, 14, 18, 0.72) 0%, rgba(11, 14, 18, 0.56) 100%);
+  transition: flex-basis 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.party-honeycomb-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  padding: 12px 4px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 166, 116, 0.38) transparent;
+}
+
+.party-honeycomb-scroll::-webkit-scrollbar,
+.party-member-list::-webkit-scrollbar,
+.party-stats-pane--skills::-webkit-scrollbar {
+  width: 5px;
+}
+
+.party-honeycomb-scroll::-webkit-scrollbar-track,
+.party-member-list::-webkit-scrollbar-track,
+.party-stats-pane--skills::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.party-honeycomb-scroll::-webkit-scrollbar-thumb,
+.party-member-list::-webkit-scrollbar-thumb,
+.party-stats-pane--skills::-webkit-scrollbar-thumb {
+  background: rgba(200, 166, 116, 0.36);
+  border-radius: 999px;
+}
+
+.party-honeycomb-scroll::-webkit-scrollbar-thumb:hover,
+.party-member-list::-webkit-scrollbar-thumb:hover,
+.party-stats-pane--skills::-webkit-scrollbar-thumb:hover {
+  background: rgba(224, 190, 136, 0.58);
+}
+
+.party-honeycomb-scroll::-webkit-scrollbar-button,
+.party-member-list::-webkit-scrollbar-button,
+.party-stats-pane--skills::-webkit-scrollbar-button {
+  display: none;
+}
+
+.party-honeycomb-scroll .honeycomb-grid {
+  flex: 0 0 auto;
+  margin: auto 0;
 }
 
 .party-honeycomb-box .hex-role-caption {
-  bottom: 10px;
-  font-size: 0.56rem;
-  padding: 1px 4px;
+  bottom: 13px;
+  font-size: 0.68rem;
+  padding: 1px 6px;
 }
 
 .party-honeycomb-box .hex-mystery-q {
-  font-size: 1.35rem;
+  font-size: 1.85rem;
 }
 
 .party-honeycomb-box .hex-mystery-tag {
-  font-size: 0.44rem;
+  font-size: 0.56rem;
 }
 
 .party-stats-card {
-  flex: 1;
+  flex: 0 0 auto;
   min-height: 0;
   padding: 10px 12px;
   border: 1px solid rgba(150, 115, 72, 0.32);
@@ -895,40 +1071,197 @@ body.is-in-corridor .modal-backdrop {
   background: linear-gradient(180deg, rgba(11, 14, 18, 0.80) 0%, rgba(9, 11, 15, 0.86) 100%);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
+  transition: padding 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .party-role-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+  padding-bottom: 8px;
   border-bottom: 1px solid rgba(150, 115, 72, 0.24);
-  padding-bottom: 4px;
+  transition: border-color 240ms ease, padding-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.party-stats-card.is-collapsed .party-role-head {
+  padding-bottom: 0;
+  border-bottom-color: transparent;
+}
+
+.party-role-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
 }
 
 .party-role-name {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.18rem;
+  font-size: 1.08rem;
   color: var(--bronze-highlight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .party-role-dmg {
-  font-size: 0.72rem;
+  flex-shrink: 0;
+  font-size: 0.68rem;
   color: var(--bronze-pale);
   border: 1px solid rgba(150, 115, 72, 0.36);
   padding: 1px 6px;
   border-radius: 2px;
+  white-space: nowrap;
+}
+
+.party-role-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Segmented toggle switching Radar <-> Skills */
+.party-tab-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  border: 1px solid rgba(150, 115, 72, 0.34);
+  border-radius: 999px;
+  background: rgba(16, 20, 26, 0.86);
+}
+
+.party-tab-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(168, 134, 86, 0.42), rgba(112, 86, 52, 0.36));
+  border: 1px solid rgba(224, 190, 136, 0.48);
+  transform: translateX(0);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.party-tab-toggle[data-active-tab="skills"] .party-tab-thumb {
+  transform: translateX(100%);
+}
+
+.party-tab-btn {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.party-tab-btn.is-active {
+  color: var(--bronze-highlight);
+}
+
+.party-collapse-btn {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(150, 115, 72, 0.34);
+  border-radius: 4px;
+  background: rgba(16, 20, 26, 0.86);
+  color: var(--bronze-pale);
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.party-collapse-btn:hover,
+.party-collapse-btn:focus-visible {
+  border-color: var(--bronze-highlight);
+  color: var(--bronze-highlight);
+  background: rgba(46, 36, 24, 0.82);
+}
+
+.party-collapse-chevron {
+  transform: rotate(180deg);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.party-stats-card.is-collapsed .party-collapse-chevron {
+  transform: rotate(0deg);
+}
+
+/* Smooth height collapse via CSS grid rows */
+.party-stats-collapse-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.party-stats-card.is-collapsed .party-stats-collapse-wrap {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.party-stats-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Horizontal slide carousel for Radar <-> Skills */
+.party-stats-slider {
+  overflow: hidden;
+  padding-top: 8px;
+}
+
+.party-stats-track {
+  display: flex;
+  width: 200%;
+  transform: translateX(0%);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.party-stats-slider[data-active-tab="skills"] .party-stats-track {
+  transform: translateX(-50%);
+}
+
+.party-stats-pane {
+  flex: 0 0 50%;
+  width: 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .party-stats-body {
-  flex: 1;
-  min-height: 0;
   display: grid;
-  grid-template-columns: 126px minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 14px;
   align-items: center;
+}
+
+.party-stats-pane--skills {
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 166, 116, 0.38) transparent;
 }
 
 .role-radar-svg {
@@ -1027,8 +1360,8 @@ body.is-in-corridor .modal-backdrop {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-width: 196px;
-  pointer-events: auto;
+  width: 100%;
+  pointer-events: none;
 }
 
 .party-skill-chip {
@@ -1080,7 +1413,7 @@ body.is-in-corridor .modal-backdrop {
   border-width: 24px;
   border-image-width: 24px;
   background: linear-gradient(180deg, rgba(11, 14, 18, 0.76) 0%, rgba(9, 11, 15, 0.86) 100%);
-  pointer-events: auto;
+  pointer-events: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -1105,6 +1438,8 @@ body.is-in-corridor .modal-backdrop {
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 166, 116, 0.38) transparent;
 }
 
 .party-member-card {
@@ -1216,10 +1551,10 @@ body.is-in-corridor .modal-backdrop {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 20px;
-  border: 1px solid rgba(200, 166, 116, 0.34);
-  border-radius: 4px;
-  background: linear-gradient(180deg, rgba(12, 15, 20, 0.82) 0%, rgba(9, 11, 14, 0.92) 100%);
+  padding: 6px 8px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   opacity: 0;
   pointer-events: none;
   transition: opacity 340ms ease, transform 420ms var(--ease-cinematic);
@@ -1232,9 +1567,14 @@ body.is-in-corridor .modal-backdrop {
 }
 
 .overview-status-text {
-  font-size: 0.86rem;
-  color: var(--ink-secondary);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-primary);
   white-space: nowrap;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.98),
+    0 0 12px rgba(0, 0, 0, 0.95),
+    0 0 22px rgba(0, 0, 0, 0.85);
 }
 
 .overview-status-text strong {

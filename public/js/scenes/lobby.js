@@ -124,6 +124,7 @@
     lobbyScene: document.querySelector('.scene-lobby'),
     hotspotJoin: $('hotspotJoin'),
     corridorTransition: $('corridorTransition'),
+    corridorBlackout: $('corridorBlackout'),
     partyRoomScene: $('partyRoomScene'),
     modalGate: $('modalGate'),
     modalTutorial: $('modalTutorial'),
@@ -487,6 +488,7 @@
     el.hotspotJoin?.classList.remove('is-unsealing', 'is-opening');
     el.lobbyScene?.classList.remove('is-gate-pushing');
     el.corridorTransition?.classList.remove('is-visible', 'is-paused', 'is-advancing');
+    el.corridorBlackout?.classList.remove('is-active');
     document.body.classList.remove('is-entering-party', 'is-in-corridor');
   }
 
@@ -505,17 +507,41 @@
       isAudioEnabled: () => state.audioEnabled,
       playHover: () => playHoverChime(),
       playSfx: (name) => {
-        if (name === 'stamp') playStampImpactSfx();
-        else if (name === 'paperClose') playArchivedAudio(sfxPaperClose);
+        if (name === 'paperClose') playArchivedAudio(sfxPaperClose);
         else if (name === 'paperOpen') playArchivedAudio(sfxPaperOpen);
       },
       onExitLobby: () => {
         clearPartyTimers();
-        resetGateVisualState();
         state.roomRequestPending = false;
-        state.phase = 'lobby';
-        document.body.classList.add('phase-lobby', 'camera-lobby');
         playArchivedAudio(sfxSwooshBack);
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          partyRoom?.leave();
+          resetGateVisualState();
+          state.phase = 'lobby';
+          document.body.classList.add('phase-lobby', 'camera-lobby');
+          return;
+        }
+
+        // 1. Fade to black over the party room
+        state.phase = 'transitioning';
+        el.corridorBlackout?.classList.add('is-active');
+
+        // 2. Under full black cover, exit party room & restore lobby
+        partyTimers.push(setTimeout(() => {
+          partyRoom?.leave();
+          el.hotspotJoin?.classList.remove('is-unsealing', 'is-opening');
+          el.lobbyScene?.classList.remove('is-gate-pushing');
+          el.corridorTransition?.classList.remove('is-visible', 'is-paused', 'is-advancing');
+          document.body.classList.remove('is-entering-party', 'is-in-corridor');
+          state.phase = 'lobby';
+          document.body.classList.add('phase-lobby', 'camera-lobby');
+        }, 480));
+
+        // 3. Fade out black curtain to reveal the lobby
+        partyTimers.push(setTimeout(() => {
+          el.corridorBlackout?.classList.remove('is-active');
+        }, 580));
       }
     });
   }
@@ -572,20 +598,49 @@
   }
 
   /**
-   * Cancel / Back out from Corridor modal -> smoothly return to Guild Hall lobby with closed gate.
+   * Cancel / Back out from Corridor modal -> zoom out of corridor, zoom out lobby, and close doors.
    */
   function returnToLobbyFromCorridor() {
     clearPartyTimers();
     closeAllModals();
     state.roomRequestPending = false;
-    state.phase = 'lobby';
-    resetGateVisualState();
-    document.body.classList.add('phase-lobby', 'camera-lobby');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      state.phase = 'lobby';
+      resetGateVisualState();
+      document.body.classList.add('phase-lobby', 'camera-lobby');
+      return;
+    }
+
+    state.phase = 'transitioning';
+    document.body.classList.remove('is-in-corridor');
+    playArchivedAudio(sfxSwooshBack);
+
+    // 1. Zoom out & fade out corridor back into the pushed-in open lobby gate
+    el.corridorTransition.classList.remove('is-paused', 'is-advancing');
+    el.corridorTransition.classList.remove('is-visible');
+
+    // 2. Pull lobby camera back out to full view
+    partyTimers.push(setTimeout(() => {
+      el.lobbyScene.classList.remove('is-gate-pushing');
+    }, 160));
+
+    // 3. Swing both gate doors closed
+    partyTimers.push(setTimeout(() => {
+      el.hotspotJoin.classList.remove('is-opening');
+    }, 520));
+
+    partyTimers.push(setTimeout(() => {
+      el.hotspotJoin.classList.remove('is-unsealing');
+      document.body.classList.remove('is-entering-party');
+      state.phase = 'lobby';
+      document.body.classList.add('phase-lobby', 'camera-lobby');
+    }, 1180));
   }
 
   /**
    * Step B: After room Create/Join succeeds inside the corridor ->
-   * Advance forward along the corridor into Oath Hall (prepare-hall.jpeg) & focus player slot.
+   * Zoom deep along corridor -> fade to black -> reveal Oath Hall (prepare-hall.jpeg).
    */
   function advanceCorridorToPartyHall({ roomCode, isHost }) {
     if (state.phase === 'party') return;
@@ -609,22 +664,31 @@
       return;
     }
 
-    // Advance deep along the corridor vanishing point
+    // 1. Zoom deep along the corridor vanishing point
     el.corridorTransition.classList.remove('is-paused');
     void el.corridorTransition.offsetWidth;
     el.corridorTransition.classList.add('is-advancing');
     playArchivedAudio(sfxSwooshTransition);
 
-    // Stage 4: Dissolve corridor into Oath Hall & decelerate into local slot camera
+    // 2. Fade to black as we rush into the abyss
+    partyTimers.push(setTimeout(() => {
+      el.corridorBlackout?.classList.add('is-active');
+    }, 420));
+
+    // 3. Under full black cover, swap into Oath Hall & clean up corridor
     partyTimers.push(setTimeout(() => {
       state.phase = 'party';
       partyRoom?.enter(enterPayload);
-      el.corridorTransition.classList.remove('is-visible');
-    }, 760));
+      el.corridorTransition.classList.remove('is-visible', 'is-advancing');
+      el.lobbyScene.classList.remove('is-gate-pushing');
+      el.hotspotJoin.classList.remove('is-unsealing', 'is-opening');
+      document.body.classList.remove('is-entering-party', 'is-in-corridor');
+    }, 920));
 
+    // 4. Fade out black curtain to reveal Oath Hall
     partyTimers.push(setTimeout(() => {
-      resetGateVisualState();
-    }, 1380));
+      el.corridorBlackout?.classList.remove('is-active');
+    }, 1020));
   }
 
   function openLobbyAction(action) {
@@ -765,7 +829,7 @@
   el.btnConfirmCreateRoom.addEventListener('click', () => {
     if (state.roomRequestPending || (state.phase !== 'corridor' && state.phase !== 'lobby')) return;
     state.roomRequestPending = true;
-    playStampImpactSfx();
+    playArchivedAudio(sfxPaperClose);
     el.createRoomMsg.textContent = `展示模式：已模擬建立房間「${state.generatedRoomCode}」，正在穿越長廊前往誓約之廳…`;
     setTimeout(() => {
       advanceCorridorToPartyHall({ roomCode: state.generatedRoomCode, isHost: true });
@@ -792,7 +856,7 @@
       return;
     }
     state.roomRequestPending = true;
-    playStampImpactSfx();
+    playArchivedAudio(sfxPaperClose);
     el.joinRoomMsg.textContent = `展示模式：已感應模擬房號「${code}」，正在穿越長廊前往誓約之廳…`;
     setTimeout(() => {
       advanceCorridorToPartyHall({ roomCode: code, isHost: false });

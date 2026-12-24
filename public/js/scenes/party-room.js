@@ -59,6 +59,8 @@
         cameraMode: 'entrance', // 'entrance' | 'personal' | 'overview' | 'expedition'
         viewMode: 'personal',   // 'personal' | 'overview'
         uiVisible: false,
+        statsExpanded: false,
+        statsTab: 'radar', // 'radar' | 'skills'
         slots: [null, null, null, null]
       };
 
@@ -67,12 +69,14 @@
       this.slotLive2DHost = [null, null, null, null];
       this.slotLoadedRole = [null, null, null, null];
       this.localEntrancePlaying = false;
+      this.honeycombMask = null;
       this.timers = [];
       this.transitionLock = false;
 
       this._cacheDom();
       this._initWorldSlots();
       this._initHoneycomb();
+      this._initHoneycombDynamicMask();
       this._bindEvents();
     }
 
@@ -86,7 +90,13 @@
         btnLeave: q('btnPartyLeave'),
         simSeatRow: q('partySimSeatRow'),
         simSizeRow: q('partySimSizeRow'),
+        honeycombBox: q('partyHoneycombBox'),
+        honeycombScroll: q('partyHoneycombScroll'),
         honeycomb: q('partyHoneycombGrid'),
+        statsCard: q('partyStatsCard'),
+        statsToggle: q('partyStatsToggle'),
+        statsSlider: q('partyStatsCard')?.querySelector('.party-stats-slider'),
+        btnStatsCollapse: q('btnPartyStatsCollapse'),
         roleName: q('partyRoleName'),
         roleDmg: q('partyRoleDmg'),
         radarWrap: q('partyRadarWrap'),
@@ -99,7 +109,7 @@
         readyHint: q('partyReadyHint'),
         overviewStatus: q('partyOverviewStatus'),
         btnCancelReady: q('btnPartyCancelReady'),
-        btnStartExpedition: q('btnPartyStartExpedition'),
+        btnPortalStart: q('btnPartyPortalStart'),
         btnResetExpedition: q('btnPartyResetExpedition')
       };
     }
@@ -128,6 +138,9 @@
             <div class="plate-name-row"></div>
             <div class="plate-role"></div>
             <div class="plate-status"></div>
+            <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary actor-cancel-ready-btn" data-action="cancel-ready">
+              <span>取消準備</span>
+            </button>
           </div>
         `;
         this.el.characterStage.appendChild(actor);
@@ -218,10 +231,35 @@
       });
     }
 
+    _initHoneycombDynamicMask() {
+      if (!this.el.honeycombScroll || !window.SurfaceUI?.DynamicMask) return;
+      this.honeycombMask = window.SurfaceUI.DynamicMask.attach(this.el.honeycombScroll, {
+        maskSize: 38,
+        direction: 'vertical',
+        edgeBlur: 'none',
+        keepMaskOnFocus: true
+      });
+    }
+
+    _syncStatsCardState() {
+      const expanded = Boolean(this.state.statsExpanded);
+      this.el.statsCard?.classList.toggle('is-collapsed', !expanded);
+      this.el.btnStatsCollapse?.setAttribute('aria-expanded', String(expanded));
+
+      const tab = this.state.statsTab === 'skills' ? 'skills' : 'radar';
+      this.el.statsToggle?.setAttribute('data-active-tab', tab);
+      this.el.statsSlider?.setAttribute('data-active-tab', tab);
+      this.el.statsToggle?.querySelectorAll('[data-tab]').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    }
+
     _bindEvents() {
       this.el.btnLeave.addEventListener('click', () => {
-        if (!this.state.active) return;
-        this.leave();
+        if (!this.state.active || this.transitionLock) return;
+        this.transitionLock = true;
         this.onExitLobby();
       });
 
@@ -229,16 +267,43 @@
         this.confirmReady();
       });
 
-      this.el.btnCancelReady.addEventListener('click', () => {
+      this.el.btnCancelReady?.addEventListener('click', () => {
         this.cancelReady();
       });
 
-      this.el.btnStartExpedition.addEventListener('click', () => {
-        this.triggerExpeditionPreview();
+      this.el.characterStage?.addEventListener('click', (e) => {
+        if (e.target.closest('[data-action="cancel-ready"]')) {
+          this.cancelReady();
+        }
+      });
+
+      this.el.btnPortalStart?.addEventListener('click', () => {
+        const localSlot = this.state.slots[this.state.localSeatIdx];
+        const occupied = this.state.slots.filter(Boolean);
+        const allReady = occupied.length > 0 && occupied.every((s) => s.ready);
+        if (this.state.viewMode === 'overview' && localSlot?.isHost && allReady) {
+          this.triggerExpeditionPreview();
+        }
       });
 
       this.el.btnResetExpedition.addEventListener('click', () => {
         this.setCameraMode('overview');
+      });
+
+      this.el.btnStatsCollapse?.addEventListener('click', () => {
+        this.state.statsExpanded = !this.state.statsExpanded;
+        this._syncStatsCardState();
+      });
+
+      this.el.statsToggle?.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab === 'skills' ? 'skills' : 'radar';
+          this.state.statsTab = tab;
+          if (!this.state.statsExpanded) {
+            this.state.statsExpanded = true;
+          }
+          this._syncStatsCardState();
+        });
       });
 
       // Showcase Seat switcher (1..4)
@@ -321,6 +386,9 @@
       this.state.isHost = Boolean(isHost);
       this.state.viewMode = 'personal';
       this.state.uiVisible = false;
+      this.state.statsExpanded = false;
+      this.state.statsTab = 'radar';
+      this._syncStatsCardState();
 
       if (mode === 'showcase') {
         this._seedShowcaseSlots(playerName, isHost);
@@ -370,7 +438,8 @@
         'is-cam-personal',
         'is-cam-overview',
         'is-cam-expedition',
-        'is-local-entrance'
+        'is-local-entrance',
+        'is-portal-ready'
       );
       this.rootEl.hidden = true;
     }
@@ -496,8 +565,10 @@
     selectLocalRole(roleId, fromUserClick = false) {
       const localSlot = this.state.slots[this.state.localSeatIdx];
       if (!localSlot) return;
-      if (localSlot.roleId === roleId && fromUserClick) return;
       localSlot.roleId = roleId;
+      if (roleId) {
+        this.state.statsExpanded = true;
+      }
       this.renderAll({ playLocalEntrance: fromUserClick });
     }
 
@@ -525,7 +596,7 @@
 
       this.transitionLock = true;
       localSlot.ready = true;
-      this.playSfx('stamp');
+      this.playSfx('paperClose');
 
       // 0–150ms: Floor rune lights up beneath the local player's feet
       const actorEl = this.slotEls[this.state.localSeatIdx];
@@ -587,6 +658,7 @@
       this._renderSimButtons();
       this._renderCharacterStage(Boolean(opts.playLocalEntrance));
       this._renderLocalDossier();
+      this._syncStatsCardState();
       this._renderMemberList();
       this._renderWorldPlates();
       this._renderOverviewBar();
@@ -790,11 +862,15 @@
       const canStart = Boolean(localSlot?.isHost && allReady);
 
       this.el.overviewStatus.innerHTML = allReady
-        ? `全員已就緒（<strong>${readyCount} / ${occupied.length}</strong>）`
+        ? (localSlot?.isHost
+            ? `全員已就緒（<strong>${readyCount} / ${occupied.length}</strong>）· 點擊深淵傳送門開始遠征`
+            : `全員已就緒（<strong>${readyCount} / ${occupied.length}</strong>）· 等待房主開啟傳送門`)
         : `等待隊友準備中（<strong>${readyCount} / ${occupied.length}</strong>）`;
 
-      this.el.btnStartExpedition.hidden = !localSlot?.isHost;
-      this.el.btnStartExpedition.disabled = !canStart;
+      this.rootEl.classList.toggle('is-portal-ready', Boolean(this.state.viewMode === 'overview' && canStart));
+      if (this.el.btnPortalStart) {
+        this.el.btnPortalStart.disabled = !canStart;
+      }
     }
   }
 
