@@ -399,6 +399,7 @@
         name: '觀測星軌',
         interval: 10.0,
         duration: 1.85,
+        silent: true,
         pose: { chestRot: -0.025, headRot: -0.055, armRRot: -0.14, armRY: -0.036 },
         fxType: 'stargazer_rings'
       }

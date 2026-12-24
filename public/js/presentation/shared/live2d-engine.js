@@ -1011,7 +1011,6 @@
         ctx.restore();
       } else if (id === 'stargazer') {
         const galaxy = this._getFxImage(rig.fxAssets.galaxy);
-        const constel = this._getFxImage(rig.fxAssets.constellation);
         ctx.save();
         ctx.translate(px, py * 0.9);
         ctx.globalCompositeOperation = 'screen';
@@ -1021,23 +1020,6 @@
           ctx.globalAlpha = clamp(fxIntensity * 0.72, 0.22, 0.85);
           const s = baseR * 1.75;
           ctx.drawImage(galaxy, -s / 2, -s / 2, s, s);
-          ctx.restore();
-        }
-        if (constel) {
-          ctx.save();
-          ctx.rotate(-t * 0.22);
-          ctx.globalAlpha = clamp(fxIntensity * 0.62, 0.18, 0.78);
-          const s = baseR * 1.55;
-          ctx.drawImage(constel, -s / 2, -s / 2, s, s);
-          ctx.restore();
-        }
-        const astrolabe = this._getFxImage(rig.fxAssets.astrolabe);
-        if (astrolabe) {
-          ctx.save();
-          ctx.rotate(t * 0.18);
-          ctx.globalAlpha = clamp(fxIntensity * 0.72, 0.24, 0.88);
-          const s = baseR * 1.58;
-          ctx.drawImage(astrolabe, -s / 2, -s / 2, s, s);
           ctx.restore();
         }
         ctx.restore();

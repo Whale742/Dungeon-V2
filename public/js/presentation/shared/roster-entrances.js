@@ -864,30 +864,325 @@
       wash: (t) => ['#7a0d1e', pulse(0.30, 0.36, 0.41, 0.55, t) * 0.46]
     },
 
-    // 10. STARGAZER — Redesigned! Counter-rotating brass astrolabe & galaxy aperture reveal!
-    stargazer: {
-      duration: 4.25, reveal: [0.28, 0.60], pose: [0.46, 0.78], cues: [0.14, 0.46],
-      assets: {
-        astrolabe: FX + 'stargazer/astrolabe-ring.png',
-        galaxy: FX + 'stargazer/星系.png',
-        constellation: FX + 'stargazer/星座.png',
-        scope: FX + 'stargazer/瞄準鏡.png'
-      },
-      camera: [
-        [0.0, 0.50, 0.12, 3.35, 0.0, 1.0],
-        [0.44, 0.50, 0.125, 2.95, 0.0, 0.62],
-        [0.64, 0.51, 0.28, 1.85, 0.0, 0.20],
-        [0.82, 0.50, 0.50, 1.0, 0.0, 0.0]
-      ],
-      paint({ ctx, t, sprite }) {
-        const a = pulse(0.04, 0.24, 0.54, 0.78, t);
-        const expand = easeOut(0.05, 0.62, t);
-        spriteDraw(ctx, sprite('galaxy'), 0, -10, 340 + expand * 340, a * 0.86, t * 0.38, 'screen');
-        spriteDraw(ctx, sprite('constellation'), 0, -10, 320 + expand * 280, a * 0.68, -t * 0.26, 'screen');
-        spriteDraw(ctx, sprite('astrolabe'), 0, -10, 290 + expand * 360, a * 0.96, t * 0.42, 'screen');
-        spriteDraw(ctx, sprite('scope'), 0, -10, 240 + expand * 220, pulse(0.18, 0.32, 0.44, 0.58, t) * 0.45, -t * 0.2, 'screen');
-      }
-    },
+    // 10. STARGAZER — Burst-curve interstellar zoom-out with warp streaks + fade-through-black close-ups:
+    // starry sky & planet -> [burst warp] constellation (short hold) -> [burst warp] galaxy + locked viewport pullback
+    // on pure black -> fade out/in hand-held telescope -> fade out/in portrait telescope close-up
+    // -> fade out/in portrait head close-up -> pull back to normal size.
+    stargazer: (() => {
+      const duration = 8.75;
+      const S = (sec) => sec / duration;
+      const expLerp = (a, b, p) => a * Math.pow(b / a, clamp(p));
+
+      // Burst-out curve (爆出曲線): rapid ramp-up acceleration -> smooth deceleration
+      const warpBurst = (u) => {
+        u = clamp(u);
+        const s = u * u * (3 - 2 * u);
+        return 1 - Math.pow(1 - s, 2.9);
+      };
+
+      // Timeline anchors (in seconds)
+      const tBurstStart = 1.45;    // Longer initial hold observing the planet
+      const tConstelPass = 1.88;   // Mid-way pass through Constellation (no pause)
+      const tBurstEnd = 2.50;      // Planet -> Galaxy halved (1.05s total!)
+      const tViewportOutStart = 3.05; // Viewport keeps shrinking continuously while fading to black
+      const tViewportOutEnd = 3.65;
+
+      const tHandInStart = 3.73;   // Hand-held telescope fade in
+      const tHandInEnd = 4.15;
+      const tHandOutStart = 4.65;
+      const tHandOutEnd = 5.05;
+
+      const tScopeInStart = 5.11;  // Portrait telescope close-up fade in (no FX)
+      const tScopeInEnd = 5.49;
+      const tScopeOutStart = 5.93;
+      const tScopeOutEnd = 6.29;
+
+      const tHeadInStart = 6.35;   // Portrait head (celestial globe) close-up fade in
+      const tHeadInEnd = 6.75;
+      const tPullStart = 7.21;     // Pull back to normal portrait size
+      const tPullEnd = 8.60;
+
+      // Single unified interstellar scale.
+      // Planet, constellation, galaxy, AND the telescope viewport ALL multiply by this exact same worldScale(s).
+      const worldScale = (s) => {
+        if (s <= tBurstStart) {
+          return expLerp(1.12, 0.94, s / tBurstStart);
+        }
+        if (s <= tBurstEnd) {
+          // Fast halved continuous burst from Planet straight through Constellation to Galaxy (1.05s)
+          return expLerp(0.94, 0.052, warpBurst((s - tBurstStart) / (tBurstEnd - tBurstStart)));
+        }
+        // Keep shrinking continuously straight through viewport appearance & fade-out (never stops!)
+        return expLerp(0.052, 0.017, clamp((s - tBurstEnd) / (tViewportOutEnd - tBurstEnd)));
+      };
+
+      // Continuous warp intensity (0..1) peaking across the rapid halved planet->galaxy pullback
+      const warpIntensity = (s) => {
+        return pulse(tBurstStart + 0.02, tBurstStart + 0.18, tConstelPass + 0.18, tBurstEnd - 0.08, s);
+      };
+
+      // Fixed world-space proportions (strictly uniform across cosmic layers AND viewport)
+      const PLANET_BASE = 560;
+      const CONSTEL_BASE = 2400;
+      const GALAXY_BASE = 9200;
+      const VP_BASE = 21200; // At worldScale 0.032 -> vpSize 678px framing galaxySize 294px inside lens hole
+
+      // Helper to render hyperspace radial stretch streaks + shock rings during burst-out jumps
+      const drawWarpTunnel = (ctx, s, warp) => {
+        if (warp <= 0.01) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        for (let rIdx = 0; rIdx < 2; rIdx++) {
+          const ringR = (130 + rIdx * 170) * (1 + warp * 0.45);
+          ctx.save();
+          ctx.globalAlpha = warp * (0.26 - rIdx * 0.08);
+          ctx.strokeStyle = rIdx === 0 ? '#a8ddff' : '#ffdca0';
+          ctx.lineWidth = 1.6 + warp * 2.2;
+          ctx.scale(1 + warp * 0.10, 1 - warp * 0.04);
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR, 0, tau);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.lineCap = 'round';
+        const lineCount = 52;
+        for (let i = 0; i < lineCount; i++) {
+          const ang = (i / lineCount) * tau + seed(i * 5) * 0.14;
+          const phase = ((seed(i * 7) - s * 2.6) % 1 + 1) % 1;
+          const rOuter = 680 * (0.25 + phase * 0.92);
+          const streakLen = (48 + seed(i * 3) * 140) * warp * (0.55 + phase * 0.85);
+          const rInner = Math.max(24, rOuter - streakLen);
+          const alpha = warp * Math.sin(phase * Math.PI) * (0.34 + seed(i * 11) * 0.48);
+          if (alpha <= 0.01) continue;
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = i % 4 === 0 ? '#ffe6b0' : (i % 2 === 0 ? '#b8e2ff' : '#7ec4ff');
+          ctx.lineWidth = i % 5 === 0 ? 2.2 : 1.15;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * rInner, Math.sin(ang) * rInner * 0.78);
+          ctx.lineTo(Math.cos(ang) * rOuter, Math.sin(ang) * rOuter * 0.78);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      return {
+        duration,
+        reveal: [S(tScopeInStart), S(tScopeInEnd)],
+        // Fade portrait out to black between telescope close-up and head close-up, then fade back in
+        portraitAlpha(t) {
+          const s = t * duration;
+          if (s < tScopeOutStart) return 1.0;
+          if (s < tScopeOutEnd) return 1 - ease(tScopeOutStart, tScopeOutEnd, s);
+          if (s < tHeadInStart) return 0.0;
+          if (s < tHeadInEnd) return ease(tHeadInStart, tHeadInEnd, s);
+          return 1.0;
+        },
+        pose: [S(tHeadInStart + 0.15), S(tPullEnd - 0.15)],
+        bgFade: [S(tPullStart + 0.06), 0.99],
+        cues: [S(0.18), S(tHandInStart + 0.12)],
+        preloadSfx: true,
+        assets: {
+          starfield: FX + 'stargazer/starfield-bg.png',
+          planet: FX + 'stargazer/星球.png',
+          constellation: FX + 'stargazer/星座.png',
+          galaxy: FX + 'stargazer/星系.png',
+          viewport: FX + 'stargazer/telescope-viewport.png',
+          handScope: FX + 'stargazer/telescope-in-hand.png',
+          flare: FX + 'warrior/sword-glint-flare.png'
+        },
+        camera(t) {
+          const s = t * duration;
+          // 1) Portrait telescope close-up
+          if (s < tScopeOutEnd + 0.02) {
+            const settle = ease(tScopeInStart, tScopeOutEnd, s);
+            return {
+              x: lerp(0.572, 0.556, settle),
+              y: lerp(0.365, 0.372, settle),
+              zoom: lerp(3.15, 2.95, settle),
+              rot: lerp(-0.020, -0.010, settle),
+              black: lerp(0.24, 0.18, settle)
+            };
+          }
+          // 2) Portrait HEAD (celestial globe) close-up
+          if (s < tPullStart) {
+            const settle = ease(tHeadInStart, tPullStart, s);
+            return {
+              x: 0.502,
+              y: lerp(0.158, 0.168, settle),
+              zoom: lerp(2.96, 2.75, settle),
+              rot: lerp(0.012, 0.0, settle),
+              black: lerp(0.26, 0.16, settle)
+            };
+          }
+          // 3) Smooth unhurried pull-back from head close-up to full standing portrait
+          const pull = ease(tPullStart, tPullEnd, s);
+          return {
+            x: lerp(0.502, 0.50, pull),
+            y: lerp(0.168, 0.50, pull),
+            zoom: lerp(2.75, 1.0, pull),
+            rot: 0.0,
+            black: lerp(0.16, 0.0, ease(tPullStart, tPullEnd - 0.25, s))
+          };
+        },
+        paintBg({ ctx, t, sprite }) {
+          const s = t * duration;
+          // Solid pure black canvas behind viewport, hand-held telescope, and both portrait close-up fades
+          if (s < tPullStart + 0.08) {
+            ctx.save();
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(-1800, -1100, 3600, 2200);
+            ctx.restore();
+          }
+          // Deep-space starry sky fades smoothly to pure black as viewport pulls into view
+          if (s <= tViewportOutStart + 0.15) {
+            const sf = sprite('starfield');
+            const bgIn = ease(0.0, 0.42, s);
+            const bgToBlack = 1 - ease(tBurstEnd - 0.35, tViewportOutStart, s);
+            const bgA = bgIn * bgToBlack;
+            if (sf?.naturalWidth && bgA > 0.005) {
+              const warp = warpIntensity(s);
+              const zoom = expLerp(1.24, 1.0, s / tViewportOutStart) + warp * 0.06;
+              spriteDraw(ctx, sf, 0, 0, 1440 * zoom, bgA * 0.96, 0, 'source-over', 1 + warp * 0.08, 1 - warp * 0.03);
+            }
+          }
+        },
+        paint({ ctx, t, project, sprite }) {
+          const s = t * duration;
+          const ws = worldScale(s);
+          const warp = warpIntensity(s);
+
+          // Twinkling interstellar starfield dust moving in sync with worldScale pullback
+          if (s < tViewportOutStart) {
+            const dustA = ease(0.0, 0.45, s) * (1 - ease(tBurstEnd - 0.35, tViewportOutStart - 0.05, s));
+            if (dustA > 0.01) {
+              const drift = Math.pow(ws, 0.22);
+              ctx.save();
+              ctx.globalCompositeOperation = 'screen';
+              for (let i = 0; i < 42; i++) {
+                const ang = seed(i * 3) * tau;
+                const rad = (90 + seed(i * 3 + 1) * 620) * (0.6 + drift * 0.7);
+                const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(s * (1.8 + seed(i) * 2.4) + i * 1.7));
+                const sx = Math.cos(ang) * rad;
+                const sy = Math.sin(ang) * rad * 0.68;
+                const r = 1.0 + seed(i * 3 + 2) * 2.0;
+                ctx.globalAlpha = dustA * twinkle * 0.72;
+                ctx.fillStyle = i % 3 === 0 ? '#ffe7b3' : '#b8dcff';
+                ctx.beginPath();
+                ctx.arc(sx, sy, r, 0, tau);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          }
+
+          // Hyperspace radial warp streaks & shock rings during the continuous burst-out zoom
+          if (s < tBurstEnd + 0.2) {
+            drawWarpTunnel(ctx, s, warp);
+          }
+
+          const sxStretch = 1 + warp * 0.09;
+          const syStretch = 1 - warp * 0.04;
+
+          // BEATS 1–4: STRICTLY UNIFORM INTERSTELLAR ZOOM-OUT (including viewport!)
+          if (s < tViewportOutEnd + 0.05) {
+            const planetSize = PLANET_BASE * ws;
+            const constelSize = CONSTEL_BASE * ws;
+            const galaxySize = GALAXY_BASE * ws;
+            const vpSize = VP_BASE * ws;
+
+            // 1. Galaxy (outermost cosmic layer)
+            if (galaxySize <= 2250) {
+              const gIn = ease(1650, 1200, galaxySize);
+              const gOut = 1 - ease(tViewportOutStart, tViewportOutEnd, s);
+              const gA = gIn * gOut;
+              if (gA > 0.005) {
+                glow(ctx, 0, 0, Math.min(480, galaxySize * 0.56), 'rgba(105, 165, 255, 0.24)', gA * 0.65);
+                if (warp > 0.08) {
+                  spriteDraw(ctx, sprite('galaxy'), 0, 0, galaxySize * (1.09 + warp * 0.14), gA * warp * 0.28, s * 0.08, 'screen', sxStretch, syStretch);
+                }
+                spriteDraw(ctx, sprite('galaxy'), 0, 0, galaxySize, gA * 0.96, s * 0.08, 'screen', sxStretch, syStretch);
+              }
+            }
+
+            // 2. Constellation (exact uniform proportion)
+            if (constelSize <= 1850 && constelSize >= 18) {
+              const cIn = ease(1800, 1020, constelSize);
+              const cOut = ease(24, 95, constelSize) * (1 - ease(tViewportOutStart, tViewportOutEnd - 0.1, s));
+              const cA = cIn * cOut;
+              if (cA > 0.005) {
+                glow(ctx, 0, 0, Math.min(360, constelSize * 0.52), 'rgba(255, 212, 130, 0.22)', cA * 0.55);
+                if (warp > 0.08) {
+                  spriteDraw(ctx, sprite('constellation'), 0, 0, constelSize * (1.10 + warp * 0.16), cA * warp * 0.30, 0, 'screen', sxStretch, syStretch);
+                }
+                spriteDraw(ctx, sprite('constellation'), 0, 0, constelSize, cA * 0.95, 0, 'screen', sxStretch, syStretch);
+              }
+            }
+
+            // 3. Planet (exact uniform proportion)
+            if (planetSize >= 14) {
+              const pIn = ease(0.0, 0.42, s);
+              const pOut = ease(18, 68, planetSize);
+              const pA = pIn * pOut;
+              if (pA > 0.005) {
+                glow(ctx, 0, 0, Math.min(380, planetSize * 0.62), 'rgba(120, 188, 255, 0.30)', pA * 0.65);
+                if (warp > 0.08) {
+                  spriteDraw(ctx, sprite('planet'), 0, 0, planetSize * (1.12 + warp * 0.18), pA * warp * 0.32, s * 0.03, 'screen', sxStretch, syStretch);
+                }
+                spriteDraw(ctx, sprite('planet'), 0, 0, planetSize, pA * 0.98, s * 0.03, 'screen', sxStretch, syStretch);
+              }
+            }
+
+            // 4. Brass telescope viewport LOCKED to the exact same worldScale(s) as the galaxy!
+            if (vpSize <= 2600) {
+              const vpIn = ease(2500, 1550, vpSize);
+              const vpOut = 1 - ease(tViewportOutStart, tViewportOutEnd, s);
+              const vpA = vpIn * vpOut;
+              if (vpA > 0.005) {
+                const holeR = vpSize * 0.30;
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(-1800, -1100, 3600, 2200);
+                ctx.arc(0, 0, Math.max(10, holeR), 0, tau, true);
+                ctx.fillStyle = `rgba(0, 0, 0, ${vpIn.toFixed(3)})`;
+                ctx.fill('evenodd');
+                ctx.restore();
+
+                spriteDraw(ctx, sprite('viewport'), 0, 0, vpSize, vpA, 0, 'source-over');
+                const lensGlint = pulse(tBurstEnd + 0.10, tViewportOutStart - 0.08, tViewportOutStart + 0.08, tViewportOutEnd, s);
+                if (lensGlint > 0.01) {
+                  spriteDraw(ctx, sprite('flare'), -vpSize * 0.19, -vpSize * 0.19, 120 + lensGlint * 70, lensGlint * 0.48, 0.25, 'screen');
+                }
+              }
+            }
+          }
+
+          // BEAT 5: Fade in -> hold -> fade out gloved hands holding brass telescope (telescope-in-hand.png)
+          if (s >= tHandInStart - 0.05 && s < tHandOutEnd + 0.05) {
+            const hIn = ease(tHandInStart, tHandInEnd, s);
+            const hOut = 1 - ease(tHandOutStart, tHandOutEnd, s);
+            const handA = hIn * hOut;
+            if (handA > 0.005) {
+              const driftP = ease(tHandInStart, tHandOutEnd, s);
+              const zoomW = expLerp(950, 820, driftP);
+              glow(ctx, 20, -10, 340, 'rgba(72, 138, 225, 0.24)', handA * 0.55);
+              spriteDraw(ctx, sprite('handScope'), 0, 12, zoomW, handA, lerp(-0.02, 0.0, driftP), 'source-over');
+
+              const gP = clamp((s - tHandInStart) / (tHandOutStart - tHandInStart));
+              const gA = pulse(tHandInStart + 0.14, tHandInEnd + 0.06, tHandOutStart - 0.10, tHandOutStart + 0.10, s);
+              if (gA > 0.01) {
+                const gx = lerp(-75, 220, gP);
+                const gy = lerp(24, -132, gP);
+                spriteDraw(ctx, sprite('flare'), gx, gy, 105 + gA * 70, gA * 0.72, -0.45, 'screen');
+              }
+            }
+          }
+
+          // BEAT 6: Portrait telescope close-up — intentionally clean with no FX overlay
+        }
+      };
+    })(),
 
     // 11. DREAMWEAVER — Wild butterflies with dreamwaver-dream.mp3 -> jump-scare lunge at 4.0s with dreamwaver-nage.mp3!
     dreamweaver: (() => {
