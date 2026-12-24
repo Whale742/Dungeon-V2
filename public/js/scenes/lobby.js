@@ -5,276 +5,10 @@
   const touchInput = window.matchMedia('(any-pointer: coarse)');
   'use strict';
 
-  // Authoritative 15-class data sourced from docs/ROLE_MANIFEST.json (Phase 0.5)
-  const COMING_SOON_ILLUST = '../assets/characters/illustration/coming%20soon.png';
-
-  const ROLES = [
-    {
-      id: 'warrior', zhName: '戰士', enName: 'Warrior', damageType: 'phys',
-      hp: 120, atk: 8, def: 12,
-      portrait: '../assets/characters/portraits/Warrior.webp',
-      illustration: '../assets/characters/illustration/warrior.webp',
-      lore: '以重甲與堅毅站穩最前線的鐵壁前衛，能以壁壘護盾守護團隊，或持雙手巨劍化作狂怒劈斬者。',
-      skills: [
-        { name: '基本斬擊', cd: 0 },
-        { name: '堅定斬擊', cd: 0 },
-        { name: '堅定反擊（反應）', cd: 0 },
-        { name: '壁壘守護', cd: 2 },
-        { name: '狂怒重劈（雙手劍變體）', cd: 2 }
-      ],
-      equips: [
-        { name: '鋼鐵聖劍', icon: '../assets/equipment/exclusive/鋼鐵聖劍.webp' },
-        { name: '荊棘重盾', icon: '../assets/equipment/exclusive/荊棘重盾.webp' },
-        { name: '荊棘重鎧', icon: null },
-        { name: '雙手劍', icon: '../assets/equipment/exclusive/雙手劍.webp' }
-      ]
-    },
-    {
-      id: 'mage', zhName: '法師', enName: 'Mage', damageType: 'mag',
-      hp: 80, atk: 15, def: 0,
-      portrait: '../assets/characters/portraits/Mage.webp',
-      illustration: '../assets/characters/illustration/Mage.png',
-      lore: '駕馭深淵奧術的高爆發施法者，以奧術爆破撕裂敵陣，並藉生命汲取維持續戰力。',
-      skills: [
-        { name: '微光魔力', cd: 0 },
-        { name: '奧術爆破', cd: 2 },
-        { name: '生命汲取', cd: 2 }
-      ],
-      equips: [
-        { name: '虛空魔杖', icon: '../assets/equipment/exclusive/虛空魔杖.webp' },
-        { name: '大魔導護符', icon: '../assets/equipment/exclusive/大魔導護符.webp' },
-        { name: '嗜血法袍', icon: '../assets/equipment/exclusive/嗜血法袍.webp' }
-      ]
-    },
-    {
-      id: 'archer', zhName: '弓箭手', enName: 'Archer', damageType: 'phys',
-      hp: 80, atk: 14, def: 2,
-      portrait: '../assets/characters/portraits/Archer.webp',
-      illustration: '../assets/characters/illustration/Acher.png',
-      lore: '精準標記敵人弱點並以箭雨壓制戰場的獵手，換裝改良型重弩後可切換為裝填齊射型態。',
-      skills: [
-        { name: '基本箭矢', cd: 0 },
-        { name: '封鎖箭雨', cd: 1 },
-        { name: '標記射擊', cd: 2 },
-        { name: '弩箭齊射（重弩變體）', cd: 0 }
-      ],
-      equips: [
-        { name: '破甲獵弓', icon: '../assets/equipment/exclusive/破甲獵弓.webp' },
-        { name: '靈巧披風', icon: '../assets/equipment/exclusive/靈巧披風.webp' },
-        { name: '大天使重弓', icon: null },
-        { name: '改良型重弩', icon: '../assets/equipment/exclusive/改良型重弩.webp' }
-      ]
-    },
-    {
-      id: 'assassin', zhName: '刺客', enName: 'Assassin', damageType: 'phys',
-      hp: 50, atk: 16, def: 0,
-      portrait: '../assets/characters/portraits/Assassin.webp',
-      illustration: '../assets/characters/illustration/Assassin.png',
-      lore: '隱沒於幽暗中的高暴擊斬首者，暗影刺殺暴擊即可刷新冷卻，並隨隊友攻勢連環暗影追擊。',
-      skills: [
-        { name: '雙匕切削', cd: 0 },
-        { name: '暗影刺殺', cd: 1 },
-        { name: '暗影爆襲', cd: 2 },
-        { name: '暗影追擊（被動）', cd: 0 }
-      ],
-      equips: [
-        { name: '染毒刺刃', icon: '../assets/equipment/exclusive/染毒刺刃.webp' },
-        { name: '暗影皮甲', icon: '../assets/equipment/exclusive/暗影皮甲.webp' },
-        { name: '赫米斯之靴', icon: '../assets/equipment/exclusive/赫米斯之靴.webp' }
-      ]
-    },
-    {
-      id: 'bard', zhName: '吟遊詩人', enName: 'Bard', damageType: 'mag',
-      hp: 70, atk: 9, def: 4,
-      portrait: '../assets/characters/portraits/Bard.webp',
-      illustration: '../assets/characters/illustration/Bard.png',
-      lore: '以豎琴頌歌治癒、鼓舞並喚回倒下夥伴的旅人；若執起妖精木提琴，則奏出令人失神的夜曲。',
-      skills: [
-        { name: '音波震盪', cd: 0 },
-        { name: '治癒頌歌', cd: 1 },
-        { name: '狂熱協奏', cd: 1 },
-        { name: '甦生之歌（條件）', cd: 0 }
-      ],
-      equips: [
-        { name: '精靈木豎琴', icon: '../assets/equipment/exclusive/精靈木豎琴.webp' },
-        { name: '祝福絲綢袍', icon: '../assets/equipment/exclusive/祝福絲綢袍.webp' },
-        { name: '妖精木提琴', icon: '../assets/equipment/exclusive/妖精木提琴.webp' }
-      ]
-    },
-    {
-      id: 'alchemist', zhName: '鍊金術士', enName: 'Alchemist', damageType: 'mag',
-      hp: 70, atk: 10, def: 3,
-      portrait: '../assets/characters/portraits/Alchemist.webp',
-      illustration: '../assets/characters/illustration/Alchemist.png',
-      lore: '操控元素試劑與持續異常狀態的狂熱學者，以不穩定燒瓶席捲全場，並能以命運試劑淨化危局。',
-      skills: [
-        { name: '基礎試劑投擲', cd: 0 },
-        { name: '不穩定試劑瓶', cd: 0 },
-        { name: '命運煉成試劑', cd: 2 }
-      ],
-      equips: [
-        { name: '賢者燒瓶', icon: '../assets/equipment/exclusive/賢者燒瓶.webp' },
-        { name: '防護生化袍', icon: '../assets/equipment/exclusive/防護生化袍.webp' },
-        { name: '精密滴管', icon: '../assets/equipment/exclusive/精密滴管.webp' }
-      ]
-    },
-    {
-      id: 'druid', zhName: '德魯伊', enName: 'Druid', damageType: 'phys',
-      hp: 85, atk: 10, def: 6,
-      portrait: '../assets/characters/portraits/Druid.webp',
-      illustration: '../assets/characters/illustration/Druid.png',
-      lore: '兼具巨熊、狼人與古樹多形態變身的自然行者，能召喚樹精與幼狼構築獨立行動的夥伴群。',
-      skills: [
-        { name: '自然打擊（依形態）', cd: 0 },
-        { name: '形態轉變', cd: 0 },
-        { name: '召喚小樹精', cd: 0 },
-        { name: '召喚幼狼', cd: 0 }
-      ],
-      equips: [
-        { name: '荒野守護符', icon: '../assets/equipment/exclusive/荒野守護符.webp' },
-        { name: '自然共鳴', icon: '../assets/equipment/exclusive/自然共鳴.webp' },
-        { name: '野獸招喚', icon: '../assets/equipment/exclusive/野獸招喚.webp' }
-      ]
-    },
-    {
-      id: 'paladin', zhName: '聖騎士', enName: 'Paladin', damageType: 'phys',
-      hp: 90, atk: 8, def: 10,
-      portrait: '../assets/characters/portraits/Paladin.webp',
-      illustration: '../assets/characters/illustration/Paladin.png',
-      lore: '以榮耀讚歌築起團隊聖光壁壘，並以聖光嘲諷吸引敵方怒火的誓約騎士。',
-      skills: [
-        { name: '神聖打擊', cd: 0 },
-        { name: '榮耀讚歌', cd: 2 },
-        { name: '聖光嘲諷', cd: 2 }
-      ],
-      equips: [
-        { name: '晨曦誓約重錘', icon: '../assets/equipment/exclusive/晨曦誓約重錘.webp' },
-        { name: '受難代贖者聖鎧', icon: '../assets/equipment/exclusive/受難代贖者聖鎧.webp' },
-        { name: '庇護之光軍旗', icon: '../assets/equipment/exclusive/庇護之光軍旗.webp' }
-      ]
-    },
-    {
-      id: 'gladiator', zhName: '角鬥士', enName: 'Gladiator', damageType: 'phys',
-      hp: 85, atk: 12, def: 5,
-      portrait: '../assets/characters/portraits/Gladiator.webp',
-      illustration: '../assets/characters/illustration/gladiator-roster.png',
-      lore: '免疫常規負面狀態的血戰狂徒，將治療與護盾轉化為鼓舞戰意，並可宣告 1v1 死鬥領域。',
-      skills: [
-        { name: '鬥士斬擊', cd: 0 },
-        { name: '血戰邀約／血殺重擊', cd: 0 },
-        { name: '死鬥宣告／浴血裁決', cd: 2 }
-      ],
-      equips: [
-        { name: '斯巴達破陣短劍', icon: '../assets/equipment/exclusive/斯巴達破陣短劍.webp' },
-        { name: '染血的赤銅戰鎧', icon: '../assets/equipment/exclusive/染血的赤銅戰鎧.webp' },
-        { name: '血砂角鬥士束帶', icon: '../assets/equipment/exclusive/血砂角鬥士束帶.webp' }
-      ]
-    },
-    {
-      id: 'stargazer', zhName: '觀星者', enName: 'Stargazer', damageType: 'mag',
-      hp: 70, atk: 11, def: 2,
-      portrait: '../assets/characters/portraits/Stargazer.webp',
-      illustration: '../assets/characters/illustration/Stargazer.png',
-      lore: '俯瞰星軌運行的深空觀測者，能延後結算關鍵瞬間、重塑冷卻時計並為隊友指引星象。',
-      skills: [
-        { name: '星光引導', cd: 0 },
-        { name: '天體觀測・深空探索', cd: 1 },
-        { name: '星軌干涉・時計重塑', cd: 2 }
-      ],
-      equips: [
-        { name: '流浪占星師的斗篷', icon: '../assets/equipment/exclusive/流浪占星師的斗篷.webp' },
-        { name: '赫密斯的星盤懷錶', icon: '../assets/equipment/exclusive/赫密斯的星盤懷錶.webp' },
-        { name: '克卜勒的深空天眼', icon: '../assets/equipment/exclusive/克卜勒的深空天眼.webp' }
-      ]
-    },
-    {
-      id: 'dreamweaver', zhName: '織夢術士', enName: 'Dreamweaver', damageType: 'mag',
-      hp: 75, atk: 10, def: 3,
-      portrait: '../assets/characters/portraits/Dreamweaver.webp',
-      illustration: '../assets/characters/illustration/Dreamweaver.png',
-      lore: '遊走於清醒夢與虛構史頁之間的編織者，透過薛丁格之蝶與偽造殘夢翻轉戰局真偽。',
-      skills: [
-        { name: '恍惚編織', cd: 0 },
-        { name: '清醒夢・薛丁格之蝶', cd: 2 },
-        { name: '偽造殘夢', cd: 3 }
-      ],
-      equips: [
-        { name: '命運的紡錘', icon: '../assets/equipment/exclusive/命運的紡錘.webp' },
-        { name: '莫比烏斯的織機', icon: '../assets/equipment/exclusive/莫比烏斯的織機.webp' },
-        { name: '偽史古卷', icon: '../assets/equipment/exclusive/偽史古卷.webp' }
-      ]
-    },
-    {
-      id: 'samurai', zhName: '武士', enName: 'Samurai', damageType: 'phys',
-      hp: 80, atk: 13, def: 6,
-      portrait: '../assets/characters/portraits/Samurai.png',
-      illustration: '../assets/characters/illustration/Samurai.png',
-      lore: '凝聚殘心刀勢的孤高劍客，以一刀兩斷與秘劍燕返斬破敵鋒，並能於受擊間架刀反擊。',
-      skills: [
-        { name: '普通攻擊', cd: 0 },
-        { name: '一刀兩斷', cd: 1 },
-        { name: '秘劍・燕返', cd: 0 },
-        { name: '狂刀反擊（被動）', cd: 0 }
-      ],
-      equips: [
-        { name: '名刀・朧月', icon: '../assets/equipment/exclusive/名刀・朧月.webp' },
-        { name: '殘心羽織', icon: '../assets/equipment/exclusive/殘心羽織.webp' },
-        { name: '妖刀・村雨', icon: '../assets/equipment/exclusive/妖刀・村雨.webp' }
-      ]
-    },
-    {
-      id: 'sage', zhName: '智者', enName: 'Sage', damageType: 'phys',
-      hp: 70, atk: 14, def: 0,
-      portrait: '../assets/characters/portraits/Sgae.webp',
-      illustration: '../assets/characters/illustration/Sage.png',
-      lore: '以數理方程拆解戰場的異端學者，於假設與取樣間構建算式，在求解階段引發自動方程結算。',
-      skills: [
-        { name: '基礎演算', cd: 0 },
-        { name: '原子坍縮', cd: 1 },
-        { name: '慣性取樣', cd: 1 },
-        { name: '方程結算（自動）', cd: 0 }
-      ],
-      equips: [
-        { name: '演算透鏡', icon: '../assets/equipment/exclusive/演算透鏡.webp' },
-        { name: '慣性計算尺', icon: '../assets/equipment/exclusive/慣性計算尺.webp' },
-        { name: '解題範本', icon: '../assets/equipment/exclusive/解題範本.webp' }
-      ]
-    },
-    {
-      id: 'augur', zhName: '卜者', enName: 'Augur', damageType: 'mag',
-      hp: 70, atk: 10, def: 3,
-      portrait: '../assets/characters/portraits/Augur.webp',
-      illustration: '../assets/characters/illustration/Augur.png',
-      lore: '干涉正逆位命運機率的占卜師，能與隊友繫結命債，並以凶兆逆位宣告敵人的災厄清算。',
-      skills: [
-        { name: '水晶折光', cd: 0 },
-        { name: '命運繫結', cd: 1 },
-        { name: '命運清算・凶兆逆位', cd: 2 }
-      ],
-      equips: [
-        { name: '無瑕紫晶球', icon: '../assets/equipment/exclusive/無瑕紫晶球.webp' },
-        { name: '鎏金諭示牌盒', icon: '../assets/equipment/exclusive/鎏金諭示牌盒.webp' },
-        { name: '禁忌厄運聖契', icon: '../assets/equipment/exclusive/禁忌厄運聖契.webp' }
-      ]
-    },
-    {
-      id: 'onmyoji', zhName: '陰陽師', enName: 'Onmyoji', damageType: 'mag',
-      hp: 70, atk: 12, def: 0,
-      portrait: '../assets/characters/portraits/Onmyoji.webp',
-      illustration: '../assets/characters/illustration/Onmyoji.png',
-      lore: '以硃砂引靈於敵身層層貼附攝魂咒符，並於先手時機高喝急急如律令引爆百符連鎖。',
-      skills: [
-        { name: '引符術', cd: 0 },
-        { name: '五鬼攝魂符', cd: 0 },
-        { name: '急急如律令・百符引爆', cd: 1 }
-      ],
-      equips: [
-        { name: '硃砂引靈筆', icon: '../assets/equipment/exclusive/硃砂引靈筆.webp' },
-        { name: '退魔水引狩衣', icon: '../assets/equipment/exclusive/退魔水引狩衣.webp' },
-        { name: '八咫靈犀鏡', icon: '../assets/equipment/exclusive/八咫靈犀鏡.webp' }
-      ]
-    }
-  ];
+  // Authoritative 15-class data sourced from shared module public/js/core/roles-data.js
+  const ROLES_DATA = window.DUNGEON_ROLES_DATA;
+  const COMING_SOON_ILLUST = ROLES_DATA.COMING_SOON_ILLUST;
+  const ROLES = ROLES_DATA.ROLES;
 
   const RANDOM_ALIASES = [
     '灰燼守望者', '黑鐵行者', '霧廊旅人', '古銅鑄劍師',
@@ -282,13 +16,14 @@
   ];
 
   const state = {
-    phase: 'recruitment', // 'recruitment' | 'transitioning' | 'lobby' | 'roster'
+    phase: 'recruitment', // 'recruitment' | 'transitioning' | 'lobby' | 'roster' | 'party'
     adventurerName: '',
     audioEnabled: true,
     live2dEnabled: true, // Default: Dynamic Live2D mode
     cinemaOpenedAt: 0,
     generatedRoomCode: '',
     selectedRoleIdx: null, // null = unselected initial state (uses coming soon.png)
+    roomRequestPending: false,
     cameraPanVx: 0,
     cameraPanVy: 0
   };
@@ -386,6 +121,17 @@
     live2dMesh: $('live2dMesh'),
     live2dFgFx: $('live2dFgFx'),
     heroActionBadge: $('heroActionBadge'),
+    lobbyScene: document.querySelector('.scene-lobby'),
+    hotspotJoin: $('hotspotJoin'),
+    corridorTransition: $('corridorTransition'),
+    partyRoomScene: $('partyRoomScene'),
+    modalGate: $('modalGate'),
+    modalTutorial: $('modalTutorial'),
+    btnGateChooseCreate: $('btnGateChooseCreate'),
+    btnGateChooseJoin: $('btnGateChooseJoin'),
+    btnBackToGateFromCreate: $('btnBackToGateFromCreate'),
+    btnBackToGateFromJoin: $('btnBackToGateFromJoin'),
+    btnConfirmJoinRoom: $('btnConfirmJoinRoom'),
     modalCreate: $('modalCreate'),
     modalJoin: $('modalJoin'),
     generatedRoomSlots: $('generatedRoomSlots'),
@@ -731,15 +477,179 @@
   }
 
   function closeAllModals() {
+    el.modalGate.hidden = true;
+    el.modalTutorial.hidden = true;
     el.modalCreate.hidden = true;
     el.modalJoin.hidden = true;
   }
 
-  function openLobbyAction(action) {
-    if (action === 'roster') {
-      panRightToRoster();
+  function resetGateVisualState() {
+    el.hotspotJoin?.classList.remove('is-unsealing', 'is-opening');
+    el.lobbyScene?.classList.remove('is-gate-pushing');
+    el.corridorTransition?.classList.remove('is-visible', 'is-paused', 'is-advancing');
+    document.body.classList.remove('is-entering-party', 'is-in-corridor');
+  }
+
+  let partyTimers = [];
+  function clearPartyTimers() {
+    partyTimers.forEach((id) => clearTimeout(id));
+    partyTimers = [];
+  }
+
+  let partyRoom = null;
+  function initPartyRoom() {
+    if (!window.AbyssPartyRoomScene || !el.partyRoomScene) return;
+    partyRoom = new window.AbyssPartyRoomScene({
+      rootEl: el.partyRoomScene,
+      viewportEl: viewportStage.parentElement,
+      isAudioEnabled: () => state.audioEnabled,
+      playHover: () => playHoverChime(),
+      playSfx: (name) => {
+        if (name === 'stamp') playStampImpactSfx();
+        else if (name === 'paperClose') playArchivedAudio(sfxPaperClose);
+        else if (name === 'paperOpen') playArchivedAudio(sfxPaperOpen);
+      },
+      onExitLobby: () => {
+        clearPartyTimers();
+        resetGateVisualState();
+        state.roomRequestPending = false;
+        state.phase = 'lobby';
+        document.body.classList.add('phase-lobby', 'camera-lobby');
+        playArchivedAudio(sfxSwooshBack);
+      }
+    });
+  }
+
+  /**
+   * Step A: Lobby -> Open BOTH doors (70deg) -> 2.5D Push-In -> Arrive in Corridor
+   * Then pop up the Create / Join Room modal right inside the corridor!
+   */
+  function openGateToCorridor() {
+    if (state.phase !== 'lobby' || state.roomRequestPending) return;
+    clearPartyTimers();
+    closeAllModals();
+    state.phase = 'transitioning';
+    state.roomRequestPending = false;
+    el.lobbyAspectBox.style.transform = '';
+    document.body.classList.add('is-entering-party');
+    document.body.classList.remove('phase-lobby');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.corridorTransition.classList.add('is-visible', 'is-paused');
+      document.body.classList.add('is-in-corridor');
+      state.phase = 'corridor';
+      playArchivedAudio(sfxPaperOpen);
+      el.modalGate.hidden = false;
       return;
     }
+
+    // Stage 1: Gate unseals & BOTH doors swing inward to 70deg
+    el.hotspotJoin.classList.add('is-unsealing');
+    playArchivedAudio(sfxSwooshTransition);
+
+    partyTimers.push(setTimeout(() => {
+      el.hotspotJoin.classList.add('is-opening');
+    }, 180));
+
+    // Stage 2: 2.5D layered push-in straight into the open doorway
+    partyTimers.push(setTimeout(() => {
+      el.lobbyScene.classList.add('is-gate-pushing');
+    }, 520));
+
+    // Stage 3: Enter stone corridor & pause to show Create / Join Room modal
+    partyTimers.push(setTimeout(() => {
+      el.corridorTransition.classList.add('is-visible');
+      void el.corridorTransition.offsetWidth;
+      el.corridorTransition.classList.add('is-paused');
+      document.body.classList.add('is-in-corridor');
+    }, 980));
+
+    partyTimers.push(setTimeout(() => {
+      state.phase = 'corridor';
+      playArchivedAudio(sfxPaperOpen);
+      el.modalGate.hidden = false;
+    }, 1360));
+  }
+
+  /**
+   * Cancel / Back out from Corridor modal -> smoothly return to Guild Hall lobby with closed gate.
+   */
+  function returnToLobbyFromCorridor() {
+    clearPartyTimers();
+    closeAllModals();
+    state.roomRequestPending = false;
+    state.phase = 'lobby';
+    resetGateVisualState();
+    document.body.classList.add('phase-lobby', 'camera-lobby');
+  }
+
+  /**
+   * Step B: After room Create/Join succeeds inside the corridor ->
+   * Advance forward along the corridor into Oath Hall (prepare-hall.jpeg) & focus player slot.
+   */
+  function advanceCorridorToPartyHall({ roomCode, isHost }) {
+    if (state.phase === 'party') return;
+    clearPartyTimers();
+    closeAllModals();
+    state.phase = 'transitioning';
+    state.roomRequestPending = false;
+    document.body.classList.remove('is-in-corridor');
+
+    const enterPayload = {
+      roomCode,
+      playerName: state.adventurerName || '無名旅人',
+      isHost,
+      mode: 'showcase'
+    };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      state.phase = 'party';
+      partyRoom?.enter(enterPayload);
+      resetGateVisualState();
+      return;
+    }
+
+    // Advance deep along the corridor vanishing point
+    el.corridorTransition.classList.remove('is-paused');
+    void el.corridorTransition.offsetWidth;
+    el.corridorTransition.classList.add('is-advancing');
+    playArchivedAudio(sfxSwooshTransition);
+
+    // Stage 4: Dissolve corridor into Oath Hall & decelerate into local slot camera
+    partyTimers.push(setTimeout(() => {
+      state.phase = 'party';
+      partyRoom?.enter(enterPayload);
+      el.corridorTransition.classList.remove('is-visible');
+    }, 760));
+
+    partyTimers.push(setTimeout(() => {
+      resetGateVisualState();
+    }, 1380));
+  }
+
+  function openLobbyAction(action) {
+    if (action === 'roster') {
+      if (state.phase === 'lobby') panRightToRoster();
+      return;
+    }
+    if (action === 'gate') {
+      if (state.phase === 'lobby') {
+        openGateToCorridor();
+      } else if (state.phase === 'corridor') {
+        closeAllModals();
+        playArchivedAudio(sfxPaperOpen);
+        el.modalGate.hidden = false;
+      }
+      return;
+    }
+    if (action === 'tutorial') {
+      if (state.phase !== 'lobby') return;
+      closeAllModals();
+      playArchivedAudio(sfxPaperOpen);
+      el.modalTutorial.hidden = false;
+      return;
+    }
+    if (state.phase !== 'lobby' && state.phase !== 'corridor') return;
     closeAllModals();
     playArchivedAudio(sfxPaperOpen);
     if (action === 'create') {
@@ -801,25 +711,34 @@
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
       playArchivedAudio(sfxPaperClose);
-      closeAllModals();
+      if (state.phase === 'corridor') returnToLobbyFromCorridor();
+      else closeAllModals();
     });
   });
 
-  [el.modalCreate, el.modalJoin].forEach((backdrop) => {
+  [el.modalGate, el.modalTutorial, el.modalCreate, el.modalJoin].forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) {
         playArchivedAudio(sfxPaperClose);
-        closeAllModals();
+        if (state.phase === 'corridor') returnToLobbyFromCorridor();
+        else closeAllModals();
       }
     });
   });
+
+  el.btnGateChooseCreate?.addEventListener('click', () => openLobbyAction('create'));
+  el.btnGateChooseJoin?.addEventListener('click', () => openLobbyAction('join'));
+  el.btnBackToGateFromCreate?.addEventListener('click', () => openLobbyAction('gate'));
+  el.btnBackToGateFromJoin?.addEventListener('click', () => openLobbyAction('gate'));
 
   window.addEventListener('keydown', (e) => {
     if (viewportStage.inert) return;
     if (e.key === 'Escape') {
       if (live2dStage?.playMode === 'entrance') {
         live2dStage.finishEntranceNow();
-      } else if (!el.modalCreate.hidden || !el.modalJoin.hidden) {
+      } else if (state.phase === 'corridor') {
+        returnToLobbyFromCorridor();
+      } else if (!el.modalGate.hidden || !el.modalTutorial.hidden || !el.modalCreate.hidden || !el.modalJoin.hidden) {
         closeAllModals();
       } else if (state.phase === 'roster') {
         panLeftToLobby();
@@ -827,7 +746,7 @@
     }
   });
 
-  // Create Room actions
+  // Create Room actions (guarded against duplicate submits; Showcase Mode only)
   el.btnRerollRoomCode.addEventListener('click', () => {
     playHoverChime();
     renderGeneratedRoomCode();
@@ -844,11 +763,16 @@
   });
 
   el.btnConfirmCreateRoom.addEventListener('click', () => {
+    if (state.roomRequestPending || (state.phase !== 'corridor' && state.phase !== 'lobby')) return;
+    state.roomRequestPending = true;
     playStampImpactSfx();
-    el.createRoomMsg.textContent = `展示模式：已建立模擬房間「${state.generatedRoomCode}」（房主：${state.adventurerName || '無名旅人'}），待正式階段銜接選角場景。`;
+    el.createRoomMsg.textContent = `展示模式：已模擬建立房間「${state.generatedRoomCode}」，正在穿越長廊前往誓約之廳…`;
+    setTimeout(() => {
+      advanceCorridorToPartyHall({ roomCode: state.generatedRoomCode, isHost: true });
+    }, 240);
   });
 
-  // Join Room actions
+  // Join Room actions (guarded; FAIL00 / ERR404 simulate join failure staying in corridor)
   el.joinCodeInput.addEventListener('input', () => {
     renderJoinSlots(el.joinCodeInput.value);
     el.joinRoomMsg.textContent = '';
@@ -856,91 +780,39 @@
 
   el.joinRoomForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (state.roomRequestPending || (state.phase !== 'corridor' && state.phase !== 'lobby')) return;
     const code = el.joinCodeInput.value.trim().toUpperCase();
     if (code.length < 6) {
-      el.joinRoomMsg.textContent = '請完整輸入 6 位英數房號以啟動深淵秘門。';
+      el.joinRoomMsg.textContent = '請完整輸入 6 位英數房號以進入誓約之廳。';
       el.joinCodeInput.focus();
       return;
     }
+    if (code === 'FAIL00' || code === 'ERR404') {
+      el.joinRoomMsg.textContent = `展示模式模擬失敗：找不到房號「${code}」，無法前往準備室。`;
+      return;
+    }
+    state.roomRequestPending = true;
     playStampImpactSfx();
-    el.joinRoomMsg.textContent = `展示模式：秘門已感應房號「${code}」，準備為「${state.adventurerName || '無名旅人'}」開啟同行通道。`;
+    el.joinRoomMsg.textContent = `展示模式：已感應模擬房號「${code}」，正在穿越長廊前往誓約之廳…`;
+    setTimeout(() => {
+      advanceCorridorToPartyHall({ roomCode: code, isHost: false });
+    }, 240);
   });
 
   // =========================================================
   // HALL OF HEROES — 1-2-3-4-3-2-1 DIAMOND HONEYCOMB & DOSSIER
   // =========================================================
-  const DIAMOND_ROW_COUNTS = [1, 2, 3, 4, 3, 2, 1]; // 16 slots = 15 roles + bottom "?" Coming Soon
-  const MYSTERY_SLOT = {
-    id: 'coming_soon',
-    isMystery: true,
-    zhName: '未知職業',
-    enName: 'Coming Soon',
-    damageType: 'mystery',
-    lore: '深淵深處仍有尚未現身的同行者。第 16 位神祕職業正在籌備中，敬請期待後續揭曉（Coming Soon）。'
-  };
+  const MYSTERY_SLOT = ROLES_DATA.MYSTERY_SLOT;
 
   function initHoneycombRoster() {
-    el.honeycombGrid.innerHTML = '';
-    const entries = [...ROLES, MYSTERY_SLOT];
-    let cursor = 0;
-
-    DIAMOND_ROW_COUNTS.forEach((count) => {
-      const row = document.createElement('div');
-      row.className = 'hex-row';
-
-      for (let i = 0; i < count; i++) {
-        const idx = cursor++;
-        const item = entries[idx];
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.role = 'option';
-        btn.dataset.slotIdx = String(idx);
-        btn.className = `hex-roster-btn${item.isMystery ? ' hex-roster-btn--mystery' : ''}${idx === state.selectedRoleIdx ? ' is-selected' : ''}`;
-        btn.setAttribute('aria-selected', String(idx === state.selectedRoleIdx));
-
-        if (item.isMystery) {
-          btn.title = 'Coming Soon — 新職業敬請期待';
-          btn.setAttribute('aria-label', '未知職業：Coming Soon');
-          btn.innerHTML = `
-            <span class="hex-portrait-clip">
-              <svg class="hex-mystery-sil" viewBox="0 0 100 118" aria-hidden="true">
-                <path d="M50 18 C36 18 28 32 27 46 C26 55 29 63 34 69 C19 77 10 92 6 118 L94 118 C90 92 81 77 66 69 C71 63 74 55 73 46 C72 32 64 18 50 18 Z" fill="#05070a" stroke="#967348" stroke-opacity="0.28" stroke-width="1.2" />
-              </svg>
-              <span class="hex-mystery-q" aria-hidden="true">?</span>
-              <span class="hex-mystery-tag">Soon</span>
-            </span>
-            <img class="hex-frame-overlay" src="../assets/gui/hex-class-frame-pointy.png" alt="" aria-hidden="true" />
-            <span class="hex-coming-tooltip" role="tooltip">Coming Soon</span>
-          `;
-        } else {
-          btn.setAttribute('aria-label', `${item.zhName} (${item.enName})`);
-          btn.innerHTML = `
-            <span class="hex-portrait-clip">
-              <img src="${item.portrait}" alt="${item.zhName}" loading="lazy" />
-            </span>
-            <img class="hex-frame-overlay" src="../assets/gui/hex-class-frame-pointy.png" alt="" aria-hidden="true" />
-            <span class="hex-role-caption">${item.zhName}</span>
-          `;
-        }
-
-        const hit = btn.querySelector('.hex-portrait-clip');
-        if (hit) {
-          hit.addEventListener('pointerenter', () => {
-            btn.classList.add('is-hovered');
-            playHoverChime();
-          });
-          hit.addEventListener('pointerleave', () => {
-            btn.classList.remove('is-hovered');
-          });
-        }
-        btn.addEventListener('click', () => {
-          state.selectedRoleIdx = idx;
-          renderRosterDetail(idx, true);
-        });
-        row.appendChild(btn);
+    ROLES_DATA.buildHoneycombGrid(el.honeycombGrid, {
+      showMystery: true,
+      selectedIdx: state.selectedRoleIdx,
+      onHover: () => playHoverChime(),
+      onSelect: (idx) => {
+        state.selectedRoleIdx = idx;
+        renderRosterDetail(idx, true);
       }
-
-      el.honeycombGrid.appendChild(row);
     });
   }
 
@@ -1241,7 +1113,7 @@
   // Subtle ambient mouse parallax in Lobby Hall
   window.addEventListener('pointermove', (e) => {
     if (state.phase !== 'lobby' || viewportStage.inert || e.pointerType === 'touch') return;
-    if (!el.modalCreate.hidden || !el.modalJoin.hidden) return;
+    if (!el.modalGate.hidden || !el.modalTutorial.hidden || !el.modalCreate.hidden || !el.modalJoin.hidden) return;
     const stageRect = viewportStage.getBoundingClientRect();
     const nx = (e.clientX - stageRect.left) / stageRect.width - 0.5;
     const ny = (e.clientY - stageRect.top) / stageRect.height - 0.5;
@@ -1301,6 +1173,7 @@
 
   // Boot
   initLive2DStage();
+  initPartyRoom();
   initHoneycombRoster();
   renderRosterDetail(null, false);
   startParticles();
