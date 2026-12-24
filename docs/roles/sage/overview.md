@@ -10,7 +10,7 @@
 - **英文名稱**：Sage
 - **主要傷害類型**：`phys`（物理；質數與混亂附加為 `true`）
 - **職業定位**：雙階段（假設 → 求解 → 方程）演算、跨戰鬥持久成長變量 `X`、全體均分獨立方程爆發與四大數學特性輔助
-- **職業頭像**：`public/assets/characters/portraits/智者.webp`
+- **職業頭像**：`public/assets/characters/portraits/Sgae.webp`
 
 ## 2. 初始基礎屬性（`CONFIRMED`，HP/ATK/DEF 基準來源：`archive/v1/role-logic/stats.js`）
 | 屬性 | 初始數值 | 備註 |
@@ -34,7 +34,7 @@
 
 ## 5. V1 封存來源與保留素材
 - **V1 程式碼來源**：詳見 [sources.md](sources.md)。
-- **保留素材**：`public/assets/characters/portraits/智者.webp` 與三件專屬裝備圖示（見 [equipment.md](equipment.md)）。
+- **保留素材**：`public/assets/characters/portraits/Sgae.webp` 與三件專屬裝備圖示（見 [equipment.md](equipment.md)）。
 
 ## 文件導覽
 - [skills.md](skills.md) — 三大演算技、方程公式、X 成長順序與四大數學特性完整規格

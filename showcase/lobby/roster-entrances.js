@@ -5,8 +5,8 @@
   'use strict';
 
   const tau = Math.PI * 2;
-  const samuraiDuration = 5.30;
-  const samuraiDrawBeat = 3.72 / samuraiDuration;
+  const samuraiDuration = 4.82;
+  const samuraiDrawBeat = 3.24 / samuraiDuration;
   const FX = '../../public/assets/combat-fx/';
   const SFX = '../../public/assets/sound/sfx/';
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -241,9 +241,9 @@
     swallowInterval: 0.075, // exact V1 swallow interval (75ms)
     swallowAngles: [-0.54, 0.57, -0.095, -0.81],
     swallowOffsetY: [-3, 4, -6, 0],
-    zanAppearAt: 3.35,      // 0.505s after 4th slash (2.845s)
-    cleaveAt: 3.70,         // 5th slash: 一刀兩斷 (sword-slash-heavy only, no samurai-skill.mp3)
-    revealEnd: 3.88,
+    zanAppearAt: 2.92,      // appears right as the 4th swallow slash ends (2.845s)
+    cleaveAt: 3.22,         // 5th slash: 一刀兩斷 (sword-slash-heavy only, no samurai-skill.mp3)
+    revealEnd: 3.40,
   };
 
   function drawSamuraiBeatCut(ctx, t, sheathed, eyeImg, zanImg, flareImg, soulImg, project) {
@@ -271,7 +271,7 @@
 
       const preGlint = secPulse(0.32, 0.62, 0.72, 0.96);
       if (preGlint > 0) {
-        const [gx, gy] = project(0.47, 0.30);
+        const [gx, gy] = project(0.48, 0.336);
         spriteDraw(ctx, flareImg, gx, gy, 150 + preGlint * 190, preGlint * 0.88, 0.12, 'screen');
       }
     }
@@ -551,11 +551,13 @@
         let oy = 0; // screen-space offset in drawH units (-up)
         let black = 0;
         if (s < 1.426) {
+          zoom = 0.86;
+          oy = -0.025;
           black = lerp(0.34, 0.14, ease(0, 1.426, s));
         } else if (s < 2.507) {
           const p = ease(1.426, 2.507, s);
-          zoom = lerp(1.0, 1.16, p);
-          oy = lerp(0, 0.07, p);
+          zoom = lerp(0.86, 1.16, p);
+          oy = lerp(-0.025, 0.07, p);
           black = lerp(0.14, 0.24, p);
         } else if (s < 2.875) {
           const p = easeOut(2.507, 2.875, s);
@@ -590,15 +592,15 @@
           black
         };
       },
-      paint({ ctx, t, project, sprite }) {
+      paintBg({ ctx, t, project, sprite }) {
         const s = t * mageDuration;
-        // 1. Tilted perspective arcane summoning ring on the floor (fixed full-body framing)
+        // 1. Tilted perspective arcane summoning ring on the floor, layered beneath the mage portrait
         const ringImg = sprite('ring');
         const ringAlpha = pulse(0.0, 0.368, 1.196, 2.024, s);
         if (ringImg?.naturalWidth && ringAlpha > 0) {
-          const [fx, fy] = project(0.50, 0.89);
+          const [fx, fy] = project(0.50, 0.925);
           const ringScale = 0.38 + 0.62 * easeOut(0.0, 0.644, s);
-          const rw = 340 * ringScale;
+          const rw = 380 * ringScale;
           const rh = rw * ringImg.naturalHeight / ringImg.naturalWidth;
           ctx.save();
           ctx.translate(fx, fy);
@@ -609,37 +611,40 @@
           ctx.globalAlpha *= ringAlpha * 0.96;
           ctx.drawImage(ringImg, -rw / 2, -rh / 2, rw, rh);
           ctx.restore();
+        }
+      },
+      paint({ ctx, t, project, sprite }) {
+        const s = t * mageDuration;
+        const [fx, fy] = project(0.50, 0.925);
+        // Dramatic instant teleport light pillar & glow at arrival (0.828s)
+        const arrival = pulse(0.759, 0.837, 0.92, 1.564, s);
+        if (arrival > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha *= arrival * 0.92;
+          // Outer vivid purple light pillar
+          const beamW = lerp(190, 42, easeOut(0.828, 1.564, s));
+          const grad = ctx.createLinearGradient(fx - beamW, 0, fx + beamW, 0);
+          grad.addColorStop(0, 'transparent');
+          grad.addColorStop(0.28, 'rgba(138, 43, 226, 0.68)');
+          grad.addColorStop(0.5, 'rgba(176, 82, 255, 0.96)');
+          grad.addColorStop(0.72, 'rgba(138, 43, 226, 0.68)');
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.fillRect(fx - beamW, fy - 760, beamW * 2, 790);
 
-          // Dramatic instant teleport light pillar & glow at arrival (0.828s)
-          const arrival = pulse(0.759, 0.837, 0.92, 1.564, s);
-          if (arrival > 0) {
-            ctx.save();
-            ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha *= arrival * 0.92;
-            // Outer vivid purple light pillar
-            const beamW = lerp(190, 42, easeOut(0.828, 1.564, s));
-            const grad = ctx.createLinearGradient(fx - beamW, 0, fx + beamW, 0);
-            grad.addColorStop(0, 'transparent');
-            grad.addColorStop(0.28, 'rgba(138, 43, 226, 0.68)');
-            grad.addColorStop(0.5, 'rgba(176, 82, 255, 0.96)');
-            grad.addColorStop(0.72, 'rgba(138, 43, 226, 0.68)');
-            grad.addColorStop(1, 'transparent');
-            ctx.fillStyle = grad;
-            ctx.fillRect(fx - beamW, fy - 760, beamW * 2, 790);
+          // Inner white-hot core layered over purple for glowing effect
+          const coreW = beamW * 0.36;
+          const coreGrad = ctx.createLinearGradient(fx - coreW, 0, fx + coreW, 0);
+          coreGrad.addColorStop(0, 'transparent');
+          coreGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.95)');
+          coreGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = coreGrad;
+          ctx.fillRect(fx - coreW, fy - 760, coreW * 2, 790);
+          ctx.restore();
 
-            // Inner white-hot core layered over purple for glowing effect
-            const coreW = beamW * 0.36;
-            const coreGrad = ctx.createLinearGradient(fx - coreW, 0, fx + coreW, 0);
-            coreGrad.addColorStop(0, 'transparent');
-            coreGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.95)');
-            coreGrad.addColorStop(1, 'transparent');
-            ctx.fillStyle = coreGrad;
-            ctx.fillRect(fx - coreW, fy - 760, coreW * 2, 790);
-            ctx.restore();
-
-            glow(ctx, fx, fy - 180, 340, 'rgba(155, 65, 255, 0.90)', arrival * 0.85);
-            glow(ctx, fx, fy - 220, 150 + easeOut(0.828, 1.472, s) * 180, 'rgba(255, 255, 255, 0.95)', arrival * 0.72);
-          }
+          glow(ctx, fx, fy - 180, 340, 'rgba(155, 65, 255, 0.90)', arrival * 0.85);
+          glow(ctx, fx, fy - 220, 150 + easeOut(0.828, 1.472, s) * 180, 'rgba(255, 255, 255, 0.95)', arrival * 0.72);
         }
 
         // 2. Inward-sucking energy gather using arcane-beam-burst.png
@@ -1192,7 +1197,7 @@
     // extended pause -> augur3 hand fades in/out while stroking down (mask aligned to middle finger, no green line) ->
     // pause -> exact pixel-locked 8-pointed star cutout stays glued 1:1 to card-good while camera zooms through to portrait. (All SFX disabled.)
     augur: (() => {
-      const duration = 15.35;
+      const duration = 14.65;
       const S = (sec) => sec / duration;
 
       // Exact timeline in seconds (normalized via S())
@@ -1210,11 +1215,11 @@
       const explodeAt   = S(9.10); // 1.25s violent shake + continuous flipping
       const explodeEnd  = S(9.55); // 0.45s explosion burst flips out card-bad
 
-      const handStart   = S(11.00); // 1.45s EXTRA-LONG pause on card-bad before hand arrives
+      const handStart   = S(11.00); // 1.45s EXTRA-LONG pause on card-bad before hand arrives & camera zooms in
       const handEnd     = S(12.65); // 1.65s smooth hand stroke with fade-in/fade-out
 
-      const starStart   = S(13.45); // 0.80s pause holding blessed card-good
-      const starEnd     = S(15.25); // 1.80s continuous zoom through locked 8-pointed star portal
+      const starStart   = lerp(handStart, handEnd, 0.52); // Activate 8-pointed star cutout just past halfway of hand stroke
+      const starEnd     = S(14.55); // Continuous zoom finishes seamlessly back at portrait
 
       const cardCount = 9;
       const cardW = 228;
@@ -1534,26 +1539,12 @@
             spriteDraw(ctx, flareImg, 0, 0, 320 + ep * 680, burstA * 0.96, ep * 0.5, 'screen');
           }
 
-          // 5. augur3.png hand strokes downward with smooth fade-in and fade-out,
-          // masking card-bad -> card-good strictly along the middle finger.
-          if (t >= handStart && t < handEnd) {
-            const hu = clamp((t - handStart) / (handEnd - handStart));
-            drawMaskedGoodCard(ctx, cardBad, cardGood, hu);
-
-            const { x: hx, y: hy, rot: hRot } = handStrokePose(hu);
-            const hAlpha = ease(0, 0.22, hu) * (1 - ease(0.78, 1.0, hu));
-            ctx.save();
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
-            ctx.shadowBlur = 22;
-            spriteDraw(ctx, handStrokeImg, hx, hy, handDrawW, hAlpha, hRot, 'source-over');
-            ctx.restore();
-          }
-
-          // 6. Pause on card-good, then zoom straight through the EXACT pixel-locked 8-pointed star cutout
-          if (t >= handEnd) {
-            const zu = clamp((t - starStart) / (starEnd - starStart));
-            // Pure camera zoom with star mask locked 1:1 to card-good (zero drift / misalignment)
-            const zoom = t < starStart ? 1.0 : Math.pow(1.0 + zu * 3.8, 2.7);
+          // 5 & 6. Hand strokes downward with fade-in/fade-out masking card-bad -> card-good along the middle finger.
+          // Once the hand passes halfway (t >= starStart), BOTH the camera zoom AND the exact 1:1 8-pointed star
+          // cutout begin simultaneously, zooming straight through to the portrait.
+          if (t >= handStart) {
+            const zoomU = clamp((t - starStart) / (starEnd - starStart));
+            const zoom = t < starStart ? 1.0 : Math.pow(1.0 + zoomU * 4.2, 2.55);
             const cardFade = 1 - ease(starEnd - S(0.45), starEnd, t);
             const starCX = cardStarCenterX * cardW;
             const starCY = cardStarCenterY * cardH;
@@ -1563,25 +1554,45 @@
             ctx.scale(zoom, zoom);
             ctx.translate(-starCX, -starCY);
 
-            if (t >= handEnd && t < starStart) {
-              glow(ctx, starCX, starCY, 220, 'rgba(110, 240, 165, 0.40)', 0.5);
-            }
-            spriteDraw(ctx, cardGood, 0, 0, cardW, cardFade, 0, 'source-over');
-
+            // Golden rim glow drawn BEFORE destination-out so the portrait inside stays crisp
             if (t >= starStart) {
-              // Golden rim glow drawn BEFORE destination-out so the portrait inside stays crisp
+              const zu = clamp((t - starStart) / (starEnd - starStart));
               const rimA = pulse(0.0, 0.16, 0.52, 0.85, zu);
               if (rimA > 0.01) {
                 glow(ctx, starCX, starCY, 185, 'rgba(255, 222, 145, 0.58)', rimA * 0.45);
               }
+            }
+
+            // Card layer: masked bad -> good during hand stroke, solid good afterward
+            if (t < handEnd) {
+              const hu = clamp((t - handStart) / (handEnd - handStart));
+              drawMaskedGoodCard(ctx, cardBad, cardGood, hu);
+            } else {
+              spriteDraw(ctx, cardGood, 0, 0, cardW, cardFade, 0, 'source-over');
+            }
+
+            // Punch out exact 1:1 star cutout once hand has passed halfway
+            if (t >= starStart) {
               ctx.save();
               ctx.globalCompositeOperation = 'destination-out';
-              // Strictly scale = 1.0 so the cutout NEVER drifts off card-good.png's printed 8-pointed star
               traceCardStar(ctx, starCX, starCY, 1.0, cardW, cardH);
               ctx.fillStyle = '#000000';
               ctx.fill();
               ctx.restore();
             }
+
+            // Hand drawn ON TOP of the cutout so the hand never gets punched through while finishing its stroke
+            if (t < handEnd) {
+              const hu = clamp((t - handStart) / (handEnd - handStart));
+              const { x: hx, y: hy, rot: hRot } = handStrokePose(hu);
+              const hAlpha = ease(0, 0.22, hu) * (1 - ease(0.78, 1.0, hu));
+              ctx.save();
+              ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+              ctx.shadowBlur = 22;
+              spriteDraw(ctx, handStrokeImg, hx, hy, handDrawW, hAlpha, hRot, 'source-over');
+              ctx.restore();
+            }
+
             ctx.restore();
           }
 
@@ -1664,7 +1675,7 @@
         extraSfx: [
           [intro1Cue, SFX + 'Onmyoji-intro-1.mp3', 0.44],
           [intro2Cue, SFX + 'mage-intro-2.mp3', 0.42],
-          [intro2Cue, SFX + 'Onmyoji-intro-2.mp3', 0.44],
+          [scatterStart, SFX + 'Onmyoji-intro-2.mp3', 0.44, 0, convergeStart],
           [intro3Cue, SFX + 'Onmyoji-intro-3.mp3', 0.44]
         ],
         assets: {
@@ -1827,6 +1838,20 @@
     };
   }
 
+  function renderBg(scene, ctx, w, h, t, project, sprite, accent) {
+    local(ctx, w, h, () => {
+      ctx.globalAlpha = 1 - ease(0.79, 0.98, t);
+      const unit = Math.min(w, h) / 720;
+      scene.paintBg({
+        ctx, t, sprite, accent,
+        project: (u, v) => {
+          const [x, y] = project(u, v);
+          return [(x - 0.5) * w / unit, (y - 0.5) * h / unit];
+        }
+      });
+    });
+  }
+
   function render(scene, ctx, w, h, t, project, sprite, accent) {
     ctx.clearRect(0, 0, w, h);
     const washSpec = scene.wash ? scene.wash(t) : null;
@@ -1933,5 +1958,5 @@
     }
   }
 
-  window.AbyssRosterEntrances = { scenes, camera, render, ease, warriorLift, warriorImpact, assassinCuts, bardRipples, sageMath, drawSamuraiBlade, drawSamuraiSparks, drawSamuraiSwallowSequence };
+  window.AbyssRosterEntrances = { scenes, camera, render, renderBg, ease, warriorLift, warriorImpact, assassinCuts, bardRipples, sageMath, drawSamuraiBlade, drawSamuraiSparks, drawSamuraiSwallowSequence };
 })();

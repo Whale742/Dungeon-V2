@@ -490,14 +490,14 @@
       sfxIntro: `${SFX}sage_func.mp3`,
       sfxAction: `${SFX}sage_cal.mp3`,
       bones: {
-        head: [0.52, 0.14],
-        eyes: [0.52, 0.145],
-        chest: [0.50, 0.32],
-        pelvis: [0.49, 0.51],
-        armL: [0.347, 0.157], // Fingertip snap
-        armR: [0.66, 0.46],
-        cape: [0.44, 0.72],
-        feetY: 0.992
+        head: [0.52, 0.125],
+        eyes: [0.52, 0.122],
+        chest: [0.515, 0.28],
+        pelvis: [0.50, 0.45],
+        armL: [0.368, 0.148], // Fingertip snap
+        armR: [0.71, 0.47],
+        cape: [0.47, 0.72],
+        feetY: 0.996
       },
       idle: {
         breathAmp: 0.008,
@@ -511,12 +511,12 @@
       },
       action: {
         id: 'finger_snap',
-        name: '彈指演算',
+        name: '弦波演算',
         interval: 10.0,
-        duration: 1.85,
-        soundAt: 0.23,
+        duration: 2.65,
+        soundAt: 0.30,
         silent: true,
-        pose: { chestRot: 0.024, headRot: -0.025, armLRot: -0.14, armLY: -0.036 },
+        pose: { chestRot: 0.024, headRot: -0.025, armLRot: -0.14, armLY: -0.018 },
         fxType: 'sage_curves'
       }
     },

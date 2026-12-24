@@ -1,6 +1,8 @@
 /* Dungeon Abyss 2.0 — Standalone Lobby Showcase Controller
    Supports: Parchment Stamp -> Upward Camera Pan -> Cutout Silhouette Lobby -> Rightward Camera Pan to Hall of Heroes */
 (() => {
+  const viewportStage = document.getElementById('viewportStage');
+  const touchInput = window.matchMedia('(any-pointer: coarse)');
   'use strict';
 
   // Authoritative 15-class data sourced from docs/ROLE_MANIFEST.json (Phase 0.5)
@@ -138,7 +140,7 @@
       id: 'paladin', zhName: '聖騎士', enName: 'Paladin', damageType: 'phys',
       hp: 90, atk: 8, def: 10,
       portrait: '../../public/assets/characters/portraits/Paladin.webp',
-      illustration: '../../public/assets/characters/illustration/paladin-roster.png',
+      illustration: '../../public/assets/characters/illustration/Paladin.png',
       lore: '以榮耀讚歌築起團隊聖光壁壘，並以聖光嘲諷吸引敵方怒火的誓約騎士。',
       skills: [
         { name: '神聖打擊', cd: 0 },
@@ -172,7 +174,7 @@
       id: 'stargazer', zhName: '觀星者', enName: 'Stargazer', damageType: 'mag',
       hp: 70, atk: 11, def: 2,
       portrait: '../../public/assets/characters/portraits/Stargazer.webp',
-      illustration: '../../public/assets/characters/illustration/stargazer-roster.png',
+      illustration: '../../public/assets/characters/illustration/Stargazer.png',
       lore: '俯瞰星軌運行的深空觀測者，能延後結算關鍵瞬間、重塑冷卻時計並為隊友指引星象。',
       skills: [
         { name: '星光引導', cd: 0 },
@@ -205,8 +207,8 @@
     {
       id: 'samurai', zhName: '武士', enName: 'Samurai', damageType: 'phys',
       hp: 80, atk: 13, def: 6,
-      portrait: '../../public/assets/characters/portraits/武士.png',
-      illustration: '../../public/assets/characters/illustration/武士.png',
+      portrait: '../../public/assets/characters/portraits/Samurai.png',
+      illustration: '../../public/assets/characters/illustration/Samurai.png',
       lore: '凝聚殘心刀勢的孤高劍客，以一刀兩斷與秘劍燕返斬破敵鋒，並能於受擊間架刀反擊。',
       skills: [
         { name: '普通攻擊', cd: 0 },
@@ -223,8 +225,8 @@
     {
       id: 'sage', zhName: '智者', enName: 'Sage', damageType: 'phys',
       hp: 70, atk: 14, def: 0,
-      portrait: '../../public/assets/characters/portraits/智者.webp',
-      illustration: '../../public/assets/characters/illustration/sage-roster.png',
+      portrait: '../../public/assets/characters/portraits/Sgae.webp',
+      illustration: '../../public/assets/characters/illustration/Sage.png',
       lore: '以數理方程拆解戰場的異端學者，於假設與取樣間構建算式，在求解階段引發自動方程結算。',
       skills: [
         { name: '基礎演算', cd: 0 },
@@ -259,7 +261,7 @@
       id: 'onmyoji', zhName: '陰陽師', enName: 'Onmyoji', damageType: 'mag',
       hp: 70, atk: 12, def: 0,
       portrait: '../../public/assets/characters/portraits/Onmyoji.webp',
-      illustration: '../../public/assets/characters/illustration/onmyoji-roster.png',
+      illustration: '../../public/assets/characters/illustration/Onmyoji.png',
       lore: '以硃砂引靈於敵身層層貼附攝魂咒符，並於先手時機高喝急急如律令引爆百符連鎖。',
       skills: [
         { name: '引符術', cd: 0 },
@@ -295,11 +297,15 @@
   const sfxPaperOpen = new Audio('../../public/assets/sound/ui/paper.mp3');
   const sfxPaperClose = new Audio('../../public/assets/sound/ui/paper_close.mp3');
   const sfxSwoosh = new Audio('../../public/assets/sound/sfx/swoosh.mp3');
+  const sfxSwooshTransition = new Audio('../../public/assets/sound/ui/swoosh-transition.mp3');
+  const sfxSwooshBack = new Audio('../../public/assets/sound/ui/swoosh-back.mp3');
   const sfxSignature = new Audio('../../public/assets/sound/ui/signature.mp3');
   const sfxStamp = new Audio('../../public/assets/sound/ui/stamp.mp3');
   sfxPaperOpen.volume = 0.55;
   sfxPaperClose.volume = 0.6;
   sfxSwoosh.volume = 0.32;
+  sfxSwooshTransition.volume = 0.55;
+  sfxSwooshBack.volume = 0.55;
   sfxSignature.volume = 0.65;
   sfxStamp.volume = 0.72;
 
@@ -470,17 +476,23 @@
       const desk = el.deskAspectBox.getBoundingClientRect();
       const overlay = el.recruitmentOverlay.getBoundingClientRect();
       const text = el.signatureInkText.getBoundingClientRect();
-      const deskScale = desk.width / 1344;
+      const toLogical = viewportStage.clientWidth / viewportStage.getBoundingClientRect().width;
+      const deskScale = desk.width * toLogical / 1344;
       const writingScale = Math.min(0.85, deskScale * 0.66);
 
       // Artwork coordinates refer to the nib at rest and the center of the bottle opening.
-      const deskX = desk.left - overlay.left;
-      const deskY = desk.top - overlay.top;
+      const deskX = (desk.left - overlay.left) * toLogical;
+      const deskY = (desk.top - overlay.top) * toLogical;
       const rest = { x: deskX + 1031 * deskScale, y: deskY + 352 * deskScale, angle: 0, scale: deskScale };
       const ink = { x: deskX + 1058 * deskScale, y: deskY + 188 * deskScale, angle: -53, scale: writingScale };
       const aboveInk = { ...ink, y: ink.y - 24 * deskScale, angle: -47 };
-      const line = { x: text.left - overlay.left, y: text.bottom - overlay.top - 3, angle: -12, scale: writingScale };
-      const lineEnd = { ...line, x: line.x + text.width };
+      const line = {
+        x: (text.left - overlay.left) * toLogical,
+        y: (text.bottom - overlay.top) * toLogical - 3,
+        angle: -12,
+        scale: writingScale
+      };
+      const lineEnd = { ...line, x: line.x + text.width * toLogical };
 
       const writeStart = 1250;
       const writeEnd = writeStart + writeMs;
@@ -587,7 +599,7 @@
     closeAllModals();
     state.phase = 'transitioning';
     el.lobbyAspectBox.style.transform = '';
-    playArchivedAudio(sfxSwoosh);
+    playArchivedAudio(sfxSwooshTransition);
 
     document.body.classList.remove('phase-lobby', 'camera-lobby');
     document.body.classList.add('camera-roster');
@@ -601,7 +613,7 @@
       if (state.live2dEnabled && ROLES[state.selectedRoleIdx]) {
         showAnimatedRole(ROLES[state.selectedRoleIdx], false);
       }
-    }, 1050);
+    }, 860);
   }
 
   function panLeftToLobby() {
@@ -611,7 +623,7 @@
     el.live2dStageLayer.hidden = true;
     el.detailIllustration.classList.remove('is-hidden-for-live2d');
     state.phase = 'transitioning';
-    playArchivedAudio(sfxSwoosh);
+    playArchivedAudio(sfxSwooshBack);
 
     document.body.classList.remove('phase-roster', 'camera-roster');
     document.body.classList.add('camera-lobby');
@@ -621,7 +633,7 @@
       state.cameraPanVx = 0;
       state.phase = 'lobby';
       document.body.classList.add('phase-lobby');
-    }, 1050);
+    }, 860);
   }
 
   function resetToRecruitmentIntro() {
@@ -650,7 +662,7 @@
     el.charterError.textContent = '';
 
     playArchivedAudio(sfxPaperOpen);
-    setTimeout(() => el.nameInput.focus(), 400);
+    if (!touchInput.matches) setTimeout(() => el.nameInput.focus(), 400);
   }
 
   el.charterForm.addEventListener('submit', (e) => {
@@ -738,7 +750,7 @@
       renderJoinSlots('');
       el.joinRoomMsg.textContent = '';
       el.modalJoin.hidden = false;
-      setTimeout(() => el.joinCodeInput.focus(), 60);
+      if (!touchInput.matches) setTimeout(() => el.joinCodeInput.focus(), 60);
     }
   }
 
@@ -803,6 +815,7 @@
   });
 
   window.addEventListener('keydown', (e) => {
+    if (viewportStage.inert) return;
     if (e.key === 'Escape') {
       if (live2dStage?.playMode === 'entrance') {
         live2dStage.finishEntranceNow();
@@ -1035,6 +1048,7 @@
       bgFxCanvas: el.live2dBgFx,
       meshCanvas: el.live2dMesh,
       fgFxCanvas: el.live2dFgFx,
+      viewportEl: viewportStage.parentElement,
       isAudioEnabled: () => state.audioEnabled,
       getPortraitRect: () => el.heroIllustStage.getBoundingClientRect(),
       onEntranceChange: setEntranceLayout,
@@ -1083,6 +1097,26 @@
     showAnimatedRole(role, true);
   });
 
+  // Per-role ground-plane height (% from bottom of .hero-illust-stage)
+  // measured from each illustration's planted back/front feet midpoint.
+  const ROLE_FLOOR_BOTTOM = {
+    warrior: '6.6%',
+    mage: '6.2%',
+    archer: '6.2%',
+    assassin: '6.6%',
+    bard: '6.8%',
+    alchemist: '6.2%',
+    druid: '5.9%',
+    paladin: '4.7%',
+    gladiator: '4.6%',
+    stargazer: '4.4%',
+    dreamweaver: '5.1%',
+    samurai: '3.3%',
+    sage: '3.8%',
+    augur: '5.9%',
+    onmyoji: '4.2%'
+  };
+
   function renderRosterDetail(idx, fromUserClick = false) {
     const isUnselected = idx === null || idx === undefined;
     const isMystery = !isUnselected && idx >= ROLES.length;
@@ -1100,6 +1134,7 @@
       el.btnReplayEntrance.hidden = true;
       el.detailIllustration.classList.remove('is-hidden-for-live2d');
       el.heroActionBadge.classList.remove('is-visible');
+      el.heroIllustStage.style.removeProperty('--hero-floor-bottom');
       el.heroIllustStage.classList.add('is-mystery');
       setIllustrationSrc(
         COMING_SOON_ILLUST,
@@ -1129,6 +1164,7 @@
 
     const role = ROLES[idx];
     el.rosterCounter.textContent = `${String(idx + 1).padStart(2, '0')} / ${ROLES.length}`;
+    el.heroIllustStage.style.setProperty('--hero-floor-bottom', ROLE_FLOOR_BOTTOM[role.id] || '4.8%');
     el.heroIllustStage.classList.remove('is-mystery');
     el.heroMysteryOverlay.hidden = true;
     el.btnReplayEntrance.hidden = !state.live2dEnabled;
@@ -1204,10 +1240,11 @@
 
   // Subtle ambient mouse parallax in Lobby Hall
   window.addEventListener('pointermove', (e) => {
-    if (state.phase !== 'lobby') return;
+    if (state.phase !== 'lobby' || viewportStage.inert || e.pointerType === 'touch') return;
     if (!el.modalCreate.hidden || !el.modalJoin.hidden) return;
-    const nx = e.clientX / window.innerWidth - 0.5;
-    const ny = e.clientY / window.innerHeight - 0.5;
+    const stageRect = viewportStage.getBoundingClientRect();
+    const nx = (e.clientX - stageRect.left) / stageRect.width - 0.5;
+    const ny = (e.clientY - stageRect.top) / stageRect.height - 0.5;
     el.lobbyAspectBox.style.transform = `scale(1.02) translate3d(${(-nx * 12).toFixed(1)}px, ${(-ny * 8).toFixed(1)}px, 0)`;
   });
 
@@ -1220,13 +1257,13 @@
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = (canvas.width = window.innerWidth);
-    let h = (canvas.height = window.innerHeight);
+    let w = (canvas.width = viewportStage.clientWidth);
+    let h = (canvas.height = viewportStage.clientHeight);
 
-    window.addEventListener('resize', () => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    });
+    new ResizeObserver(() => {
+      w = canvas.width = viewportStage.clientWidth;
+      h = canvas.height = viewportStage.clientHeight;
+    }).observe(viewportStage);
 
     const motes = Array.from({ length: 44 }, () => ({
       x: Math.random() * w,
@@ -1267,5 +1304,5 @@
   initHoneycombRoster();
   renderRosterDetail(null, false);
   startParticles();
-  setTimeout(() => el.nameInput.focus(), 250);
+  if (!touchInput.matches) setTimeout(() => el.nameInput.focus(), 250);
 })();

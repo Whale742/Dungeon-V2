@@ -71,6 +71,7 @@
       this.entranceSfxFired = false;
       this.entranceMidSfxFired = false;
       this.entranceExtraSfxFired = new Set();
+      this.entranceExtraSfxStopped = new Set();
 
       // Periodic action timer
       this.actionCooldown = 10.0;
@@ -87,6 +88,7 @@
       this._boundLoop = this._loop.bind(this);
       this._resize();
       new ResizeObserver(() => this._resize()).observe(this.hostEl);
+      opts.viewportEl?.addEventListener('gameviewportresize', () => this._resize());
     }
 
     _seedParticles() {
@@ -190,7 +192,7 @@
         if (!atlas) {
           atlas = new Image();
           atlas.src = new URL(
-            '../../public/assets/characters/roster-rigs/' + roleId + '.webp?v=5',
+            '../../public/assets/characters/roster-rigs/' + roleId + '.webp?v=6',
             document.baseURI
           ).href;
           await atlas.decode();
@@ -257,6 +259,7 @@
       this.entranceSfxFired = false;
       this.entranceMidSfxFired = false;
       this.entranceExtraSfxFired = new Set();
+      this.entranceExtraSfxStopped = new Set();
       this.actionElapsed = -1;
       this.actionCooldown = 10.0;
       this.onActionLabel('');
@@ -376,11 +379,21 @@
           this._playSfx(rig.sfxAction, 0.4, rig.sfxIntro === rig.sfxAction ? 1 : 0);
         }
         if (scene.extraSfx) {
-          scene.extraSfx.forEach(([cueAt, url, vol = 0.4, voice = 0], idx) => {
+          scene.extraSfx.forEach(([cueAt, url, vol = 0.4, voice = 0, stopAt = null], idx) => {
             if (!this.entranceExtraSfxFired?.has(idx) && entranceNorm >= cueAt) {
               if (!this.entranceExtraSfxFired) this.entranceExtraSfxFired = new Set();
               this.entranceExtraSfxFired.add(idx);
               this._playSfx(url, vol, voice);
+            }
+            if (stopAt != null && !this.entranceExtraSfxStopped?.has(idx) && entranceNorm >= stopAt) {
+              if (!this.entranceExtraSfxStopped) this.entranceExtraSfxStopped = new Set();
+              this.entranceExtraSfxStopped.add(idx);
+              const key = voice === 0 ? url : url + '#voice-' + voice;
+              const audio = this.sfxCache.get(key);
+              if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+              }
             }
           });
         }
@@ -537,6 +550,10 @@
         bg.fillStyle = halo;
         bg.fillRect(0, 0, W, H);
         bg.restore();
+        if (scene.paintBg) {
+          entrances.renderBg(scene, bg, W, H, entranceNorm, charToView,
+            (key) => this._getFxImage(scene.assets?.[key]), rig.accent);
+        }
 
         const alpha = entrances.ease(...scene.reveal, entranceNorm) * (scene.portraitAlpha?.(entranceNorm) ?? 1);
         this._renderParts(W, H, rig, cam, charToView, drawW, drawH, alpha, actionAmp, actionU,
@@ -750,7 +767,9 @@
       const breathLag = 0.5 - 0.5 * Math.cos(this.time * breathSpeed - 0.55);
       const [left, top] = charToView(0, 0);
       const strum = this.activeRoleId === 'bard' ? Math.sin(beat * 5 * Math.PI) : 1;
-      const snap = this.activeRoleId === 'sage' ? smoothstep(0.23, 0.39, beat) : 1;
+      const snap = this.activeRoleId === 'sage'
+        ? Math.sin(clamp((beat - 0.04) / 0.44, 0, 1) * Math.PI * 2) * (1 - smoothstep(0.38, 0.56, beat))
+        : 1;
 
       ctx.clearRect(0, 0, W, H);
       ctx.save();
@@ -1055,6 +1074,8 @@
           ctx.drawImage(orb, -s / 2, -s / 2, s, s);
           ctx.restore();
         }
+      } else if (id === 'sage') {
+        this._fxSage(ctx, W, H, rig, charToView, actionU);
       }
     }
 
@@ -1070,8 +1091,6 @@
       // Class-specific foreground effects and entrance cut-ins.
       if (id === 'samurai') {
         this._fxSamurai(ctx, W, H, rig, charToView, entranceNorm, actionAmp, actionU);
-      } else if (id === 'sage') {
-        this._fxSage(ctx, W, H, rig, charToView, actionU);
       } else if (id === 'bard') {
         this._fxBard(ctx, W, H, rig, charToView, actionU);
       } else if (id === 'dreamweaver') {
@@ -1159,9 +1178,152 @@
     }
 
     _fxSage(ctx, W, H, rig, charToView, actionU) {
+      const unit = Math.min(W, H);
+      const t = this.time;
+      const TAU = Math.PI * 2;
+      const start = rig.action.soundAt ?? 0.30;
+      const hasBurst = this.actionElapsed >= 0 && actionU >= start;
+      const p = hasBurst ? clamp((actionU - start) / Math.max(0.001, 1 - start), 0, 1) : 0;
+      const burstFade = hasBurst ? smoothstep(0, 0.08, p) * (1 - smoothstep(0.68, 1, p)) : 0;
+
+      // Ambient orbiting mathematical symbol particles during idle.
+      const [cx, cy] = charToView(rig.bones.chest[0], rig.bones.chest[1] + 0.04);
+      const orbitCenterX = cx * W;
+      const orbitCenterY = cy * H;
+      const symbols = ['∑', '∫', 'π', 'φ', '∂', '∞', '√', 'θ', 'λ', 'Δ', '≈', '∇'];
+      const orbitCount = symbols.length;
+      const orbitBoost = 1 + burstFade * 0.45;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < orbitCount; i++) {
+        const seed = i * 1.913 + 0.47;
+        const speed = (i % 2 === 0 ? 1 : -0.78) * (0.22 + (i % 4) * 0.045);
+        const angle = t * speed + (i / orbitCount) * TAU;
+        const rx = unit * (0.22 + (i % 3) * 0.075);
+        const ry = unit * (0.085 + (i % 3) * 0.032);
+        const tilt = ((i % 3) - 1) * 0.28;
+        const lx = Math.cos(angle) * rx;
+        const ly = Math.sin(angle) * ry;
+        const px = orbitCenterX + lx * Math.cos(tilt) - ly * Math.sin(tilt);
+        const py = orbitCenterY + lx * Math.sin(tilt) + ly * Math.cos(tilt)
+          + Math.sin(t * 0.9 + seed) * unit * 0.022 + ((i % 4) - 1.5) * unit * 0.075;
+        const depth = 0.5 + 0.5 * Math.sin(angle);
+        const twinkle = 0.72 + 0.28 * Math.sin(t * 2.1 + seed * 3);
+        const alpha = clamp((0.18 + 0.34 * depth) * twinkle * orbitBoost, 0, 0.82);
+        const size = Math.max(11, Math.round(unit * (0.022 + 0.015 * depth)));
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(Math.sin(t * 0.65 + seed) * 0.16);
+        ctx.font = `italic ${size}px Georgia,"Times New Roman",serif`;
+        ctx.fillStyle = `rgba(255, 224, 138, ${alpha})`;
+        ctx.shadowColor = `rgba(234, 160, 36, ${alpha * 0.85})`;
+        ctx.shadowBlur = size * 0.6;
+        ctx.fillText(symbols[i], 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      if (!hasBurst || burstFade <= 0.002) return;
+      const fade = burstFade;
+
       const [hx, hy] = charToView(...rig.bones.armL);
-      const progress = (actionU - rig.action.soundAt) / 0.75;
-      window.AbyssRosterEntrances.sageMath(ctx, hx * W, hy * H, progress, Math.min(W, H) * 0.18);
+      const ox = hx * W;
+      const oy = hy * H;
+      const maxR = unit * 0.36;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Soft golden aura behind the hand as waves emerge.
+      const glowR = maxR * (0.35 + 0.65 * Math.pow(p, 0.6));
+      const glowAlpha = fade * (0.28 + 0.24 * Math.exp(-p * 4.5));
+      const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, glowR);
+      g.addColorStop(0, `rgba(255, 240, 175, ${glowAlpha})`);
+      g.addColorStop(0.32, `rgba(255, 198, 57, ${glowAlpha * 0.55})`);
+      g.addColorStop(1, 'rgba(211, 142, 24, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(ox - glowR, oy - glowR, glowR * 2, glowR * 2);
+
+      // Several expanding golden ripples (concentric rings behind the arm).
+      const rippleCount = 4;
+      for (let i = 0; i < rippleCount; i++) {
+        const rp = clamp((p - i * 0.09) / 0.68, 0, 1);
+        if (rp <= 0 || rp >= 1) continue;
+        const ease = 1 - Math.pow(1 - rp, 3);
+        const rx = maxR * (0.14 + 0.92 * ease);
+        const ry = rx * 0.88;
+        const ra = Math.sin(rp * Math.PI) * fade * (0.72 - i * 0.09);
+        if (ra <= 0.005) continue;
+
+        ctx.beginPath();
+        ctx.ellipse(ox, oy, rx, ry, -0.18 + i * 0.08, 0, TAU);
+        ctx.strokeStyle = `rgba(234, 160, 36, ${ra * 0.22})`;
+        ctx.lineWidth = Math.max(4, unit * 0.011 * (1 - rp * 0.45));
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 214, 96, ${ra * 0.85})`;
+        ctx.lineWidth = Math.max(1.2, unit * 0.0028 * (1 - rp * 0.35));
+        ctx.stroke();
+      }
+
+      // Single flowing golden sine curve expanding outward from the center behind the arm.
+      const waves = [
+        { angle: -0.06, span: 1.15, amp: 0.16, freq: 2.4, phase: 0.0, width: 1.65, alpha: 0.94, delay: 0.0 }
+      ];
+      const segments = 96;
+      for (const w of waves) {
+        const wp = clamp((p - w.delay) / 0.88, 0, 1);
+        if (wp <= 0) continue;
+        const reveal = 1 - Math.pow(1 - clamp(wp / 0.65, 0, 1), 3);
+        const halfLen = maxR * w.span * reveal;
+        const wa = fade * w.alpha * (1 - smoothstep(0.76, 1, wp));
+        if (wa <= 0.005 || halfLen <= 1) continue;
+
+        const c = Math.cos(w.angle);
+        const s = Math.sin(w.angle);
+        const startT = -reveal;
+        const endT = reveal;
+        const trace = (fromIdx, toIdx) => {
+          ctx.beginPath();
+          for (let k = fromIdx; k <= toIdx; k++) {
+            const frac = k / segments;
+            const u = startT + (endT - startT) * frac;
+            const env = Math.pow(Math.max(0, 1 - (u / Math.max(0.001, reveal)) * (u / Math.max(0.001, reveal))), 0.65);
+            const lx = (u / Math.max(0.001, reveal)) * halfLen;
+            const ly = Math.sin(u * Math.PI * w.freq - p * 4.2 + w.phase) * maxR * w.amp * env;
+            const px = ox + lx * c - ly * s;
+            const py = oy + lx * s + ly * c;
+            if (k === fromIdx) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+        };
+
+        trace(0, segments);
+        ctx.strokeStyle = `rgba(234, 160, 36, ${wa * 0.14})`;
+        ctx.lineWidth = Math.max(4, unit * 0.011 * w.width);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 198, 57, ${wa * 0.28})`;
+        ctx.lineWidth = Math.max(2.2, unit * 0.0052 * w.width);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 212, 92, ${wa * 0.88})`;
+        ctx.lineWidth = Math.max(1.1, unit * 0.0024 * w.width);
+        ctx.stroke();
+
+        // Bright traveling glint along each sine wave.
+        const glint = Math.floor(((wp * 1.1 + w.delay * 2) % 1) * (segments - 10));
+        trace(glint, Math.min(segments, glint + 10));
+        ctx.strokeStyle = `rgba(255, 246, 188, ${wa * 0.85})`;
+        ctx.lineWidth = Math.max(1.4, unit * 0.0032 * w.width);
+        ctx.stroke();
+      }
+
+      ctx.restore();
     }
 
     _fxBard(ctx, W, H, rig, charToView, actionU) {

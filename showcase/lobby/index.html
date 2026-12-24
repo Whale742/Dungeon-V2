@@ -2,20 +2,19 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dungeon Abyss 2.0 — 深淵公會大廳展示</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=17" />
+  <link rel="stylesheet" href="./styles.css?v=22" />
+  <link rel="stylesheet" href="./game-viewport.css?v=1" />
 </head>
-<body class="phase-recruitment">
+<body class="game-shell phase-recruitment">
+<div class="game-viewport">
   <!-- Main 2D Cinematic Viewport -->
   <div class="viewport-stage" id="viewportStage">
-    <!-- 2D Spatial Camera World (200vw x 200vh):
-         (0, 100vh)  = Guild Desk (Recruitment Notice)
-         (0, 0)      = Grand Guild Hall (Lobby)
-         (100vw, 0)  = Hall of Heroes (15-Class Roster Scene — Rightward Pan) -->
+    <!-- Camera cells: guild desk below the lobby, hall of heroes to its right. -->
     <div class="camera-rig" id="cameraRig">
       <!-- CELL (0, 0): Grand Abyssal Guild Hall (16:9 locked coordinate canvas) -->
       <section class="scene-frame scene-lobby" aria-label="深淵公會大廳場景">
@@ -96,7 +95,7 @@
         </div>
       </section>
 
-      <!-- CELL (100vw, 0): Hall of Heroes — Dedicated Full-Screen Class Roster Scene -->
+      <!-- CELL (1, 0): Hall of Heroes — Dedicated Full-Screen Class Roster Scene -->
       <section class="scene-frame scene-roster" id="rosterScene" aria-label="英靈殿堂 · 十五職業一覽">
         <div class="scene-aspect-box roster-bg-box" id="rosterBgBox">
           <img
@@ -216,7 +215,7 @@
       <div class="camera-seam-fog camera-seam-fog--horizontal" aria-hidden="true"></div>
       <div class="camera-seam-fog camera-seam-fog--vertical" aria-hidden="true"></div>
 
-      <!-- CELL (0, 100vh): Guild Master's Carved Dark Oak Desk (Recruitment Notice backdrop) -->
+      <!-- CELL (0, 1): Guild Master's Carved Dark Oak Desk (Recruitment Notice backdrop) -->
       <section class="scene-frame scene-desk" aria-label="公會木桌與燭光背景">
         <div class="scene-aspect-box" id="deskAspectBox">
           <img
@@ -277,7 +276,7 @@
                 class="ink-input"
                 maxlength="14"
                 autocomplete="off"
-                placeholder="請輸入代號（例如：灰燼守望者）"
+                placeholder="請輸入代號"
                 required
               />
               <button type="button" class="quill-random-btn" id="btnRandomName" title="隨機擬定冒險者代號">
@@ -330,6 +329,9 @@
         <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" id="btnToggleAudio" aria-pressed="true">
           <span>音效：開</span>
         </button>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" id="btnToggleFullscreen" hidden>
+          <span>全螢幕</span>
+        </button>
         <a class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" href="../gui-lab/index.html">
           <span>GUI Lab</span>
         </a>
@@ -342,104 +344,124 @@
       <button type="button" class="guide-link" data-trigger="join">深淵秘門（加入房間）</button>
       <button type="button" class="guide-link" data-trigger="roster">英靈碑廊（向右進入角色一覽）</button>
     </footer>
-  </div>
 
-  <!-- MODAL 1: Create Room (新建房間) -->
-  <div class="modal-backdrop" id="modalCreate" hidden role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle">
-    <div class="abyss-ui-panel modal-panel modal-panel--compact">
-      <div class="modal-head">
-        <div>
-          <h2 class="modal-title" id="modalCreateTitle">遠征作戰桌 · 新建房間</h2>
-          <p class="modal-sub">獨立六位英數房號實例（無帳號制，保存 7 天）</p>
+    <!-- MODAL 1: Create Room (新建房間) -->
+    <div class="modal-backdrop" id="modalCreate" hidden role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle">
+      <div class="abyss-ui-panel modal-panel modal-panel--compact">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title" id="modalCreateTitle">遠征作戰桌 · 新建房間</h2>
+            <p class="modal-sub">獨立六位英數房號實例（無帳號制，保存 7 天）</p>
+          </div>
+          <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
         </div>
-        <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
-      </div>
 
-      <div class="room-code-stage">
-        <span class="room-code-label">本次遠征房號</span>
-        <div class="room-code-slots" id="generatedRoomSlots" aria-label="產生的 6 位房號"></div>
-        <div class="room-code-tools">
-          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-mini-btn" id="btnCopyRoomCode">
-            <span>複製房號</span>
-          </button>
-          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-mini-btn" id="btnRerollRoomCode">
-            <span>重擲房號</span>
-          </button>
+        <div class="room-code-stage">
+          <span class="room-code-label">本次遠征房號</span>
+          <div class="room-code-slots" id="generatedRoomSlots" aria-label="產生的 6 位房號"></div>
+          <div class="room-code-tools">
+            <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-mini-btn" id="btnCopyRoomCode">
+              <span>複製房號</span>
+            </button>
+            <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-mini-btn" id="btnRerollRoomCode">
+              <span>重擲房號</span>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div class="party-preview">
-        <div class="party-slot is-host">
-          <span class="party-seat">席次 I · 房主</span>
-          <strong id="createHostName">冒險者</strong>
+        <div class="party-preview">
+          <div class="party-slot is-host">
+            <span class="party-seat">席次 I · 房主</span>
+            <strong id="createHostName">冒險者</strong>
+          </div>
+          <div class="party-slot">
+            <span class="party-seat">席次 II</span>
+            <span>等待同行者加入</span>
+          </div>
+          <div class="party-slot">
+            <span class="party-seat">席次 III</span>
+            <span>等待同行者加入</span>
+          </div>
+          <div class="party-slot">
+            <span class="party-seat">席次 IV</span>
+            <span>等待同行者加入</span>
+          </div>
         </div>
-        <div class="party-slot">
-          <span class="party-seat">席次 II</span>
-          <span>等待同行者加入</span>
-        </div>
-        <div class="party-slot">
-          <span class="party-seat">席次 III</span>
-          <span>等待同行者加入</span>
-        </div>
-        <div class="party-slot">
-          <span class="party-seat">席次 IV</span>
-          <span>等待同行者加入</span>
-        </div>
-      </div>
 
-      <p class="modal-status-msg" id="createRoomMsg" aria-live="polite"></p>
-
-      <div class="modal-footer">
-        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
-          <span>返回大廳</span>
-        </button>
-        <button type="button" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn" id="btnConfirmCreateRoom">
-          <span>進入選角備戰</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: Join Room (加入房間) -->
-  <div class="modal-backdrop" id="modalJoin" hidden role="dialog" aria-modal="true" aria-labelledby="modalJoinTitle">
-    <div class="abyss-ui-panel modal-panel modal-panel--compact">
-      <div class="modal-head">
-        <div>
-          <h2 class="modal-title" id="modalJoinTitle">深淵秘門 · 加入房間</h2>
-          <p class="modal-sub">輸入同行者分享的 6 位英數混合房號</p>
-        </div>
-        <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
-      </div>
-
-      <form id="joinRoomForm" class="join-form" novalidate>
-        <div class="join-slot-row" id="joinSlotRow" aria-label="6 位房號輸入格"></div>
-        <input
-          type="text"
-          id="joinCodeHiddenInput"
-          class="join-code-input"
-          maxlength="6"
-          autocomplete="off"
-          placeholder="輸入 6 位英數房號（例如：AB7K9M）"
-        />
-        <p class="modal-status-msg" id="joinRoomMsg" aria-live="polite"></p>
+        <p class="modal-status-msg" id="createRoomMsg" aria-live="polite"></p>
 
         <div class="modal-footer">
           <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
             <span>返回大廳</span>
           </button>
-          <button type="submit" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn">
-            <span>推開深淵秘門</span>
+          <button type="button" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn" id="btnConfirmCreateRoom">
+            <span>進入選角備戰</span>
           </button>
         </div>
-      </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: Join Room (加入房間) -->
+    <div class="modal-backdrop" id="modalJoin" hidden role="dialog" aria-modal="true" aria-labelledby="modalJoinTitle">
+      <div class="abyss-ui-panel modal-panel modal-panel--compact">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title" id="modalJoinTitle">深淵秘門 · 加入房間</h2>
+            <p class="modal-sub">輸入同行者分享的 6 位英數混合房號</p>
+          </div>
+          <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
+        </div>
+
+        <form id="joinRoomForm" class="join-form" novalidate>
+          <div class="join-slot-row" id="joinSlotRow" aria-label="6 位房號輸入格"></div>
+          <input
+            type="text"
+            id="joinCodeHiddenInput"
+            class="join-code-input"
+            maxlength="6"
+            autocomplete="off"
+            placeholder="輸入 6 位英數房號（例如：AB7K9M）"
+          />
+          <p class="modal-status-msg" id="joinRoomMsg" aria-live="polite"></p>
+
+          <div class="modal-footer">
+            <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
+              <span>返回大廳</span>
+            </button>
+            <button type="submit" class="abyss-ui-btn abyss-ui-btn--primary modal-action-btn">
+              <span>推開深淵秘門</span>
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
+</div>
 
-  <script src="../../public/assets/characters/roster-rigs/parts.js?v=4"></script>
+  <section class="rotate-prompt" aria-labelledby="rotateHeading">
+    <div class="abyss-ui-panel rotate-panel">
+      <img class="rotate-seal" src="../assets/lobby/wax-seal.png" alt="" />
+      <p class="rotate-brand">Dungeon Abyss II</p>
+      <svg class="rotate-icon" viewBox="0 0 86 76" fill="none" aria-hidden="true">
+        <rect x="17" y="18" width="28" height="47" rx="5" stroke="currentColor" stroke-opacity=".56" stroke-width="2" stroke-dasharray="4 4" />
+        <rect x="34" y="37" width="47" height="28" rx="5" stroke="currentColor" stroke-width="2" />
+        <path d="M38 11a23 23 0 0 1 28 16m-9-4 9 4 4-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <h1 id="rotateHeading" tabindex="-1">請將裝置旋轉至橫向</h1>
+      <p class="rotate-description">轉為橫向後，即可進入公會大廳。</p>
+      <button type="button" class="abyss-ui-btn abyss-ui-btn--primary rotate-start" id="btnStartFullscreen" hidden>
+        <span>全螢幕開始</span>
+      </button>
+    </div>
+  </section>
+  <p class="fullscreen-status" id="fullscreenStatus" role="status"></p>
+
+  <script src="./game-viewport.js?v=1"></script>
+  <script src="../../public/assets/characters/roster-rigs/parts.js?v=5"></script>
   <script src="./live2d-rigs.js?v=30"></script>
   <script src="./sage-snap-curves.js?v=2"></script>
-  <script src="./roster-entrances.js?v=60"></script>
-  <script src="./live2d-engine.js?v=33"></script>
-  <script src="./lobby.js?v=17"></script>
+  <script src="./roster-entrances.js?v=65"></script>
+  <script src="./live2d-engine.js?v=36"></script>
+  <script src="./lobby.js?v=21"></script>
 </body>
 </html>

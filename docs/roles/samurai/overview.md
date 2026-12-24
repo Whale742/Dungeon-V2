@@ -9,7 +9,7 @@
 - **英文名稱**：Samurai
 - **主要傷害類型**：`phys`（物理）
 - **職業定位**：招架反擊、敵方印記累積、大型多段群體爆發
-- **職業頭像**：`public/assets/characters/portraits/武士.webp`
+- **職業頭像**：`public/assets/characters/portraits/Samurai.png`
 
 ## 2. 初始基礎屬性（`CONFIRMED`，HP/ATK/DEF 基準來源：`archive/v1/role-logic/stats.js`）
 | 屬性 | 初始數值 | 備註 |
@@ -33,7 +33,7 @@
 
 ## 5. V1 封存來源與保留素材
 - **V1 程式碼來源**：詳見 [sources.md](sources.md)（封存基準 `70243eadd5a9265312f4c29d0e08aedb66de6bcd`）。
-- **保留素材**：`public/assets/characters/portraits/武士.webp`、三件專屬裝備圖示（見 [equipment.md](equipment.md)）及燕返／狂刀封存演出與音效（見 [presentation.md](presentation.md)）。
+- **保留素材**：`public/assets/characters/portraits/Samurai.png`、三件專屬裝備圖示（見 [equipment.md](equipment.md)）及燕返／狂刀封存演出與音效（見 [presentation.md](presentation.md)）。
 
 ## 文件導覽
 - [skills.md](skills.md) — 新版技能公式、AP/CD 與燕返公式核對紀錄

@@ -1188,7 +1188,7 @@
         "spd": 100,
         "ap": 3
       },
-      "portrait": "public/assets/characters/portraits/武士.webp",
+      "portrait": "public/assets/characters/portraits/Samurai.png",
       "formalSkills": [
         {
           "id": "basic",
@@ -1288,7 +1288,7 @@
         "spd": 90,
         "ap": 3
       },
-      "portrait": "public/assets/characters/portraits/智者.webp",
+      "portrait": "public/assets/characters/portraits/Sgae.webp",
       "formalSkills": [
         {
           "id": "basic",

@@ -1,0 +1,223 @@
+.game-shell {
+  position: relative;
+  height: 100dvh;
+  min-width: 0;
+  overflow: clip;
+  overscroll-behavior: none;
+  background: var(--iron-abyss);
+  -webkit-text-size-adjust: 100%;
+}
+
+.game-viewport,
+.rotate-prompt {
+  position: absolute;
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+.game-viewport {
+  overflow: clip;
+}
+
+.game-viewport > .viewport-stage {
+  position: absolute;
+  top: calc(50% + var(--keyboard-shift, 0px));
+  left: 50%;
+  width: var(--game-width, 100%);
+  height: var(--game-height, 100%);
+  transform: translate(-50%, -50%) scale(var(--game-scale, 1));
+  container-type: size;
+}
+
+.rotate-prompt,
+#btnStartFullscreen[hidden],
+#btnToggleFullscreen[hidden] {
+  display: none;
+}
+
+.rotate-prompt {
+  overflow: auto;
+  padding: 20px;
+  align-items: safe center;
+  justify-items: center;
+  background:
+    linear-gradient(rgba(9, 11, 14, .57), var(--iron-abyss)),
+    url("../assets/lobby/lobby-hall.jpg") center / cover;
+}
+
+.rotate-panel {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 356px);
+  padding: 12px 0 18px;
+  border-width: 28px;
+  border-image-width: 28px;
+  background: rgba(13, 15, 18, .92);
+  text-align: center;
+}
+
+.rotate-seal {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.rotate-brand,
+.rotate-panel h1,
+.rotate-description {
+  margin: 0;
+}
+
+.rotate-brand {
+  font: 600 16px var(--font-display);
+  letter-spacing: .12em;
+  color: var(--bronze-pale);
+}
+
+.rotate-panel h1 {
+  font: 700 21px var(--font-serif);
+  color: var(--bronze-highlight);
+}
+
+.rotate-icon {
+  width: 74px;
+  margin-top: 4px;
+  color: var(--bronze-pale);
+}
+
+.rotate-description {
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+
+.rotate-start {
+  min-width: 0;
+  width: min(100%, 240px);
+  margin-top: 6px;
+}
+
+.fullscreen-status {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  inset: auto 0 max(8px, env(safe-area-inset-bottom)) 0;
+  text-align: center;
+  color: var(--bronze-highlight);
+  text-shadow: 0 1px 5px var(--iron-abyss);
+  pointer-events: none;
+}
+
+@media (any-pointer: coarse) and (orientation: portrait) {
+  .game-viewport { visibility: hidden; }
+  .rotate-prompt { display: grid; }
+}
+
+@media (any-pointer: coarse) {
+  .viewport-stage {
+    --touch-target: calc(42px / var(--game-scale, 1));
+    --touch-text: calc(14px / var(--game-scale, 1));
+    --touch-label: calc(12px / var(--game-scale, 1));
+    --input-text: calc(16px / var(--game-scale, 1));
+  }
+
+  .viewport-stage :is(.abyss-ui-btn, .modal-close, .quill-random-btn, .ink-input, .join-code-input, .guide-link) {
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+  }
+
+  .viewport-stage :is(.abyss-ui-btn, .guide-link, .quill-random-btn, .hex-role-caption, .roster-counter,
+    .hud-game-name, .hud-adventurer, .caption-sub, .lobby-guide-bar) {
+    font-size: max(1em, var(--touch-label));
+  }
+
+  .viewport-stage :is(.modal-close, .charter-error, .modal-status-msg, .modal-sub, .charter-label,
+    .charter-body, .caption-title, .detail-lore, .detail-section-title, .stat-bar-row, .skill-item, .equip-name,
+    .room-code-label, .party-slot, .party-seat) {
+    font-size: max(1em, var(--touch-text));
+  }
+
+  .viewport-stage :is(.ink-input, .join-code-input, .code-char-slot, .modal-title, .roster-scene-title, .charter-title) {
+    font-size: max(1em, var(--input-text));
+  }
+
+  .viewport-stage .ink-input::placeholder { font-size: inherit; }
+  .viewport-stage .parchment-carrier { width: min(570px, 90cqw, calc(92cqh * 718 / 1008)); }
+  .viewport-stage .parchment-content {
+    width: 82%;
+    height: 86%;
+    padding: 0;
+  }
+  .viewport-stage :is(.charter-title, .charter-form) { flex-shrink: 0; }
+  .viewport-stage .charter-body {
+    min-height: 0;
+    margin: 10px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    line-height: 1.4;
+  }
+  .viewport-stage :is(.charter-crest, .charter-footer-note, .charter-error:empty) { display: none; }
+  .viewport-stage .charter-subtitle { margin: 4px 0 0; }
+  .viewport-stage .charter-form { max-width: none; }
+  .viewport-stage .charter-error { margin: 0; }
+  .viewport-stage .charter-submit-btn { font-size: max(1.02rem, var(--touch-text)); }
+  .viewport-stage :is(.charter-subtitle, .roster-scene-sub) {
+    font-size: max(.8rem, var(--touch-label));
+  }
+  .viewport-stage .lobby-guide-bar {
+    width: max-content;
+    max-width: calc(100% - 32px);
+  }
+  .viewport-stage .lobby-guide-bar > span { display: none; }
+
+  .viewport-stage .roster-scene-overlay { max-width: none; }
+  .viewport-stage .roster-stage-grid {
+    grid-template-columns: clamp(368px, 26cqw, 490px) minmax(0, 1fr) clamp(390px, 32cqw, 610px);
+  }
+  .viewport-stage .roster-honeycomb-col {
+    --hex-w: clamp(84px, 5.5cqw, 104px);
+    --hex-h: calc(var(--hex-w) * 100 / 84);
+    align-items: safe center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .viewport-stage .honeycomb-grid { flex-shrink: 0; }
+  .viewport-stage .hex-portrait-clip { inset: 0; }
+  .viewport-stage .hex-role-caption {
+    width: max-content;
+    max-width: var(--hex-w);
+    padding-inline: 2px;
+    color: var(--ink-primary);
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .viewport-stage .detail-name { font-size: max(1.65rem, var(--input-text)); }
+  .viewport-stage .roster-dossier-col {
+    max-height: 100%;
+    border-width: 24px;
+    border-image-width: 24px;
+    overscroll-behavior: contain;
+  }
+  .viewport-stage .stat-bar-row {
+    grid-template-columns: max(44px, 2.3em) minmax(0, 1fr) max(40px, 2.5em);
+  }
+  .viewport-stage .skill-cd { font-size: var(--touch-label); }
+  .viewport-stage .modal-panel {
+    width: min(820px, 94cqw);
+    overscroll-behavior: contain;
+  }
+  .viewport-stage .code-char-slot {
+    width: clamp(56px, 6cqw, 92px);
+    height: clamp(56px, 6cqw, 92px);
+  }
+  .viewport-stage .join-code-input { max-width: 550px; }
+  .viewport-stage .join-code-input::placeholder {
+    font-size: var(--touch-label);
+    letter-spacing: normal;
+  }
+}
+
+@media (any-pointer: coarse) and (max-height: 320px) {
+  .viewport-stage :is(.charter-subtitle, .roster-scene-sub) { display: none; }
+}

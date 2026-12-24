@@ -138,7 +138,7 @@
       id: 'paladin', zhName: '聖騎士', enName: 'Paladin', damageType: 'phys',
       hp: 90, atk: 8, def: 10,
       portrait: '../assets/characters/portraits/Paladin.webp',
-      illustration: '../assets/characters/illustration/paladin-roster.png',
+      illustration: '../assets/characters/illustration/Paladin.png',
       lore: '以榮耀讚歌築起團隊聖光壁壘，並以聖光嘲諷吸引敵方怒火的誓約騎士。',
       skills: [
         { name: '神聖打擊', cd: 0 },
@@ -172,7 +172,7 @@
       id: 'stargazer', zhName: '觀星者', enName: 'Stargazer', damageType: 'mag',
       hp: 70, atk: 11, def: 2,
       portrait: '../assets/characters/portraits/Stargazer.webp',
-      illustration: '../assets/characters/illustration/stargazer-roster.png',
+      illustration: '../assets/characters/illustration/Stargazer.png',
       lore: '俯瞰星軌運行的深空觀測者，能延後結算關鍵瞬間、重塑冷卻時計並為隊友指引星象。',
       skills: [
         { name: '星光引導', cd: 0 },
@@ -205,8 +205,8 @@
     {
       id: 'samurai', zhName: '武士', enName: 'Samurai', damageType: 'phys',
       hp: 80, atk: 13, def: 6,
-      portrait: '../assets/characters/portraits/武士.webp',
-      illustration: '../assets/characters/illustration/武士.png',
+      portrait: '../assets/characters/portraits/Samurai.png',
+      illustration: '../assets/characters/illustration/Samurai.png',
       lore: '凝聚殘心刀勢的孤高劍客，以一刀兩斷與秘劍燕返斬破敵鋒，並能於受擊間架刀反擊。',
       skills: [
         { name: '普通攻擊', cd: 0 },
@@ -223,8 +223,8 @@
     {
       id: 'sage', zhName: '智者', enName: 'Sage', damageType: 'phys',
       hp: 70, atk: 14, def: 0,
-      portrait: '../assets/characters/portraits/智者.webp',
-      illustration: '../assets/characters/illustration/sage-roster.png',
+      portrait: '../assets/characters/portraits/Sgae.webp',
+      illustration: '../assets/characters/illustration/Sage.png',
       lore: '以數理方程拆解戰場的異端學者，於假設與取樣間構建算式，在求解階段引發自動方程結算。',
       skills: [
         { name: '基礎演算', cd: 0 },
@@ -259,7 +259,7 @@
       id: 'onmyoji', zhName: '陰陽師', enName: 'Onmyoji', damageType: 'mag',
       hp: 70, atk: 12, def: 0,
       portrait: '../assets/characters/portraits/Onmyoji.webp',
-      illustration: '../assets/characters/illustration/onmyoji-roster.png',
+      illustration: '../assets/characters/illustration/Onmyoji.png',
       lore: '以硃砂引靈於敵身層層貼附攝魂咒符，並於先手時機高喝急急如律令引爆百符連鎖。',
       skills: [
         { name: '引符術', cd: 0 },
