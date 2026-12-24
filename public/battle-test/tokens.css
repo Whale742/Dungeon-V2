@@ -1,0 +1,104 @@
+/* Hallmark · tokens · Dungeon Abyss 2.0 Battle UI Template · v2.0.0 */
+:root {
+  /* Abyssal Iron Surfaces (aligned with public/css/scenes/lobby.css) */
+  --color-iron-abyss: #090b0e;
+  --color-iron-deep: #11151a;
+  --color-iron-charcoal: #171b20;
+  --color-iron-slate: #222831;
+  --color-scrim-strong: rgba(9, 11, 14, 0.86);
+  --color-scrim-mid: rgba(13, 16, 21, 0.74);
+  --color-scrim-soft: rgba(17, 21, 26, 0.56);
+  --color-scrim-vignette: rgba(5, 7, 10, 0.72);
+  --color-scrim-edge: rgba(9, 11, 14, 0.92);
+
+  /* Weathered Bronze & Torchlight Accents */
+  --color-bronze-dark: #59432d;
+  --color-bronze-mid: #967348;
+  --color-bronze-pale: #c8a674;
+  --color-bronze-highlight: #f2dbb0;
+  --color-bronze-glow: rgba(200, 166, 116, 0.45);
+  --color-bronze-tint: rgba(200, 166, 116, 0.16);
+  --color-bronze-border: rgba(200, 166, 116, 0.36);
+
+  /* Parchment & Ink */
+  --color-ink-primary: #ece2d1;
+  --color-ink-secondary: #c4b69f;
+  --color-ink-muted: #938674;
+  --color-ink-shadow: rgba(0, 0, 0, 0.92);
+
+  /* Combat Semantic Palette (paired with shape + label for colorblind safety) */
+  --color-hp-ally: #3d9a6c;
+  --color-hp-ally-bright: #5ec28f;
+  --color-hp-enemy: #b8333a;
+  --color-hp-enemy-bright: #df545c;
+  --color-hp-warn: #d48938;
+  --color-shield: #5c98b5;
+  --color-shield-bright: #8ec9e6;
+  --color-phys: #d99748;
+  --color-mag: #7bc4e8;
+  --color-heal: #68d09b;
+  --color-crit: #ffd166;
+  --color-enemy-crimson: #9e2a31;
+  --color-enemy-border: rgba(212, 78, 86, 0.52);
+  --color-enemy-tint: rgba(158, 42, 49, 0.22);
+  --color-enemy-glow: rgba(212, 78, 86, 0.48);
+  --color-focus: #f2dbb0;
+  --color-shadow-deep: rgba(0, 0, 0, 0.78);
+  --color-shadow-mid: rgba(0, 0, 0, 0.56);
+  --color-ivory-bright: #faf4e8;
+  --color-transparent: transparent;
+
+  /* Typography (3-family stack aligned with lobby) */
+  --font-display: 'Noto Serif TC', Georgia, serif;
+  --font-serif: 'Noto Serif TC', Georgia, serif;
+  --font-body: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* Fixed App Type Scale (minimum 14px for game UI readability) */
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-md: 18px;
+  --text-lg: 22px;
+  --text-xl: 28px;
+  --text-dmg: 32px;
+  --text-crit: 44px;
+
+  /* Spacing & Safe Zones */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --safe-x: clamp(16px, 3vw, 36px);
+  --safe-y: clamp(14px, 2.5vh, 28px);
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion (stateful, short durations <= 300ms for UI) */
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-instant: 90ms;
+  --dur-micro: 160ms;
+  --dur-short: 240ms;
+  --dur-combat: 320ms;
+
+  /* Z-Index Scale (game-ui-design compliant, <= 400) */
+  --z-bg: 10;
+  --z-stage: 40;
+  --z-fx: 80;
+  --z-hud: 120;
+  --z-drawer: 200;
+  --z-tooltip: 300;
+  --z-banner: 400;
+
+  /* 9-Slice Asset References */
+  --art-panel: url("/assets/gui/panel-frame.png");
+  --art-btn-primary: url("/assets/gui/btn-primary.png");
+  --art-btn-secondary: url("/assets/gui/btn-secondary.png");
+  --art-slot: url("/assets/gui/slot-frame.png");
+  --art-bar: url("/assets/gui/bar-frame.png");
+  --art-bg-corridor: url("/assets/environments/lobby/abyss-corridor.png");
+}

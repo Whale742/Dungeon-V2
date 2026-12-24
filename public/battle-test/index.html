@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b0e" />
+  <meta name="description" content="Dungeon Abyss 2.0 獨立戰鬥測試沙盒與左右對陣介面設計模板，展示直向無連線行動值序列與回合指令列。" />
+  <title>Dungeon Abyss 2.0 戰鬥測試沙盒與介面模板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./battle-test.css" />
+</head>
+<body>
+  <div class="battle-backdrop" aria-hidden="true">
+    <img
+      id="backdropImg"
+      class="battle-backdrop__img"
+      src="/assets/environments/lobby/abyss-corridor.png"
+      alt=""
+    />
+    <div class="battle-backdrop__scrim"></div>
+  </div>
+
+  <div class="battle-shell">
+    <!-- TOP HUD: Encounter status & sandbox template controls -->
+    <header class="top-hud" aria-label="戰鬥頂部狀態與模板控制列">
+      <div class="top-hud__identity">
+        <h1 class="top-hud__title">深淵迴廊 戰鬥測試模板</h1>
+        <div class="top-hud__meta" aria-live="polite">
+          <span class="top-hud__pill" id="roundBadge">輪次 1</span>
+          <span class="top-hud__pill" id="timeBadge">時間 0</span>
+          <span class="top-hud__pill" id="turnBanner">等待行動</span>
+        </div>
+      </div>
+
+      <div class="top-hud__controls">
+        <button type="button" id="btnOpenRoster" class="abyss-btn abyss-btn--secondary">
+          選擇職業 (3/4)
+        </button>
+
+        <label class="hud-select-wrap" for="backdropSelect">
+          <span>場景</span>
+          <select id="backdropSelect" class="hud-select">
+            <option value="/assets/environments/lobby/abyss-corridor.png" selected>深淵長廊</option>
+            <option value="/assets/environments/lobby/roster-hall.jpg">英靈石室</option>
+            <option value="/assets/environments/lobby/prepare-hall.jpeg">備戰大廳</option>
+          </select>
+        </label>
+
+        <button type="button" id="btnDemoFx" class="abyss-btn abyss-btn--secondary">
+          特效測試
+        </button>
+        <button type="button" id="btnResetBattle" class="abyss-btn abyss-btn--secondary">
+          重置戰鬥
+        </button>
+        <a href="/pages/index.html" class="abyss-btn abyss-btn--secondary">
+          返回大廳
+        </a>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE: Left Lineless Speed Queue + Left-vs-Right Battlefield -->
+    <main class="arena-workspace" aria-label="戰鬥主舞台">
+      <!-- Vertical CTB Turn Order Rail: NO line, portrait + Action Value only -->
+      <aside class="speed-rail" aria-label="直向行動值序列">
+        <h2 class="speed-rail__heading">行動順序</h2>
+        <ol class="speed-list" id="speedList">
+          <li>
+            <div class="speed-node speed-node--ally speed-node--active">
+              <span class="speed-node__avatar-wrap">
+                <img class="speed-node__avatar" src="/assets/characters/portraits/Assassin.webp" alt="刺客" />
+                <span class="speed-node__faction">我</span>
+              </span>
+              <span class="speed-node__av-col">
+                <span class="speed-node__av">0</span>
+                <span class="speed-node__tag">行動</span>
+              </span>
+            </div>
+          </li>
+          <li>
+            <div class="speed-node speed-node--enemy">
+              <span class="speed-node__avatar-wrap">
+                <img class="speed-node__avatar" src="/assets/characters/forms/druid/%E7%8B%BC%E4%BA%BA.webp" alt="裂牙魔狼" />
+                <span class="speed-node__faction">敵</span>
+              </span>
+              <span class="speed-node__av-col">
+                <span class="speed-node__av">12</span>
+              </span>
+            </div>
+          </li>
+          <li>
+            <div class="speed-node speed-node--ally">
+              <span class="speed-node__avatar-wrap">
+                <img class="speed-node__avatar" src="/assets/characters/portraits/Mage.webp" alt="法師" />
+                <span class="speed-node__faction">我</span>
+              </span>
+              <span class="speed-node__av-col">
+                <span class="speed-node__av">28</span>
+              </span>
+            </div>
+          </li>
+        </ol>
+      </aside>
+
+      <!-- Theatrical Left-vs-Right Battlefield -->
+      <section class="battle-stage" id="battleStage" aria-label="左右對陣戰場">
+        <div class="side-lane side-lane--allies" id="sideAllies" aria-label="我方角色陣列">
+          <div class="actor-unit actor-unit--ally is-acting">
+            <div class="actor-unit__figure-wrap">
+              <div class="actor-unit__pedestal" aria-hidden="true"></div>
+              <img class="actor-unit__sprite" src="/assets/characters/illustration/warrior.webp" alt="戰士立繪" />
+            </div>
+            <div class="unit-plate">
+              <div class="unit-plate__header">
+                <span class="unit-plate__name">戰士</span>
+                <span class="unit-plate__hp-text">120 / 120</span>
+              </div>
+              <div class="hp-track"><span class="hp-track__fill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-lane side-lane--enemies" id="sideEnemies" aria-label="敵方單位陣列">
+          <div class="actor-unit actor-unit--enemy is-targeted">
+            <div class="actor-unit__figure-wrap">
+              <div class="actor-unit__pedestal" aria-hidden="true"></div>
+              <img class="actor-unit__sprite" src="/assets/characters/forms/druid/%E7%8B%BC%E4%BA%BA.webp" alt="深淵裂牙魔狼立繪" />
+            </div>
+            <div class="unit-plate">
+              <div class="unit-plate__header">
+                <span class="unit-plate__name">深淵裂牙魔狼</span>
+                <span class="unit-plate__hp-text">95 / 95</span>
+              </div>
+              <div class="hp-track"><span class="hp-track__fill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-layer" id="floatingLayer" aria-hidden="true"></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM COMMAND DOCK -->
+    <footer class="command-dock" aria-label="回合指令列">
+      <section class="active-actor-panel" aria-label="目前行動角色資訊">
+        <img
+          id="activePortrait"
+          class="active-actor-panel__portrait"
+          src="/assets/characters/portraits/Assassin.webp"
+          alt="目前行動角色頭像"
+        />
+        <div class="active-actor-panel__info">
+          <h2 class="active-actor-panel__name" id="activeName">刺客</h2>
+          <p class="active-actor-panel__stats" id="activeStats">HP 50/50 攻 16 速 120</p>
+          <p class="active-actor-panel__turn-note" id="activeTurnNote">本回合可施放 1 次技能</p>
+        </div>
+      </section>
+
+      <div class="skill-bar" id="skillBar" role="group" aria-label="角色技能列">
+        <button type="button" class="skill-btn is-selected">
+          <span class="skill-btn__top">
+            <span class="skill-btn__hotkey">1</span>
+            <span class="skill-btn__cost">無冷卻</span>
+          </span>
+          <span class="skill-btn__name">雙匕切削</span>
+          <span class="skill-btn__meta">
+            <span class="skill-btn__type--phys">物理 單體</span>
+            <span>就緒</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="dock-actions">
+        <button type="button" id="btnToggleLog" class="abyss-btn abyss-btn--secondary" aria-expanded="false" aria-controls="logDrawer">
+          戰報
+        </button>
+        <button type="button" id="btnEndTurn" class="abyss-btn abyss-btn--primary">
+          跳過回合
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Progressive Disclosure: Delayed Skill Tooltip -->
+  <div class="skill-tooltip" id="skillTooltip" role="tooltip" hidden>
+    <h3 class="skill-tooltip__title" id="tooltipTitle">技能說明</h3>
+    <p class="skill-tooltip__desc" id="tooltipDesc"></p>
+  </div>
+
+  <!-- Collapsible Combat Log Drawer -->
+  <aside class="log-drawer" id="logDrawer" aria-label="戰鬥紀錄" hidden>
+    <div class="log-drawer__head">
+      <h2 class="log-drawer__title">戰鬥測試紀錄</h2>
+      <button type="button" id="btnCloseLog" class="abyss-btn abyss-btn--secondary">關閉</button>
+    </div>
+    <ol class="log-drawer__list" id="logList"></ol>
+  </aside>
+
+  <!-- Role Picker Modal (15 Classes) -->
+  <div class="roster-modal" id="rosterModal" role="dialog" aria-modal="true" aria-labelledby="rosterModalTitle" hidden>
+    <div class="roster-modal__panel">
+      <div class="roster-modal__head">
+        <div>
+          <h2 class="roster-modal__title" id="rosterModalTitle">選擇測試職業（1 至 4 位）</h2>
+          <p class="roster-modal__sub">點選下方 15 個職業加入或移出我方測試隊伍，套用後立即重新開局。</p>
+        </div>
+        <button type="button" id="btnRandomRoles" class="abyss-btn abyss-btn--secondary">隨機 3 職</button>
+      </div>
+
+      <div class="roster-grid" id="rosterGrid" role="group" aria-label="十五職業清單"></div>
+
+      <div class="roster-modal__foot">
+        <span class="roster-modal__count" id="rosterCount">已選擇 3 / 4 位</span>
+        <div class="roster-modal__actions">
+          <button type="button" id="btnCancelRoster" class="abyss-btn abyss-btn--secondary">取消</button>
+          <button type="button" id="btnApplyRoster" class="abyss-btn abyss-btn--primary">套用隊伍</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Battle Result Overlay -->
+  <div class="result-banner" id="resultBanner" role="dialog" aria-modal="false" aria-labelledby="resultTitle" hidden>
+    <h2 class="result-banner__title" id="resultTitle">戰鬥結束</h2>
+    <p class="result-banner__sub" id="resultSub">可隨時重置沙盒繼續測試介面。</p>
+    <button type="button" id="btnPlayAgain" class="abyss-btn abyss-btn--primary">重新開始測試</button>
+  </div>
+
+  <script type="module" src="./battle-test.js"></script>
+</body>
+</html>
