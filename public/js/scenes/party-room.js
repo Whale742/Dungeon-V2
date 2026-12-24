@@ -31,7 +31,9 @@
     passive: '被動'
   };
 
-  const CAM_PERSONAL_SCALE = 1.48;
+  // Matches Hall of Heroes (#heroIllustStage) character height (92% of ~692px ≈ 637px)
+  // vs party-slot-actor Live2D height at scale=1 (92% of 50% of 900px = 414px).
+  const CAM_PERSONAL_SCALE = 1.54;
   const CAM_OVERVIEW_SCALE = 1.0;
   const CAM_EXPEDITION_SCALE = 1.76;
 
@@ -62,7 +64,9 @@
 
       this.slotEls = [];
       this.slotLive2D = [null, null, null, null];
+      this.slotLive2DHost = [null, null, null, null];
       this.slotLoadedRole = [null, null, null, null];
+      this.localEntrancePlaying = false;
       this.timers = [];
       this.transitionLock = false;
 
@@ -129,14 +133,36 @@
         this.el.characterStage.appendChild(actor);
         return actor;
       });
+      this.slotLive2DHost = this.slotEls.map((actor) => actor.querySelector('.actor-live2d-layer'));
+    }
+
+    _getSlotPortraitRect(slotIdx) {
+      const actorEl = this.slotEls[slotIdx];
+      const figureWrap = actorEl?.querySelector('.actor-figure-wrap');
+      return figureWrap ? figureWrap.getBoundingClientRect() : new DOMRect();
+    }
+
+    _setLocalEntranceLayout(playing) {
+      const localIdx = this.state.localSeatIdx;
+      const hostEl = this.slotLive2DHost[localIdx];
+      this.localEntrancePlaying = Boolean(playing);
+      this.rootEl.classList.toggle('is-local-entrance', this.localEntrancePlaying);
+      if (!hostEl) return;
+
+      const slotWrap = this.slotEls[localIdx]?.querySelector('.actor-figure-wrap');
+      const target = this.localEntrancePlaying ? this.rootEl : slotWrap;
+      if (target && hostEl.parentElement !== target) {
+        target.appendChild(hostEl);
+      }
+      hostEl.classList.toggle('is-entrance', this.localEntrancePlaying);
     }
 
     _ensureSlotLive2D(slotIdx) {
       if (this.slotLive2D[slotIdx]) return this.slotLive2D[slotIdx];
       if (!window.AbyssLive2DStage) return null;
 
-      const actorEl = this.slotEls[slotIdx];
-      const hostEl = actorEl.querySelector('.actor-live2d-layer');
+      const hostEl = this.slotLive2DHost[slotIdx];
+      if (!hostEl) return null;
       const [bgFxCanvas, meshCanvas, fgFxCanvas] = hostEl.querySelectorAll('canvas');
       const isLocal = slotIdx === this.state.localSeatIdx;
 
@@ -149,8 +175,12 @@
         idleOnly: !isLocal,
         maxFps: isLocal ? 0 : 24,
         isAudioEnabled: () => isLocal && this.isAudioEnabled(),
-        getPortraitRect: () => hostEl.getBoundingClientRect(),
-        onEntranceChange: () => {},
+        getPortraitRect: () => this._getSlotPortraitRect(slotIdx),
+        onEntranceChange: (playing) => {
+          if (slotIdx === this.state.localSeatIdx) {
+            this._setLocalEntranceLayout(playing);
+          }
+        },
         onStageFlash: () => {},
         onActionLabel: () => {}
       });
@@ -159,9 +189,18 @@
     }
 
     _recreateSlotLive2D(slotIdx) {
+      if (slotIdx === this.state.localSeatIdx && this.localEntrancePlaying) {
+        this._setLocalEntranceLayout(false);
+      }
       if (this.slotLive2D[slotIdx]) {
         this.slotLive2D[slotIdx].destroy();
         this.slotLive2D[slotIdx] = null;
+      }
+      const hostEl = this.slotLive2DHost[slotIdx];
+      const slotWrap = this.slotEls[slotIdx]?.querySelector('.actor-figure-wrap');
+      if (hostEl && slotWrap && hostEl.parentElement !== slotWrap) {
+        hostEl.classList.remove('is-entrance');
+        slotWrap.appendChild(hostEl);
       }
       this.slotLoadedRole[slotIdx] = null;
     }
@@ -330,7 +369,8 @@
         'is-cam-entrance',
         'is-cam-personal',
         'is-cam-overview',
-        'is-cam-expedition'
+        'is-cam-expedition',
+        'is-local-entrance'
       );
       this.rootEl.hidden = true;
     }
@@ -407,11 +447,10 @@
       } else if (mode === 'personal') {
         const slot = WORLD_SLOTS[this.state.localSeatIdx] || WORLD_SLOTS[0];
         scale = CAM_PERSONAL_SCALE;
-        // Shift world horizontally so the player's actual fixed slot sits at viewport center.
-        // Clamped gently so extreme Player 1/4 edges stay grounded inside the hall stone walls.
-        const desiredTx = 50 - slot.x;
-        tx = Math.max(-16.2, Math.min(16.2, desiredTx));
-        ty = 6.5;
+        // Move the camera so the local player's fixed world slot is always at exact viewport center.
+        tx = 50 - slot.x;
+        // Actor box center is at slot.y - 22% (height: 50%, translateY: -94%).
+        ty = 50 - (slot.y - 22);
         this.state.viewMode = 'personal';
       } else if (mode === 'overview') {
         scale = CAM_OVERVIEW_SCALE;
@@ -462,10 +501,27 @@
       this.renderAll({ playLocalEntrance: fromUserClick });
     }
 
+    /**
+     * Update a teammate's role without ever playing their entrance animation.
+     * Other players only see teammates in their idle animated portrait state.
+     */
+    setRemoteRole(slotIdx, roleId) {
+      const slot = this.state.slots[slotIdx];
+      if (!slot || slot.isLocal) return;
+      slot.roleId = roleId || null;
+      this.renderAll({ playLocalEntrance: false });
+    }
+
     confirmReady() {
       if (this.transitionLock || !this.state.active) return;
       const localSlot = this.state.slots[this.state.localSeatIdx];
       if (!localSlot || !localSlot.roleId) return;
+
+      const localL2D = this.slotLive2D[this.state.localSeatIdx];
+      if (this.localEntrancePlaying && localL2D?.finishEntranceNow) {
+        localL2D.finishEntranceNow();
+      }
+      this._setLocalEntranceLayout(false);
 
       this.transitionLock = true;
       localSlot.ready = true;
@@ -550,7 +606,7 @@
       this.slotEls.forEach((actorEl, idx) => {
         const slot = this.state.slots[idx];
         const staticImg = actorEl.querySelector('.actor-static-img');
-        const live2dHost = actorEl.querySelector('.actor-live2d-layer');
+        const live2dHost = this.slotLive2DHost[idx];
         const qMark = actorEl.querySelector('.actor-mystery-q');
 
         if (!slot) {
@@ -567,9 +623,12 @@
 
         const role = this._getRoleById(slot.roleId);
         if (!role) {
+          if (slot.isLocal && this.localEntrancePlaying) {
+            this._setLocalEntranceLayout(false);
+          }
           this.slotLoadedRole[idx] = null;
           if (this.slotLive2D[idx]) this.slotLive2D[idx].clear();
-          live2dHost.hidden = true;
+          if (live2dHost) live2dHost.hidden = true;
           staticImg.src = this.data.COMING_SOON_ILLUST;
           staticImg.alt = `${slot.name}（尚未選擇職業）`;
           staticImg.classList.remove('is-hidden-for-live2d');
@@ -583,28 +642,31 @@
         staticImg.src = role.illustration;
         staticImg.alt = `${slot.name} — ${role.zhName}`;
 
-        if (this.slotLoadedRole[idx] === role.id && !playLocalEntrance) {
+        const isLocalEntry = slot.isLocal && playLocalEntrance;
+        if (this.slotLoadedRole[idx] === role.id && !isLocalEntry) {
           return;
         }
 
         const l2d = this._ensureSlotLive2D(idx);
         if (l2d) {
           this.slotLoadedRole[idx] = role.id;
+          // Teammates never play entrance animations; only idle animated portraits.
           const shouldEnter = slot.isLocal && playLocalEntrance && !this.reducedMotion.matches;
           l2d.loadRole(
             role.id,
             shouldEnter,
             () => {
-              live2dHost.hidden = false;
+              if (live2dHost) live2dHost.hidden = false;
               staticImg.classList.add('is-hidden-for-live2d');
             },
             () => {
-              live2dHost.hidden = true;
+              if (slot.isLocal) this._setLocalEntranceLayout(false);
+              if (live2dHost) live2dHost.hidden = true;
               staticImg.classList.remove('is-hidden-for-live2d');
             }
           );
         } else {
-          live2dHost.hidden = true;
+          if (live2dHost) live2dHost.hidden = true;
           staticImg.classList.remove('is-hidden-for-live2d');
         }
       });

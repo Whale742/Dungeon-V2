@@ -532,12 +532,32 @@ body.is-in-corridor .modal-backdrop {
   filter: brightness(0.68) saturate(0.72);
 }
 
+/* Temporarily hide all neighboring teammates while local fullscreen entrance plays */
+.party-room-scene.is-local-entrance .party-slot-actor.is-teammate {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms ease;
+}
+
 .party-slot-actor.is-local {
   z-index: 4;
 }
 
 .party-slot-actor.is-teammate {
   z-index: 2;
+}
+
+/* Fullscreen entrance overlay attached directly to #partyRoomScene */
+.party-room-scene > .actor-live2d-layer.is-entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+  pointer-events: none;
 }
 
 /* Ground contact shadow + rune ring under each standing hero */
