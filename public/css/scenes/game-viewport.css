@@ -69,7 +69,7 @@
   justify-items: center;
   background:
     linear-gradient(rgba(9, 11, 14, .57), var(--iron-abyss)),
-    url("../../assets/environments/lobby/lobby-hall.jpg") center / cover;
+    url("../../assets/environments/lobby/lobby-hall.png") center / cover;
 }
 
 .rotate-panel {
