@@ -1,0 +1,17 @@
+{
+  "name": "Dungeon Abyss 2.0 — 深淵公會大廳",
+  "short_name": "Dungeon Abyss",
+  "start_url": "./mobile.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d0f12",
+  "theme_color": "#0d0f12",
+  "icons": [
+    {
+      "src": "../assets/lobby/wax-seal.png",
+      "sizes": "510x512",
+      "type": "image/png"
+    }
+  ]
+}

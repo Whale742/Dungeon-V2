@@ -115,9 +115,11 @@
       c.width = hw;
       c.height = h;
       const g = c.getContext('2d');
-      g.filter = 'invert(1) brightness(1.08) contrast(1.4)';
       g.drawImage(img, sx, 0, hw, h, 0, 0, hw, h);
-      g.filter = 'none';
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, hw, h);
+      g.globalCompositeOperation = 'source-over';
       return c;
     };
     samuraiZanCache = { src: img, full: sliceHalf(0), split: sliceHalf(hw) };

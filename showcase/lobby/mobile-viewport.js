@@ -15,6 +15,14 @@
     requestFullscreen && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true)
   );
   const isFullscreen = () => (document.fullscreenElement ?? document.webkitFullscreenElement) === shell;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = () => Boolean(
+    navigator.standalone
+    || matchMedia('(display-mode: standalone)').matches
+    || matchMedia('(display-mode: fullscreen)').matches
+  );
+  const iosHintText = 'iOS 瀏覽器不支援全螢幕；請點「分享 → 加入主畫面」以全螢幕遊玩。';
   let fullscreenBusy = false;
   let skippedFullscreen = false;
   let frameScale = 1;
@@ -76,7 +84,7 @@
   }
 
   function syncOrientation() {
-    status.textContent = '';
+    status.textContent = !fullscreenAvailable && isIOS && !isStandalone() ? iosHintText : '';
     syncFullscreen();
     if (portrait.matches) rotateHeading.focus({ preventScroll: true });
   }
