@@ -7,10 +7,12 @@
   const stage = viewport.querySelector('.viewport-stage');
   const rotateHeading = shell.querySelector('#rotateHeading');
   const startButton = shell.querySelector('#btnStartFullscreen');
+  const entryButton = shell.querySelector('#btnFullscreenEntry');
   const fullscreenButton = shell.querySelector('#btnToggleFullscreen');
   const fullscreenLabel = fullscreenButton.querySelector('span');
   const fullscreenStatus = shell.querySelector('#fullscreenStatus');
   const portraitTouch = matchMedia('(any-pointer: coarse) and (orientation: portrait)');
+  const touchInput = matchMedia('(pointer: coarse)');
   const visualViewport = window.visualViewport;
   const requestFullscreen = shell.requestFullscreen ?? shell.webkitRequestFullscreen;
   const exitFullscreen = document.exitFullscreen ?? document.webkitExitFullscreen;
@@ -19,6 +21,7 @@
   );
   const isFullscreen = () => (document.fullscreenElement ?? document.webkitFullscreenElement) === shell;
   let previousFocus;
+  let entryDismissed = false;
   let keyboardShift = 0;
   let keyboardFrame;
   let fittedWidth;
@@ -60,14 +63,13 @@
     if (visualViewport) queueKeyboardPosition();
   }
 
-  function syncOrientation() {
-    fullscreenStatus.textContent = '';
-    if (portraitTouch.matches) {
+  function syncInput() {
+    const blocked = portraitTouch.matches || !entryButton.hidden;
+    if (blocked) {
       const focused = document.activeElement;
       if (stage.contains(focused)) previousFocus = focused;
       stage.inert = true;
-      rotateHeading.focus({ preventScroll: true });
-    } else {
+    } else if (stage.inert) {
       stage.inert = false;
       const focusTarget = previousFocus?.matches('input') ? null : previousFocus;
       focusTarget?.focus({ preventScroll: true });
@@ -75,21 +77,42 @@
     }
   }
 
+  function syncOrientation() {
+    fullscreenStatus.textContent = '';
+    syncInput();
+    if (portraitTouch.matches) rotateHeading.focus({ preventScroll: true });
+  }
+
   function syncFullscreen() {
-    startButton.hidden = !fullscreenAvailable || isFullscreen();
+    const active = isFullscreen();
+    if (active) entryDismissed = false;
+    const showEntry = fullscreenAvailable && touchInput.matches && !active && !entryDismissed;
+    entryButton.hidden = !showEntry;
+    startButton.hidden = !fullscreenAvailable || active;
+    startButton.tabIndex = showEntry ? -1 : 0;
+    startButton.setAttribute('aria-hidden', String(showEntry));
     fullscreenButton.hidden = !fullscreenAvailable;
-    fullscreenLabel.textContent = isFullscreen() ? '離開全螢幕' : '全螢幕';
+    fullscreenLabel.textContent = active ? '離開全螢幕' : '全螢幕';
+    syncInput();
+  }
+
+  function handleFullscreenError() {
+    if (!isFullscreen()) entryDismissed = true;
+    fullscreenStatus.textContent = portraitTouch.matches
+      ? '全螢幕目前無法使用，請手動旋轉裝置。'
+      : '全螢幕目前無法使用。';
+    syncFullscreen();
   }
 
   async function toggleFullscreen() {
-    startButton.disabled = fullscreenButton.disabled = true;
+    entryButton.disabled = startButton.disabled = fullscreenButton.disabled = true;
     fullscreenStatus.textContent = '';
     try {
       if (isFullscreen()) {
         await exitFullscreen.call(document);
       } else {
         await requestFullscreen.call(shell);
-        if (isFullscreen() && matchMedia('(any-pointer: coarse)').matches) {
+        if (isFullscreen() && touchInput.matches) {
           // Browsers can allow fullscreen and still reject orientation locking.
           try {
             await screen.orientation?.lock?.('landscape');
@@ -99,22 +122,23 @@
         }
       }
     } catch {
-      fullscreenStatus.textContent = portraitTouch.matches
-        ? '全螢幕目前無法使用，請手動旋轉裝置。'
-        : '全螢幕目前無法使用。';
+      handleFullscreenError();
     } finally {
-      startButton.disabled = fullscreenButton.disabled = false;
+      entryButton.disabled = startButton.disabled = fullscreenButton.disabled = false;
       syncFullscreen();
     }
   }
 
   fitStage();
   new ResizeObserver(fitStage).observe(viewport);
+  syncFullscreen();
   syncOrientation();
   portraitTouch.addEventListener('change', syncOrientation);
-  syncFullscreen();
+  touchInput.addEventListener('change', syncFullscreen);
   document.addEventListener('fullscreenchange', syncFullscreen);
   document.addEventListener('webkitfullscreenchange', syncFullscreen);
+  document.addEventListener('webkitfullscreenerror', handleFullscreenError);
+  entryButton.addEventListener('click', toggleFullscreen);
   startButton.addEventListener('click', toggleFullscreen);
   fullscreenButton.addEventListener('click', toggleFullscreen);
   if (visualViewport) {

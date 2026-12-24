@@ -371,6 +371,8 @@
     deskAspectBox: $('deskAspectBox'),
     deskQuill: $('deskQuill'),
     signatureInkText: $('signatureInkText'),
+    signatureStart: $('signatureStart'),
+    signatureEnd: $('signatureEnd'),
     quillPenRig: $('quillPenRig'),
     waxSealRig: $('waxSealRig'),
     hudPlayerName: $('hudPlayerName'),
@@ -486,8 +488,9 @@
       const elapsed = Math.max(0, now - start);
       const desk = el.deskAspectBox.getBoundingClientRect();
       const overlay = el.recruitmentOverlay.getBoundingClientRect();
-      const text = el.signatureInkText.getBoundingClientRect();
-      const toLogical = viewportStage.clientWidth / viewportStage.getBoundingClientRect().width;
+      const startPoint = el.signatureStart.getBoundingClientRect();
+      const endPoint = el.signatureEnd.getBoundingClientRect();
+      const toLogical = viewportStage.offsetHeight / viewportStage.getBoundingClientRect().height;
       const deskScale = desk.width * toLogical / 1344;
       const writingScale = Math.min(0.85, deskScale * 0.66);
 
@@ -498,12 +501,16 @@
       const ink = { x: deskX + 1058 * deskScale, y: deskY + 188 * deskScale, angle: -53, scale: writingScale };
       const aboveInk = { ...ink, y: ink.y - 24 * deskScale, angle: -47 };
       const line = {
-        x: (text.left - overlay.left) * toLogical,
-        y: (text.bottom - overlay.top) * toLogical - 3,
+        x: (startPoint.left - overlay.left) * toLogical,
+        y: (startPoint.top - overlay.top) * toLogical,
         angle: -12,
         scale: writingScale
       };
-      const lineEnd = { ...line, x: line.x + text.width * toLogical };
+      const lineEnd = {
+        ...line,
+        x: (endPoint.left - overlay.left) * toLogical,
+        y: (endPoint.top - overlay.top) * toLogical
+      };
 
       const writeStart = 1250;
       const writeEnd = writeStart + writeMs;
@@ -528,8 +535,8 @@
         const motion = Math.sin(Math.PI * u) * Math.sin(stroke);
         const nib = {
           ...line,
-          x: line.x + text.width * p,
-          y: line.y + motion * 4,
+          x: line.x + (lineEnd.x - line.x) * p,
+          y: line.y + (lineEnd.y - line.y) * p + motion * 3,
           angle: line.angle + motion * 6,
         };
         move(nib, nib, 0);

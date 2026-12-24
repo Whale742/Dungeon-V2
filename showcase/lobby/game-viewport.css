@@ -109,54 +109,41 @@
   pointer-events: none;
 }
 
+.fullscreen-entry {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fullscreen-entry:focus-visible {
+  outline-offset: -4px;
+}
+
 @media (any-pointer: coarse) and (orientation: portrait) {
   .game-viewport { visibility: hidden; }
   .rotate-prompt { display: grid; }
 }
 
-/* Primary controls have their own hit rectangles. The bezel stays at its logical height. */
 @media (any-pointer: coarse) {
   .viewport-stage {
     --touch-target: calc(42px / var(--game-scale, 1));
+    --button-hit-height: var(--touch-target);
+    --button-label-floor: min(26px, calc(11px / var(--game-scale, 1)));
   }
 
-  .viewport-stage :is(.abyss-ui-btn, .modal-close, .quill-random-btn, .ink-input, .join-code-input) {
+  .viewport-stage :is(.abyss-ui-btn, .modal-close, .join-code-input) {
     min-width: var(--touch-target);
-    min-height: var(--touch-target);
     touch-action: manipulation;
   }
 
-  .viewport-stage .abyss-ui-btn {
-    isolation: isolate;
-    border: 0;
-    padding-inline: max(14px, var(--button-gutter, 24px));
-  }
-
-  .viewport-stage .abyss-ui-btn::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 50% 0 auto;
-    height: var(--button-face);
-    transform: translateY(-50%);
-    border: 20px solid transparent;
-    border-image: var(--button-art) var(--button-slice) fill / var(--button-edge);
-    pointer-events: none;
-  }
-
-  .viewport-stage .abyss-ui-btn--primary {
-    --button-art: url("../assets/gui/btn-primary.png");
-    --button-slice: 82 164 82 164;
-    --button-edge: 20px 40px;
-    --button-face: 60px;
-    --button-gutter: 42px;
-  }
-
-  .viewport-stage .abyss-ui-btn--secondary {
-    --button-art: url("../assets/gui/btn-secondary.png");
-    --button-slice: 52 56 52 56;
-    --button-edge: 18px 24px;
-    --button-face: 44px;
+  .viewport-stage :is(.modal-close, .join-code-input) {
+    min-height: var(--touch-target);
   }
 }
 

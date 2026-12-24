@@ -70,15 +70,18 @@ body {
    ========================================================= */
 .abyss-ui-btn {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: max(var(--button-face-height), var(--button-hit-height, 0px));
+  padding: 0 calc(var(--button-cap-width) + 4px);
   white-space: nowrap;
-  border-style: solid;
-  border-color: transparent;
+  border: 0;
   background: transparent;
   color: var(--ink-primary);
   font-family: var(--font-serif);
+  font-size: max(var(--button-label-size, .88rem), var(--button-label-floor, 0px));
   font-weight: 600;
   letter-spacing: 0.08em;
   text-decoration: none;
@@ -89,28 +92,36 @@ body {
   transition: transform 160ms var(--ease-tactile), filter 180ms ease, color 160ms ease;
 }
 
+/* The caps use the full source height, so their width can follow that same scale. */
+.abyss-ui-btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 50% 0 auto;
+  height: var(--button-face-height);
+  transform: translateY(-50%);
+  border: solid transparent;
+  border-width: 0 var(--button-cap-width);
+  border-image: var(--button-art) var(--button-slice) fill / 0 var(--button-cap-width) stretch;
+  pointer-events: none;
+}
+
 .abyss-ui-btn--primary {
+  --button-face-height: 60px;
+  --button-art: url("../assets/gui/btn-primary.png");
+  --button-slice: 0 164;
+  --button-cap-width: calc(var(--button-face-height) * 164 / 167);
+  --button-label-size: 1.02rem;
   min-width: 240px;
-  height: 60px;
-  padding: 0 16px;
-  font-size: var(--type-primary, 1.02rem);
-  border-width: 20px 24px;
-  border-image-source: url("../assets/gui/btn-primary.png");
-  border-image-slice: 82 164 82 164 fill;
-  border-image-width: 24px 48px;
-  border-image-repeat: stretch;
 }
 
 .abyss-ui-btn--secondary {
+  --button-face-height: 44px;
+  --button-art: url("../assets/gui/btn-secondary.png");
+  --button-slice: 0 56;
+  --button-cap-width: calc(var(--button-face-height) * 56 / 107);
+  --button-label-size: .88rem;
   min-width: 124px;
-  height: 44px;
-  padding: 0 16px;
-  font-size: var(--type-action, .88rem);
-  border-width: 20px 24px;
-  border-image-source: url("../assets/gui/btn-secondary.png");
-  border-image-slice: 52 56 52 56 fill;
-  border-image-width: 20px 24px;
-  border-image-repeat: stretch;
 }
 
 .abyss-ui-btn:hover {
@@ -630,8 +641,6 @@ body.phase-roster .roster-scene-overlay {
 
 .roster-back-btn {
   min-width: 146px;
-  height: 44px;
-  font-size: var(--type-action);
 }
 
 .roster-heading-block {
@@ -659,11 +668,8 @@ body.phase-roster .roster-scene-overlay {
 .roster-mode-btn,
 .roster-replay-btn {
   min-width: 120px;
-  height: 40px;
-  font-size: var(--type-action);
-  border-width: 14px 20px;
-  border-image-width: 14px 20px;
-  padding: 0 12px;
+  --button-face-height: 40px;
+  --button-label-size: .82rem;
 }
 
 .roster-mode-btn[aria-pressed="false"] {
@@ -1362,7 +1368,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
 
 .parchment-carrier {
   position: relative;
-  width: min(570px, 90cqw, calc(92cqh * 718 / 1008));
+  width: min(500px, 90cqw, calc(90cqh * 718 / 1008));
   aspect-ratio: 718 / 1008;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -1402,8 +1408,8 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .parchment-content {
   position: relative;
   z-index: 2;
-  width: 82%;
-  height: 84%;
+  width: 78%;
+  height: 82%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1449,7 +1455,9 @@ body:not(.phase-recruitment) .recruitment-overlay {
 }
 
 .charter-form {
+  --charter-name-size: clamp(1.12rem, calc(13px / var(--game-scale, 1)), 32px);
   width: 100%;
+  max-width: 330px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -1482,7 +1490,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
   background: transparent;
   color: var(--ink-charter);
   font-family: var(--font-serif);
-  font-size: var(--type-input);
+  font-size: var(--charter-name-size);
   font-weight: 700;
   line-height: 1.15;
   padding: 6px 4px;
@@ -1493,7 +1501,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .ink-input::placeholder {
   color: rgba(87, 62, 42, 0.56);
   font-weight: 500;
-  font-size: var(--type-secondary);
+  font-size: min(1em, var(--type-secondary));
 }
 
 .ink-input:focus-visible {
@@ -1505,7 +1513,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .quill-random-btn {
   padding: 5px 10px;
   font-family: var(--font-serif);
-  font-size: var(--type-secondary);
+  font-size: clamp(.78rem, calc(10px / var(--game-scale, 1)), 22px);
   font-weight: 600;
   color: var(--ink-charter);
   background-color: rgba(150, 115, 72, 0.22);
@@ -1537,6 +1545,23 @@ body:not(.phase-recruitment) .recruitment-overlay {
   transition: opacity 180ms ease;
 }
 
+.signature-line {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.signature-anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  bottom: .18em;
+  font-size: var(--charter-name-size);
+}
+
+.signature-anchor--start { left: 0; }
+.signature-anchor--end { right: 0; }
+
 .charter-form.is-signing .ink-input,
 .charter-form.is-signing .quill-random-btn {
   opacity: 0;
@@ -1554,9 +1579,9 @@ body:not(.phase-recruitment) .recruitment-overlay {
 }
 
 .signature-ink-text {
-  display: inline-block;
+  display: block;
   font-family: var(--font-serif);
-  font-size: var(--type-input);
+  font-size: var(--charter-name-size);
   font-weight: 700;
   font-style: italic;
   max-width: 100%;
@@ -1606,13 +1631,13 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .charter-submit-wrap {
   margin-top: 8px;
   display: flex;
+  align-items: center;
   justify-content: center;
   transition: opacity 260ms ease;
 }
 
 .charter-submit-btn {
   width: 240px;
-  height: 60px;
 }
 
 .wax-seal-rig {
@@ -1752,11 +1777,8 @@ body.phase-lobby .lobby-hud {
 
 .hud-btn {
   min-width: 112px;
-  height: 40px;
-  font-size: var(--type-action);
-  border-width: 14px 20px;
-  border-image-width: 14px 20px;
-  padding: 0 12px;
+  --button-face-height: 40px;
+  --button-label-size: .82rem;
 }
 
 .lobby-guide-bar {
@@ -1903,10 +1925,8 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 
 .modal-mini-btn {
   min-width: 112px;
-  height: 40px;
-  font-size: var(--type-action);
-  border-width: 18px 20px;
-  border-image-width: 18px 20px;
+  --button-face-height: 40px;
+  --button-label-size: .82rem;
 }
 
 .party-preview {
@@ -1983,9 +2003,8 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 
 .modal-action-btn {
   min-width: 196px;
-  height: 48px;
-  padding: 0 16px;
-  font-size: var(--type-primary);
+  --button-face-height: 48px;
+  --button-label-size: .9rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
