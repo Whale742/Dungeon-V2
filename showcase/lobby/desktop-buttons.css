@@ -1,0 +1,53 @@
+.abyss-ui-btn--primary {
+  --button-image-width: 746;
+  --button-image-height: 167;
+  --button-cap-pixels: 164;
+}
+
+.abyss-ui-btn--secondary {
+  --button-image-width: 706;
+  --button-image-height: 107;
+  --button-cap-pixels: 56;
+}
+
+.abyss-ui-btn {
+  --button-cap-width: calc(var(--button-height) * var(--button-cap-pixels) / var(--button-image-height));
+  --button-middle-pixels: calc(var(--button-image-width) - 2 * var(--button-cap-pixels));
+  --button-seam-overlap: 2px;
+  border: 0;
+  padding: 0 calc(var(--button-cap-width) - var(--button-seam-overlap));
+  background-image: var(--button-art);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  background-clip: content-box;
+  /* Map the middle of the full-height texture into the available center strip. */
+  background-size: calc((100% - 2 * var(--button-seam-overlap)) * var(--button-image-width) / var(--button-middle-pixels)) var(--button-height);
+}
+
+.abyss-ui-btn > span {
+  padding-inline: 4px;
+}
+
+.abyss-ui-btn::before,
+.abyss-ui-btn::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  margin-block: auto;
+  width: calc(var(--button-cap-width) + var(--button-seam-overlap));
+  height: var(--button-height);
+  background: var(--button-art) no-repeat;
+  background-size: auto 100%;
+  pointer-events: none;
+}
+
+.abyss-ui-btn::before {
+  left: 0;
+  background-position: left center;
+}
+
+.abyss-ui-btn::after {
+  right: 0;
+  background-position: right center;
+}

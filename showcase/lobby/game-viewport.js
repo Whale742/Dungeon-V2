@@ -5,25 +5,23 @@
   const shell = document.querySelector('.game-shell');
   const viewport = shell.querySelector('.game-viewport');
   const stage = viewport.querySelector('.viewport-stage');
-  const rotateHeading = shell.querySelector('#rotateHeading');
-  const startButton = shell.querySelector('#btnStartFullscreen');
-  const entryButton = shell.querySelector('#btnFullscreenEntry');
+  const mobileShell = window.frameElement?.closest('.mobile-shell');
   const fullscreenButton = shell.querySelector('#btnToggleFullscreen');
   const fullscreenLabel = fullscreenButton.querySelector('span');
   const fullscreenStatus = shell.querySelector('#fullscreenStatus');
-  const portraitTouch = matchMedia('(any-pointer: coarse) and (orientation: portrait)');
-  const touchInput = matchMedia('(pointer: coarse)');
   const visualViewport = window.visualViewport;
-  const requestFullscreen = shell.requestFullscreen ?? shell.webkitRequestFullscreen;
+  const fullscreenShell = mobileShell ?? shell;
+  const fullscreenDocument = fullscreenShell.ownerDocument;
+  const requestFullscreen = fullscreenShell.requestFullscreen ?? fullscreenShell.webkitRequestFullscreen;
   const exitFullscreen = document.exitFullscreen ?? document.webkitExitFullscreen;
   const fullscreenAvailable = Boolean(
-    requestFullscreen && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true)
+    requestFullscreen && (fullscreenDocument.fullscreenEnabled ?? fullscreenDocument.webkitFullscreenEnabled ?? true)
   );
-  const isFullscreen = () => (document.fullscreenElement ?? document.webkitFullscreenElement) === shell;
-  let previousFocus;
-  let entryDismissed = false;
+  const isFullscreen = () =>
+    (fullscreenDocument.fullscreenElement ?? fullscreenDocument.webkitFullscreenElement) === fullscreenShell;
   let keyboardShift = 0;
   let keyboardFrame;
+  let stageFrame;
   let fittedWidth;
   let fittedHeight;
 
@@ -49,6 +47,7 @@
   }
 
   function fitStage() {
+    stageFrame = undefined;
     const { width, height } = viewport.getBoundingClientRect();
     if (!width || !height || (width === fittedWidth && height === fittedHeight)) return;
     fittedWidth = width;
@@ -60,88 +59,49 @@
     stage.style.setProperty('--game-height', `${LOGICAL_HEIGHT}px`);
     stage.style.setProperty('--game-scale', scale);
     viewport.dispatchEvent(new Event('gameviewportresize'));
-    if (visualViewport) queueKeyboardPosition();
-  }
-
-  function syncInput() {
-    const blocked = portraitTouch.matches || !entryButton.hidden;
-    if (blocked) {
-      const focused = document.activeElement;
-      if (stage.contains(focused)) previousFocus = focused;
-      stage.inert = true;
-    } else if (stage.inert) {
-      stage.inert = false;
-      const focusTarget = previousFocus?.matches('input') ? null : previousFocus;
-      focusTarget?.focus({ preventScroll: true });
-      previousFocus = null;
-    }
-  }
-
-  function syncOrientation() {
-    fullscreenStatus.textContent = '';
-    syncInput();
-    if (portraitTouch.matches) rotateHeading.focus({ preventScroll: true });
   }
 
   function syncFullscreen() {
-    const active = isFullscreen();
-    if (active) entryDismissed = false;
-    const showEntry = fullscreenAvailable && touchInput.matches && !active && !entryDismissed;
-    entryButton.hidden = !showEntry;
-    startButton.hidden = !fullscreenAvailable || active;
-    startButton.tabIndex = showEntry ? -1 : 0;
-    startButton.setAttribute('aria-hidden', String(showEntry));
     fullscreenButton.hidden = !fullscreenAvailable;
-    fullscreenLabel.textContent = active ? '離開全螢幕' : '全螢幕';
-    syncInput();
-  }
-
-  function handleFullscreenError() {
-    if (!isFullscreen()) entryDismissed = true;
-    fullscreenStatus.textContent = portraitTouch.matches
-      ? '全螢幕目前無法使用，請手動旋轉裝置。'
-      : '全螢幕目前無法使用。';
-    syncFullscreen();
+    fullscreenLabel.textContent = isFullscreen() ? '離開全螢幕' : '全螢幕';
   }
 
   async function toggleFullscreen() {
-    entryButton.disabled = startButton.disabled = fullscreenButton.disabled = true;
+    if (mobileShell) {
+      // Dispatch synchronously so the top document can use this click's activation.
+      mobileShell.dispatchEvent(new Event('showcase:toggle-fullscreen'));
+      return;
+    }
+
+    fullscreenButton.disabled = true;
     fullscreenStatus.textContent = '';
     try {
       if (isFullscreen()) {
         await exitFullscreen.call(document);
       } else {
         await requestFullscreen.call(shell);
-        if (isFullscreen() && touchInput.matches) {
-          // Browsers can allow fullscreen and still reject orientation locking.
-          try {
-            await screen.orientation?.lock?.('landscape');
-          } catch {
-            // The portrait prompt stays available for manual rotation.
-          }
-        }
       }
     } catch {
-      handleFullscreenError();
+      fullscreenStatus.textContent = '全螢幕目前無法使用。';
     } finally {
-      entryButton.disabled = startButton.disabled = fullscreenButton.disabled = false;
+      fullscreenButton.disabled = false;
       syncFullscreen();
     }
   }
 
   fitStage();
-  new ResizeObserver(fitStage).observe(viewport);
+  new ResizeObserver(() => {
+    stageFrame ??= requestAnimationFrame(fitStage);
+  }).observe(viewport);
   syncFullscreen();
-  syncOrientation();
-  portraitTouch.addEventListener('change', syncOrientation);
-  touchInput.addEventListener('change', syncFullscreen);
-  document.addEventListener('fullscreenchange', syncFullscreen);
-  document.addEventListener('webkitfullscreenchange', syncFullscreen);
-  document.addEventListener('webkitfullscreenerror', handleFullscreenError);
-  entryButton.addEventListener('click', toggleFullscreen);
-  startButton.addEventListener('click', toggleFullscreen);
+  if (mobileShell) {
+    document.addEventListener('showcase:fullscreenchange', syncFullscreen);
+  } else {
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+  }
   fullscreenButton.addEventListener('click', toggleFullscreen);
-  if (visualViewport) {
+  if (!mobileShell && visualViewport) {
     visualViewport.addEventListener('resize', queueKeyboardPosition);
     visualViewport.addEventListener('scroll', queueKeyboardPosition);
     stage.addEventListener('focusin', queueKeyboardPosition);

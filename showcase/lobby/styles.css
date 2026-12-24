@@ -70,18 +70,15 @@ body {
    ========================================================= */
 .abyss-ui-btn {
   position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: max(var(--button-face-height), var(--button-hit-height, 0px));
-  padding: 0 calc(var(--button-cap-width) + 4px);
   white-space: nowrap;
-  border: 0;
+  border-style: solid;
+  border-color: transparent;
   background: transparent;
   color: var(--ink-primary);
   font-family: var(--font-serif);
-  font-size: max(var(--button-label-size, .88rem), var(--button-label-floor, 0px));
   font-weight: 600;
   letter-spacing: 0.08em;
   text-decoration: none;
@@ -92,36 +89,32 @@ body {
   transition: transform 160ms var(--ease-tactile), filter 180ms ease, color 160ms ease;
 }
 
-/* The caps use the full source height, so their width can follow that same scale. */
-.abyss-ui-btn::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 50% 0 auto;
-  height: var(--button-face-height);
-  transform: translateY(-50%);
-  border: solid transparent;
-  border-width: 0 var(--button-cap-width);
-  border-image: var(--button-art) var(--button-slice) fill / 0 var(--button-cap-width) stretch;
-  pointer-events: none;
-}
-
 .abyss-ui-btn--primary {
-  --button-face-height: 60px;
   --button-art: url("../assets/gui/btn-primary.png");
-  --button-slice: 0 164;
-  --button-cap-width: calc(var(--button-face-height) * 164 / 167);
-  --button-label-size: 1.02rem;
+  --button-height: 60px;
   min-width: 240px;
+  height: var(--button-height);
+  padding: 0 16px;
+  font-size: 1.02rem;
+  border-width: 20px 24px;
+  border-image-source: var(--button-art);
+  border-image-slice: 82 164 82 164 fill;
+  border-image-width: 24px 48px;
+  border-image-repeat: stretch;
 }
 
 .abyss-ui-btn--secondary {
-  --button-face-height: 44px;
   --button-art: url("../assets/gui/btn-secondary.png");
-  --button-slice: 0 56;
-  --button-cap-width: calc(var(--button-face-height) * 56 / 107);
-  --button-label-size: .88rem;
+  --button-height: 44px;
   min-width: 124px;
+  height: var(--button-height);
+  padding: 0 16px;
+  font-size: 0.88rem;
+  border-width: 20px 24px;
+  border-image-source: var(--button-art);
+  border-image-slice: 52 56 52 56 fill;
+  border-image-width: 20px 24px;
+  border-image-repeat: stretch;
 }
 
 .abyss-ui-btn:hover {
@@ -234,7 +227,6 @@ body.camera-roster .camera-rig {
 
 /* Aspect-locked 16:9 wrapper that centers symmetrically and keeps cutout PNG overlays pixel-exact */
 .scene-aspect-box {
-  --vertical-bleed: max(0px, calc((100cqw * 9 / 16 - 100cqh) / 2));
   position: relative;
   width: max(100%, calc(100cqh * 16 / 9));
   height: max(100cqh, calc(100cqw * 9 / 16));
@@ -537,7 +529,7 @@ body.phase-lobby .object-hit-mask {
 }
 
 .obj-create .object-caption {
-  bottom: calc(28px + var(--vertical-bleed));
+  bottom: 14px;
 }
 
 .obj-join .object-caption {
@@ -550,9 +542,9 @@ body.phase-lobby .object-hit-mask {
 
 .caption-title {
   font-family: var(--font-serif);
-  font-size: var(--type-action);
+  font-size: clamp(1rem, 1.3cqw, 1.24rem);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.16em;
   color: var(--bronze-pale);
   white-space: nowrap;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98), 0 0 18px rgba(0, 0, 0, 0.9);
@@ -560,7 +552,7 @@ body.phase-lobby .object-hit-mask {
 }
 
 .caption-sub {
-  font-size: var(--type-decoration);
+  font-size: clamp(0.72rem, 0.84cqw, 0.82rem);
   letter-spacing: 0.12em;
   color: var(--ink-secondary);
   white-space: nowrap;
@@ -601,12 +593,12 @@ body.phase-lobby .object-hit-mask {
   z-index: 12;
   width: 100%;
   height: 100%;
-  max-width: 1800px;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 12px 24px 16px;
+  padding: 20px 28px 24px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   opacity: 0;
   transform: translateX(48px);
   pointer-events: none;
@@ -641,6 +633,7 @@ body.phase-roster .roster-scene-overlay {
 
 .roster-back-btn {
   min-width: 146px;
+  font-size: 0.88rem;
 }
 
 .roster-heading-block {
@@ -650,12 +643,18 @@ body.phase-roster .roster-scene-overlay {
 .roster-scene-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--type-scene);
+  font-size: clamp(1.18rem, 1.7cqw, 1.48rem);
   font-weight: 700;
-  line-height: var(--type-tight-leading);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--bronze-highlight);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+}
+
+.roster-scene-sub {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
 .roster-topbar-right {
@@ -667,9 +666,12 @@ body.phase-roster .roster-scene-overlay {
 
 .roster-mode-btn,
 .roster-replay-btn {
+  --button-height: 40px;
   min-width: 120px;
-  --button-face-height: 40px;
-  --button-label-size: .82rem;
+  font-size: 0.82rem;
+  border-width: 14px 20px;
+  border-image-width: 14px 20px;
+  padding: 0 12px;
 }
 
 .roster-mode-btn[aria-pressed="false"] {
@@ -684,7 +686,7 @@ body.phase-roster .roster-scene-overlay {
 .roster-counter {
   padding: 5px 14px;
   font-family: var(--font-mono);
-  font-size: var(--type-secondary);
+  font-size: 0.86rem;
   color: var(--bronze-pale);
   background-color: rgba(13, 17, 22, 0.78);
   border: 1px solid rgba(150, 115, 72, 0.45);
@@ -695,7 +697,7 @@ body.phase-roster .roster-scene-overlay {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: clamp(336px, 23cqw, 416px) minmax(0, 1fr) clamp(368px, 28cqw, 510px);
+  grid-template-columns: 368px minmax(340px, 1fr) 420px;
   grid-template-rows: minmax(0, 1fr);
   gap: 18px;
   align-items: center;
@@ -703,15 +705,14 @@ body.phase-roster .roster-scene-overlay {
 
 /* Left Column: 1-2-3-4-3-2-1 Pointy-Top Diamond Honeycomb Matrix */
 .roster-honeycomb-col {
-  --hex-w: clamp(82px, 5.2cqw, 100px);
-  --hex-h: calc(var(--hex-w) * 100 / 84);
+  --hex-w: 84px;
+  --hex-h: 100px;
   max-height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
   display: flex;
-  align-items: safe center;
+  align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 14px 12px 34px;
   background: radial-gradient(ellipse at center, rgba(11, 14, 18, 0.72) 0%, rgba(11, 14, 18, 0.38) 72%, rgba(11, 14, 18, 0) 100%);
   border: 1px solid rgba(150, 115, 72, 0.24);
   border-radius: 4px;
@@ -722,8 +723,7 @@ body.phase-roster .roster-scene-overlay {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4px;
-  flex-shrink: 0;
+  padding: 6px 4px 14px;
 }
 
 .hex-row {
@@ -751,16 +751,14 @@ body.phase-roster .roster-scene-overlay {
 .hex-roster-btn.is-hovered,
 .hex-roster-btn:focus-visible {
   z-index: 6;
+  transform: scale(1.06);
   filter: brightness(1.18) drop-shadow(0 0 10px var(--bronze-glow));
 }
 
 .hex-roster-btn.is-selected {
   z-index: 7;
+  transform: scale(1.04);
   filter: brightness(1.24) drop-shadow(0 0 14px rgba(242, 219, 176, 0.8));
-}
-
-.hex-roster-btn:not(.is-selected, .is-hovered, :focus-visible) .hex-portrait-clip img {
-  filter: saturate(.78) brightness(.86);
 }
 
 .hex-portrait-clip {
@@ -793,14 +791,12 @@ body.phase-roster .roster-scene-overlay {
 .hex-role-caption {
   position: absolute;
   left: 50%;
-  bottom: 24%;
+  bottom: 15px;
   z-index: 3;
   transform: translateX(-50%);
-  max-width: 100%;
-  padding: 1px 2px;
-  font-size: min(var(--type-hex), calc(var(--hex-w) * .21));
+  padding: 1px 6px;
+  font-size: 0.64rem;
   font-weight: 600;
-  line-height: var(--type-tight-leading);
   color: var(--ink-primary);
   background-color: rgba(10, 12, 16, 0.86);
   border-radius: 2px;
@@ -843,7 +839,7 @@ body.phase-roster .roster-scene-overlay {
   position: relative;
   z-index: 2;
   font-family: var(--font-display);
-  font-size: var(--type-fixed);
+  font-size: 0.52rem;
   letter-spacing: 0.08em;
   color: var(--ink-secondary);
   text-transform: uppercase;
@@ -857,7 +853,7 @@ body.phase-roster .roster-scene-overlay {
   transform: translate(-50%, -4px);
   padding: 3px 10px;
   font-family: var(--font-display);
-  font-size: var(--type-decoration);
+  font-size: 0.72rem;
   letter-spacing: 0.1em;
   color: var(--bronze-highlight);
   background-color: rgba(11, 14, 18, 0.92);
@@ -961,10 +957,11 @@ body.phase-roster .roster-scene-overlay {
 
 .hero-illust-img {
   position: absolute;
-  inset: 1%;
+  top: 6%;
+  left: 4%;
   z-index: 2;
-  width: 98%;
-  height: 98%;
+  width: 92%;
+  height: 92%;
   object-fit: contain;
   display: block;
   user-select: none;
@@ -993,7 +990,7 @@ body.phase-roster .roster-scene-overlay {
   transform: translate(-50%, -6px);
   padding: 3px 14px;
   font-family: var(--font-serif);
-  font-size: var(--type-action);
+  font-size: 0.78rem;
   letter-spacing: 0.14em;
   color: var(--bronze-highlight);
   background-color: rgba(10, 13, 18, 0.84);
@@ -1102,7 +1099,7 @@ body.phase-roster .roster-scene-overlay {
 .mystery-badge {
   padding: 5px 18px;
   font-family: var(--font-display);
-  font-size: var(--type-decoration);
+  font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   color: var(--bronze-highlight);
@@ -1113,10 +1110,10 @@ body.phase-roster .roster-scene-overlay {
 }
 
 .hero-identity-strip {
-  width: min(640px, 100%);
+  width: min(480px, 100%);
   flex-shrink: 0;
   text-align: center;
-  padding: 5px 16px 4px;
+  padding: 10px 20px 8px;
   border-top: 1px solid rgba(200, 166, 116, 0.24);
   background: linear-gradient(
     90deg,
@@ -1132,61 +1129,49 @@ body.phase-roster .roster-scene-overlay {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 8px;
-  min-height: calc(var(--type-role) * 1.25);
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .detail-name {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--type-role);
-  line-height: var(--type-tight-leading);
-  white-space: nowrap;
+  font-size: 1.65rem;
   color: var(--bronze-highlight);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
 }
 
 .detail-en {
   font-family: var(--font-display);
-  font-size: var(--type-decoration);
-  color: var(--ink-secondary);
-  overflow-wrap: anywhere;
+  font-size: 0.96rem;
+  color: var(--ink-muted);
 }
 
 .dmg-tag {
   padding: 2px 10px;
-  font-size: var(--type-fixed);
+  font-size: 0.76rem;
   border-radius: 3px;
   border: 1px solid var(--bronze-dark);
   background-color: rgba(23, 27, 32, 0.9);
   color: var(--bronze-pale);
-  white-space: nowrap;
 }
 
 .detail-lore {
-  margin: 2px auto 0;
-  max-width: 30em;
-  block-size: calc(2em * var(--type-reading-leading));
-  overflow: auto;
-  overscroll-behavior: contain;
-  font-size: var(--type-body);
+  margin: 8px 0 0;
+  font-size: 0.88rem;
   color: var(--ink-secondary);
-  line-height: var(--type-reading-leading);
+  line-height: 1.65;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
 }
 
 /* Right Column: 9-Sliced Bronze Dossier */
 .roster-dossier-col {
-  max-height: 100%;
+  max-height: calc(100cqh - 118px);
   overflow-y: auto;
-  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 8px 12px;
-  border-width: 24px;
-  border-image-width: 24px;
-  background: rgba(11, 14, 18, .7);
+  gap: 14px;
+  padding: 4px 8px;
 }
 
 .dossier-section {
@@ -1198,7 +1183,7 @@ body.phase-roster .roster-scene-overlay {
 .detail-section-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--type-section);
+  font-size: 0.92rem;
   color: var(--bronze-pale);
   padding-bottom: 4px;
   border-bottom: 1px solid rgba(150, 115, 72, 0.28);
@@ -1212,10 +1197,10 @@ body.phase-roster .roster-scene-overlay {
 
 .stat-bar-row {
   display: grid;
-  grid-template-columns: 2.2em minmax(0, 1fr) 2.4em;
+  grid-template-columns: 44px minmax(0, 1fr) 40px;
   align-items: center;
   gap: 8px;
-  font-size: var(--type-body);
+  font-size: 0.8rem;
 }
 
 .stat-bar-label {
@@ -1224,8 +1209,6 @@ body.phase-roster .roster-scene-overlay {
 }
 
 .stat-bar-val {
-  font-size: var(--type-value);
-  font-variant-numeric: tabular-nums;
   text-align: right;
   font-family: var(--font-mono);
   color: var(--bronze-pale);
@@ -1277,8 +1260,7 @@ body.phase-roster .roster-scene-overlay {
 }
 
 .skill-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -1286,17 +1268,14 @@ body.phase-roster .roster-scene-overlay {
   background-color: rgba(23, 27, 32, 0.82);
   border: 1px solid rgba(89, 67, 45, 0.34);
   border-radius: 3px;
-  font-size: var(--type-skill);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  font-size: 0.82rem;
 }
 
 .skill-cd {
   font-family: var(--font-mono);
-  font-size: var(--type-secondary);
+  font-size: 0.74rem;
   color: var(--bronze-pale);
-  text-align: right;
-  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .equip-slot-grid {
@@ -1332,13 +1311,13 @@ body.phase-roster .roster-scene-overlay {
 
 .equip-missing-mark {
   font-family: var(--font-serif);
-  font-size: var(--type-decoration);
+  font-size: 0.68rem;
   white-space: nowrap;
   color: var(--ink-muted);
 }
 
 .equip-name {
-  font-size: var(--type-secondary);
+  font-size: 0.75rem;
   color: var(--ink-primary);
   line-height: 1.3;
 }
@@ -1416,7 +1395,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
   justify-content: center;
   text-align: center;
   color: var(--ink-charter);
-  padding: 0;
+  padding: 6% 4%;
 }
 
 .charter-crest {
@@ -1427,38 +1406,32 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .charter-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--type-scene);
+  font-size: clamp(1.5rem, 3cqw, 2.05rem);
   font-weight: 900;
-  line-height: var(--type-tight-leading);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.16em;
   color: var(--ink-charter);
 }
 
 .charter-subtitle {
-  margin: 4px 0 12px;
+  margin: 6px 0 18px;
   font-family: var(--font-display);
-  font-size: var(--type-decoration);
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--ink-charter-soft);
   letter-spacing: 0.1em;
 }
 
 .charter-body {
-  min-height: 0;
-  margin: 0 0 14px;
+  margin: 0 0 22px;
   font-family: var(--font-serif);
-  font-size: var(--type-body);
-  line-height: var(--type-reading-leading);
-  overflow: auto;
-  overscroll-behavior: contain;
+  font-size: clamp(0.86rem, 1.3cqw, 0.96rem);
+  line-height: 1.85;
   color: #3b2a1c;
 }
 
 .charter-form {
-  --charter-name-size: clamp(1.12rem, calc(13px / var(--game-scale, 1)), 32px);
   width: 100%;
   max-width: 330px;
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -1468,7 +1441,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .charter-label {
   text-align: left;
   font-family: var(--font-serif);
-  font-size: var(--type-secondary);
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--ink-charter-soft);
 }
@@ -1490,9 +1463,8 @@ body:not(.phase-recruitment) .recruitment-overlay {
   background: transparent;
   color: var(--ink-charter);
   font-family: var(--font-serif);
-  font-size: var(--charter-name-size);
+  font-size: 1.12rem;
   font-weight: 700;
-  line-height: 1.15;
   padding: 6px 4px;
   outline: none;
   transition: opacity 220ms ease;
@@ -1501,19 +1473,18 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .ink-input::placeholder {
   color: rgba(87, 62, 42, 0.56);
   font-weight: 500;
-  font-size: min(1em, var(--type-secondary));
+  font-size: 0.92rem;
 }
 
 .ink-input:focus-visible {
-  outline: 2px solid var(--ink-charter-soft);
-  outline-offset: 1px;
+  outline: none;
   background-color: rgba(150, 115, 72, 0.12);
 }
 
 .quill-random-btn {
   padding: 5px 10px;
   font-family: var(--font-serif);
-  font-size: clamp(.78rem, calc(10px / var(--game-scale, 1)), 22px);
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--ink-charter);
   background-color: rgba(150, 115, 72, 0.22);
@@ -1537,30 +1508,13 @@ body:not(.phase-recruitment) .recruitment-overlay {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: flex-start;
-  padding: 0 4px 4px;
+  padding: 0 6px 3px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 180ms ease;
 }
-
-.signature-line {
-  position: relative;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.signature-anchor {
-  position: absolute;
-  width: 0;
-  height: 0;
-  bottom: .18em;
-  font-size: var(--charter-name-size);
-}
-
-.signature-anchor--start { left: 0; }
-.signature-anchor--end { right: 0; }
 
 .charter-form.is-signing .ink-input,
 .charter-form.is-signing .quill-random-btn {
@@ -1579,14 +1533,12 @@ body:not(.phase-recruitment) .recruitment-overlay {
 }
 
 .signature-ink-text {
-  display: block;
+  display: inline-block;
   font-family: var(--font-serif);
-  font-size: var(--charter-name-size);
+  font-size: 1.48rem;
   font-weight: 700;
   font-style: italic;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  letter-spacing: 0.08em;
   line-height: 1.15;
   color: #211209;
   text-shadow: 0 1px 0 rgba(89, 67, 45, 0.35), 0 0 1px rgba(33, 18, 9, 0.45);
@@ -1620,24 +1572,33 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .charter-error {
   margin: 0;
   min-height: 1.2em;
-  font-size: var(--type-secondary);
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink-crimson);
   text-align: left;
 }
 
-.charter-error:empty { display: none; }
-
 .charter-submit-wrap {
   margin-top: 8px;
   display: flex;
-  align-items: center;
   justify-content: center;
   transition: opacity 260ms ease;
 }
 
 .charter-submit-btn {
   width: 240px;
+}
+
+.charter-footer-note {
+  margin-top: 22px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+  color: var(--ink-charter-soft);
+  border-top: 1px solid rgba(89, 67, 45, 0.35);
+  padding-top: 10px;
 }
 
 .wax-seal-rig {
@@ -1752,14 +1713,14 @@ body.phase-lobby .lobby-hud {
 
 .hud-game-name {
   font-family: var(--font-display);
-  font-size: var(--type-decoration);
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--bronze-pale);
   letter-spacing: 0.06em;
 }
 
 .hud-adventurer {
-  font-size: var(--type-secondary);
+  font-size: 0.82rem;
   color: var(--ink-secondary);
 }
 
@@ -1776,34 +1737,59 @@ body.phase-lobby .lobby-hud {
 }
 
 .hud-btn {
+  --button-height: 40px;
   min-width: 112px;
-  --button-face-height: 40px;
-  --button-label-size: .82rem;
+  font-size: 0.82rem;
+  border-width: 14px 20px;
+  border-image-width: 14px 20px;
+  padding: 0 12px;
 }
 
 .lobby-guide-bar {
   position: absolute;
   left: 50%;
-  bottom: 8px;
+  bottom: 14px;
   z-index: 15;
   transform: translate(-50%, 16px);
-  padding: 4px 18px;
-  background: radial-gradient(ellipse at center, rgba(12, 15, 19, .82), transparent 76%);
-  white-space: nowrap;
-  font-size: var(--type-decoration);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 7px 18px;
+  background-color: rgba(12, 15, 19, 0.78);
+  border: 1px solid rgba(150, 115, 72, 0.35);
+  border-radius: 4px;
+  font-size: 0.8rem;
   color: var(--ink-secondary);
   opacity: 0;
   pointer-events: none;
+  backdrop-filter: blur(6px);
   transition: opacity 550ms var(--ease-cinematic) 120ms, transform 550ms var(--ease-cinematic) 120ms;
 }
 
 body.phase-lobby .lobby-guide-bar {
   opacity: 1;
   transform: translate(-50%, 0);
+  pointer-events: auto;
 }
 
-body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-backdrop:not([hidden])) .lobby-guide-bar {
-  opacity: 0;
+.guide-link {
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--bronze-pale);
+  cursor: pointer;
+  border-bottom: 1px solid rgba(200, 166, 116, 0.35);
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.guide-link:hover {
+  color: var(--bronze-highlight);
+  border-color: var(--bronze-highlight);
 }
 
 /* =========================================================
@@ -1825,10 +1811,9 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 }
 
 .modal-panel {
-  width: min(760px, 94cqw);
-  max-height: 93cqh;
+  width: min(560px, 94cqw);
+  max-height: 90cqh;
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 6px 12px;
   color: var(--ink-primary);
   animation: modalRise 240ms var(--ease-cinematic);
@@ -1852,26 +1837,26 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 .modal-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--type-section);
+  font-size: 1.24rem;
   color: var(--bronze-highlight);
 }
 
 .modal-sub {
   margin: 4px 0 0;
-  font-size: var(--type-secondary);
+  font-size: 0.84rem;
   color: var(--ink-secondary);
 }
 
 .modal-close {
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   background-color: var(--iron-charcoal);
   border: 1px solid var(--bronze-dark);
   border-radius: 4px;
   color: var(--bronze-pale);
-  font-size: var(--type-primary);
+  font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
@@ -1895,7 +1880,7 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 }
 
 .room-code-label {
-  font-size: var(--type-secondary);
+  font-size: 0.82rem;
   color: var(--ink-secondary);
 }
 
@@ -1908,12 +1893,12 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 }
 
 .code-char-slot {
-  width: 68px;
-  height: 68px;
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
-  font-size: var(--type-value);
+  font-size: 1.3rem;
   font-weight: 600;
   color: var(--bronze-highlight);
 }
@@ -1924,9 +1909,11 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 }
 
 .modal-mini-btn {
+  --button-height: 40px;
   min-width: 112px;
-  --button-face-height: 40px;
-  --button-label-size: .82rem;
+  font-size: 0.82rem;
+  border-width: 18px 20px;
+  border-image-width: 18px 20px;
 }
 
 .party-preview {
@@ -1944,7 +1931,7 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
   background-color: rgba(23, 27, 32, 0.82);
   border: 1px solid rgba(89, 67, 45, 0.45);
   border-radius: 4px;
-  font-size: var(--type-body);
+  font-size: 0.84rem;
   color: var(--ink-muted);
 }
 
@@ -1954,7 +1941,7 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 }
 
 .party-seat {
-  font-size: var(--type-secondary);
+  font-size: 0.74rem;
   color: var(--bronze-pale);
 }
 
@@ -1967,11 +1954,11 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 
 .join-code-input {
   width: 100%;
-  max-width: 490px;
+  max-width: 340px;
   padding: 10px 14px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: var(--type-input);
+  font-size: 1.05rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--bronze-highlight);
@@ -1980,16 +1967,11 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
   border-radius: 4px;
 }
 
-.join-code-input::placeholder {
-  font-size: var(--type-secondary);
-  letter-spacing: normal;
-}
-
 .modal-status-msg {
   margin: 10px 0 0;
   min-height: 1.3em;
   text-align: center;
-  font-size: var(--type-secondary);
+  font-size: 0.86rem;
   color: var(--bronze-pale);
 }
 
@@ -2002,9 +1984,10 @@ body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-b
 }
 
 .modal-action-btn {
+  --button-height: 48px;
   min-width: 196px;
-  --button-face-height: 48px;
-  --button-label-size: .9rem;
+  padding: 0 16px;
+  font-size: 0.9rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -505,28 +505,26 @@
       const imgAspect = modelWidth / modelHeight;
       const viewAspect = W / (H || 1);
       // Fit height to 92% of stage in idle, allowing generous headroom & pedestal breathing room
-      const portraitFill = 0.97;
-      const portraitCenterY = 0.515;
-      let drawH = portraitFill;
+      let drawH = 0.92;
       let drawW = drawH * (imgAspect / viewAspect);
-      if (drawW > portraitFill) {
-        drawW = portraitFill;
+      if (drawW > 0.92) {
+        drawW = 0.92;
         drawH = drawW * (viewAspect / imgAspect);
       }
 
       let anchorX = 0.5;
-      let anchorY = lerp(0.5, portraitCenterY, clamp(1 - (cam.zoom - 1) * 0.6, 0, 1));
+      let anchorY = lerp(0.5, 0.52, clamp(1 - (cam.zoom - 1) * 0.6, 0, 1));
 
       if (scene && entranceNorm > 0.78) {
         const portrait = this.getPortraitRect();
         const stage = this.hostEl.getBoundingClientRect();
         if (portrait.width && portrait.height && stage.width && stage.height) {
           const landing = entrances.ease(0.78, 0.995, entranceNorm);
-          const scale = portraitFill * Math.min(portrait.width / imgAspect, portrait.height);
+          const scale = Math.min(0.92 * portrait.width / imgAspect, 0.92 * portrait.height);
           drawW = lerp(drawW, scale * imgAspect / stage.width, landing);
           drawH = lerp(drawH, scale / stage.height, landing);
           anchorX = lerp(anchorX, (portrait.left - stage.left + portrait.width * 0.5) / stage.width, landing);
-          anchorY = lerp(anchorY, (portrait.top - stage.top + portrait.height * portraitCenterY) / stage.height, landing);
+          anchorY = lerp(anchorY, (portrait.top - stage.top + portrait.height * 0.52) / stage.height, landing);
         }
       }
       const cos = Math.cos(cam.rot);

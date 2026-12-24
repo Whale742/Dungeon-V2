@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dungeon Abyss 2.0 — 深淵公會大廳展示</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Sans+TC:wght@400;600&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=23" />
+  <link rel="stylesheet" href="./desktop-buttons.css?v=1" />
+  <link rel="stylesheet" href="./game-viewport.css?v=3" />
+</head>
+<body class="game-shell mobile-shell">
+  <div class="game-viewport">
+    <iframe class="showcase-game-frame" id="showcaseGameFrame" title="深淵公會大廳展示"></iframe>
+  </div>
+
+  <section class="rotate-prompt" aria-labelledby="rotateHeading">
+    <div class="abyss-ui-panel rotate-panel">
+      <img class="rotate-seal" src="../assets/lobby/wax-seal.png" alt="" />
+      <p class="rotate-brand">Dungeon Abyss II</p>
+      <svg class="rotate-icon" viewBox="0 0 86 76" fill="none" aria-hidden="true">
+        <rect x="17" y="18" width="28" height="47" rx="5" stroke="currentColor" stroke-opacity=".56" stroke-width="2" stroke-dasharray="4 4" />
+        <rect x="34" y="37" width="47" height="28" rx="5" stroke="currentColor" stroke-width="2" />
+        <path d="M38 11a23 23 0 0 1 28 16m-9-4 9 4 4-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <h1 id="rotateHeading" tabindex="-1">請將裝置旋轉至橫向</h1>
+      <p class="rotate-description">轉為橫向後，即可進入公會大廳。</p>
+      <button type="button" class="abyss-ui-btn abyss-ui-btn--primary rotate-start" id="btnStartFullscreen" hidden>
+        <span>全螢幕開始</span>
+      </button>
+    </div>
+  </section>
+
+  <button type="button" class="fullscreen-entry" id="btnFullscreenEntry" aria-label="點擊畫面進入全螢幕" hidden></button>
+  <p class="fullscreen-status" id="fullscreenStatus" role="status"></p>
+  <script src="./mobile-viewport.js?v=2"></script>
+</body>
+</html>

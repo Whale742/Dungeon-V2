@@ -5,6 +5,7 @@
   overflow: clip;
   overscroll-behavior: none;
   background: var(--iron-abyss);
+  -webkit-text-size-adjust: 100%;
 }
 
 .game-viewport,
@@ -18,6 +19,9 @@
   overflow: clip;
 }
 
+.showcase-embedded .game-shell { height: 100%; }
+.showcase-embedded .game-viewport { inset: 0; }
+
 .game-viewport > .viewport-stage {
   position: absolute;
   top: calc(50% + var(--keyboard-shift, 0px));
@@ -28,6 +32,30 @@
   container-type: size;
 }
 
+.showcase-game-frame {
+  position: absolute;
+  top: calc(50% + var(--keyboard-shift, 0px));
+  left: 50%;
+  border: 0;
+  transform: translate(-50%, -50%) scale(var(--frame-scale, 1));
+}
+
+.fullscreen-entry {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fullscreen-entry:focus-visible {
+  outline-offset: -4px;
+}
+
 .rotate-prompt,
 #btnStartFullscreen[hidden],
 #btnToggleFullscreen[hidden] {
@@ -36,8 +64,6 @@
 
 .rotate-prompt {
   overflow: auto;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
   padding: 20px;
   align-items: safe center;
   justify-items: center;
@@ -81,6 +107,8 @@
   color: var(--bronze-highlight);
 }
 
+#rotateHeading:focus { outline: none; }
+
 .rotate-icon {
   width: 74px;
   margin-top: 4px;
@@ -109,44 +137,7 @@
   pointer-events: none;
 }
 
-.fullscreen-entry {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.fullscreen-entry:focus-visible {
-  outline-offset: -4px;
-}
-
-@media (any-pointer: coarse) and (orientation: portrait) {
-  .game-viewport { visibility: hidden; }
-  .rotate-prompt { display: grid; }
-}
-
-@media (any-pointer: coarse) {
-  .viewport-stage {
-    --touch-target: calc(42px / var(--game-scale, 1));
-    --button-hit-height: var(--touch-target);
-    --button-label-floor: min(26px, calc(11px / var(--game-scale, 1)));
-  }
-
-  .viewport-stage :is(.abyss-ui-btn, .modal-close, .join-code-input) {
-    min-width: var(--touch-target);
-    touch-action: manipulation;
-  }
-
-  .viewport-stage :is(.modal-close, .join-code-input) {
-    min-height: var(--touch-target);
-  }
-}
-
-@media (any-pointer: coarse) and (max-height: 340px) {
-  .charter-crest { display: none; }
+@media (orientation: portrait) {
+  .mobile-shell .game-viewport { visibility: hidden; }
+  .mobile-shell .rotate-prompt { display: grid; }
 }
