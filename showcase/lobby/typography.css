@@ -1,0 +1,36 @@
+/* All sizes are logical pixels. The stage transform applies viewport scale once. */
+.viewport-stage {
+  --type-deficit: calc(1 - min(1, var(--game-scale, 1)));
+  --type-info-scale: min(1.15, calc(1 + var(--type-deficit) * .18));
+  --type-action-scale: min(1.23, calc(1 + var(--type-deficit) * .32));
+
+  /* Titles and badges keep their proportions against the artwork. */
+  --type-scene: 38px;
+  --type-role: 40px;
+  --type-decoration: 18px;
+  --type-hex: 18px;
+  --type-fixed: 16px;
+
+  --type-body-base: 25px;
+  --type-skill-base: 26px;
+  --type-section-base: 27px;
+  --type-value-base: 30px;
+  --type-secondary-base: 21px;
+  --type-action-base: 24px;
+  --type-primary-base: 29px;
+  --type-input-base: 32px;
+
+  --type-body: calc(var(--type-body-base) * var(--type-info-scale));
+  --type-skill: calc(var(--type-skill-base) * var(--type-info-scale));
+  --type-section: calc(var(--type-section-base) * var(--type-info-scale));
+  --type-value: calc(var(--type-value-base) * var(--type-info-scale));
+  --type-secondary: calc(var(--type-secondary-base) * var(--type-info-scale));
+  --type-action: calc(var(--type-action-base) * var(--type-action-scale));
+  --type-primary: calc(var(--type-primary-base) * var(--type-action-scale));
+  --type-input: calc(var(--type-input-base) * var(--type-action-scale));
+
+  --type-tight-leading: 1.15;
+  --type-reading-leading: 1.42;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}

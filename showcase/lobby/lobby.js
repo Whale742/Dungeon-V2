@@ -374,6 +374,7 @@
     quillPenRig: $('quillPenRig'),
     waxSealRig: $('waxSealRig'),
     hudPlayerName: $('hudPlayerName'),
+    lobbyHud: $('lobbyHud'),
     btnReplayIntro: $('btnReplayIntro'),
     btnToggleAudio: $('btnToggleAudio'),
     btnBackToLobby: $('btnBackToLobby'),
@@ -418,6 +419,16 @@
   // =========================================================
   let recruitmentTimers = [];
   let quillFrameId = 0;
+  let modalReturnFocus;
+
+  function syncScreenInput(focusTarget) {
+    const lobbyActive = state.phase === 'lobby' && el.modalCreate.hidden && el.modalJoin.hidden;
+    el.lobbyAspectBox.inert = !lobbyActive;
+    el.lobbyHud.inert = !lobbyActive;
+    el.rosterScene.inert = state.phase !== 'roster';
+    el.recruitmentOverlay.inert = state.phase !== 'recruitment';
+    if (!viewportStage.inert) focusTarget?.focus({ preventScroll: true });
+  }
 
   function clearRecruitmentTimers() {
     recruitmentTimers.forEach((id) => clearTimeout(id));
@@ -587,6 +598,7 @@
               document.body.classList.remove('phase-recruitment');
               document.body.classList.add('phase-lobby');
               el.recruitmentOverlay.hidden = true;
+              syncScreenInput($('hotspotCreate'));
             }, 2280)
           );
         }, stampDelay)
@@ -598,6 +610,7 @@
     if (state.phase !== 'lobby') return;
     closeAllModals();
     state.phase = 'transitioning';
+    syncScreenInput();
     el.lobbyAspectBox.style.transform = '';
     playArchivedAudio(sfxSwooshTransition);
 
@@ -610,6 +623,7 @@
       state.cameraPanVx = 0;
       state.phase = 'roster';
       document.body.classList.add('phase-roster');
+      syncScreenInput(el.btnBackToLobby);
       if (state.live2dEnabled && ROLES[state.selectedRoleIdx]) {
         showAnimatedRole(ROLES[state.selectedRoleIdx], false);
       }
@@ -623,6 +637,7 @@
     el.live2dStageLayer.hidden = true;
     el.detailIllustration.classList.remove('is-hidden-for-live2d');
     state.phase = 'transitioning';
+    syncScreenInput();
     playArchivedAudio(sfxSwooshBack);
 
     document.body.classList.remove('phase-roster', 'camera-roster');
@@ -633,6 +648,7 @@
       state.cameraPanVx = 0;
       state.phase = 'lobby';
       document.body.classList.add('phase-lobby');
+      syncScreenInput($('hotspotRoster'));
     }, 860);
   }
 
@@ -647,6 +663,7 @@
     el.recruitmentOverlay.hidden = false;
     document.body.classList.remove('phase-lobby', 'phase-roster', 'camera-lobby', 'camera-roster');
     document.body.classList.add('phase-recruitment');
+    syncScreenInput();
 
     el.parchmentCarrier.dataset.stage = 'idle';
     el.charterForm.classList.remove('is-signing');
@@ -731,26 +748,31 @@
   }
 
   function closeAllModals() {
+    if (el.modalCreate.hidden && el.modalJoin.hidden) return;
     el.modalCreate.hidden = true;
     el.modalJoin.hidden = true;
+    syncScreenInput(modalReturnFocus);
+    modalReturnFocus = null;
   }
 
-  function openLobbyAction(action) {
+  function openLobbyAction(action, trigger) {
     if (action === 'roster') {
       panRightToRoster();
       return;
     }
     closeAllModals();
+    modalReturnFocus = trigger;
     playArchivedAudio(sfxPaperOpen);
     if (action === 'create') {
       renderGeneratedRoomCode();
       el.createHostName.textContent = state.adventurerName || '無名旅人';
       el.modalCreate.hidden = false;
+      syncScreenInput(el.modalCreate.querySelector('.modal-close'));
     } else if (action === 'join') {
       renderJoinSlots('');
       el.joinRoomMsg.textContent = '';
       el.modalJoin.hidden = false;
-      if (!touchInput.matches) setTimeout(() => el.joinCodeInput.focus(), 60);
+      syncScreenInput(touchInput.matches ? el.modalJoin.querySelector('.modal-close') : el.joinCodeInput);
     }
   }
 
@@ -776,25 +798,7 @@
     btn.addEventListener('click', () => {
       if (state.phase !== 'lobby') return;
       btn.classList.remove('is-hovered', 'is-pressed');
-      openLobbyAction(btn.dataset.action);
-    });
-  });
-
-  // Bottom guide links also highlight the matching cutout silhouette on hover
-  document.querySelectorAll('[data-trigger]').forEach((link) => {
-    const action = link.dataset.trigger;
-    const matchBtn = document.querySelector(`.scene-object-btn[data-action="${action}"]`);
-    link.addEventListener('pointerenter', () => {
-      if (state.phase === 'lobby' && matchBtn) {
-        matchBtn.classList.add('is-hovered');
-        playHoverChime();
-      }
-    });
-    link.addEventListener('pointerleave', () => {
-      if (matchBtn) matchBtn.classList.remove('is-hovered');
-    });
-    link.addEventListener('click', () => {
-      if (state.phase === 'lobby') openLobbyAction(action);
+      openLobbyAction(btn.dataset.action, btn);
     });
   });
 
@@ -816,11 +820,20 @@
 
   window.addEventListener('keydown', (e) => {
     if (viewportStage.inert) return;
+    const modal = [el.modalCreate, el.modalJoin].find((dialog) => !dialog.hidden);
+    if (modal && e.key === 'Tab') {
+      const controls = modal.querySelectorAll('button:not(:disabled), input:not(:disabled)');
+      const edge = e.shiftKey ? controls[0] : controls[controls.length - 1];
+      if (e.target === edge || !modal.contains(e.target)) {
+        e.preventDefault();
+        (e.shiftKey ? controls[controls.length - 1] : controls[0]).focus();
+      }
+    }
     if (e.key === 'Escape') {
-      if (live2dStage?.playMode === 'entrance') {
-        live2dStage.finishEntranceNow();
-      } else if (!el.modalCreate.hidden || !el.modalJoin.hidden) {
+      if (modal) {
         closeAllModals();
+      } else if (live2dStage?.playMode === 'entrance') {
+        live2dStage.finishEntranceNow();
       } else if (state.phase === 'roster') {
         panLeftToLobby();
       }
@@ -913,13 +926,14 @@
             <span class="hex-coming-tooltip" role="tooltip">Coming Soon</span>
           `;
         } else {
+          btn.title = item.zhName;
           btn.setAttribute('aria-label', `${item.zhName} (${item.enName})`);
           btn.innerHTML = `
             <span class="hex-portrait-clip">
               <img src="${item.portrait}" alt="${item.zhName}" loading="lazy" />
+              <span class="hex-role-caption">${item.zhName}</span>
             </span>
             <img class="hex-frame-overlay" src="../assets/gui/hex-class-frame-pointy.png" alt="" aria-hidden="true" />
-            <span class="hex-role-caption">${item.zhName}</span>
           `;
         }
 
@@ -943,6 +957,37 @@
       el.honeycombGrid.appendChild(row);
     });
   }
+
+  el.honeycombGrid.addEventListener('keydown', (event) => {
+    const button = event.target.closest('.hex-roster-btn');
+    if (!button) return;
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const neighbor = event.key === 'ArrowLeft' ? button.previousElementSibling : button.nextElementSibling;
+      neighbor?.focus();
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      const row = button.parentElement;
+      const neighborRow = event.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling;
+      if (!neighborRow) return;
+      const center = (item) => {
+        const rect = item.getBoundingClientRect();
+        return rect.left + rect.width / 2;
+      };
+      const x = center(button);
+      let distance = Infinity;
+      let nearest;
+      for (const neighbor of neighborRow.children) {
+        const nextDistance = Math.abs(center(neighbor) - x);
+        if (nextDistance < distance) {
+          distance = nextDistance;
+          nearest = neighbor;
+        }
+      }
+      nearest?.focus();
+    }
+  });
 
   let illustLoadToken = 0;
 
@@ -1126,6 +1171,7 @@
       btn.classList.toggle('is-selected', sel);
       btn.setAttribute('aria-selected', String(sel));
     });
+    el.detailLore.scrollTop = 0;
 
     if (isUnselected || isMystery) {
       setEntranceLayout(false);
@@ -1210,14 +1256,17 @@
       .join('');
 
     el.detailSkillList.innerHTML = role.skills
-      .map(
-        (sk) => `
+      .map((sk) => {
+        const passive = sk.name.endsWith('（被動）');
+        const name = passive ? sk.name.slice(0, -4) : sk.name;
+        const tag = passive ? '被動' : sk.cd > 0 ? `CD ${sk.cd}` : '無冷卻';
+        return `
           <li class="skill-item">
-            <span>${sk.name}</span>
-            <span class="skill-cd">${sk.cd > 0 ? `CD ${sk.cd}` : '無冷卻'}</span>
+            <span>${name}</span>
+            <span class="skill-cd">${tag}</span>
           </li>
-        `
-      )
+        `;
+      })
       .join('');
 
     el.detailEquipGrid.innerHTML = role.equips
@@ -1303,6 +1352,7 @@
   initLive2DStage();
   initHoneycombRoster();
   renderRosterDetail(null, false);
+  syncScreenInput();
   startParticles();
   if (!touchInput.matches) setTimeout(() => el.nameInput.focus(), 250);
 })();

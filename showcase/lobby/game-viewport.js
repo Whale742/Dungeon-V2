@@ -21,6 +21,8 @@
   let previousFocus;
   let keyboardShift = 0;
   let keyboardFrame;
+  let fittedWidth;
+  let fittedHeight;
 
   function positionForKeyboard() {
     keyboardFrame = undefined;
@@ -45,7 +47,9 @@
 
   function fitStage() {
     const { width, height } = viewport.getBoundingClientRect();
-    if (!width || !height) return;
+    if (!width || !height || (width === fittedWidth && height === fittedHeight)) return;
+    fittedWidth = width;
+    fittedHeight = height;
 
     const scale = Math.min(height / LOGICAL_HEIGHT, width / MIN_LOGICAL_WIDTH);
     const logicalWidth = Math.max(MIN_LOGICAL_WIDTH, width / scale);
@@ -53,6 +57,7 @@
     stage.style.setProperty('--game-height', `${LOGICAL_HEIGHT}px`);
     stage.style.setProperty('--game-scale', scale);
     viewport.dispatchEvent(new Event('gameviewportresize'));
+    if (visualViewport) queueKeyboardPosition();
   }
 
   function syncOrientation() {

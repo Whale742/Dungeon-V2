@@ -93,7 +93,7 @@ body {
   min-width: 240px;
   height: 60px;
   padding: 0 16px;
-  font-size: 1.02rem;
+  font-size: var(--type-primary, 1.02rem);
   border-width: 20px 24px;
   border-image-source: url("../assets/gui/btn-primary.png");
   border-image-slice: 82 164 82 164 fill;
@@ -105,7 +105,7 @@ body {
   min-width: 124px;
   height: 44px;
   padding: 0 16px;
-  font-size: 0.88rem;
+  font-size: var(--type-action, .88rem);
   border-width: 20px 24px;
   border-image-source: url("../assets/gui/btn-secondary.png");
   border-image-slice: 52 56 52 56 fill;
@@ -223,6 +223,7 @@ body.camera-roster .camera-rig {
 
 /* Aspect-locked 16:9 wrapper that centers symmetrically and keeps cutout PNG overlays pixel-exact */
 .scene-aspect-box {
+  --vertical-bleed: max(0px, calc((100cqw * 9 / 16 - 100cqh) / 2));
   position: relative;
   width: max(100%, calc(100cqh * 16 / 9));
   height: max(100cqh, calc(100cqw * 9 / 16));
@@ -525,7 +526,7 @@ body.phase-lobby .object-hit-mask {
 }
 
 .obj-create .object-caption {
-  bottom: 14px;
+  bottom: calc(28px + var(--vertical-bleed));
 }
 
 .obj-join .object-caption {
@@ -538,9 +539,9 @@ body.phase-lobby .object-hit-mask {
 
 .caption-title {
   font-family: var(--font-serif);
-  font-size: clamp(1rem, 1.3cqw, 1.24rem);
+  font-size: var(--type-action);
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   color: var(--bronze-pale);
   white-space: nowrap;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98), 0 0 18px rgba(0, 0, 0, 0.9);
@@ -548,7 +549,7 @@ body.phase-lobby .object-hit-mask {
 }
 
 .caption-sub {
-  font-size: clamp(0.72rem, 0.84cqw, 0.82rem);
+  font-size: var(--type-decoration);
   letter-spacing: 0.12em;
   color: var(--ink-secondary);
   white-space: nowrap;
@@ -589,12 +590,12 @@ body.phase-lobby .object-hit-mask {
   z-index: 12;
   width: 100%;
   height: 100%;
-  max-width: 1520px;
+  max-width: 1800px;
   margin: 0 auto;
-  padding: 20px 28px 24px;
+  padding: 12px 24px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
   opacity: 0;
   transform: translateX(48px);
   pointer-events: none;
@@ -630,7 +631,7 @@ body.phase-roster .roster-scene-overlay {
 .roster-back-btn {
   min-width: 146px;
   height: 44px;
-  font-size: 0.88rem;
+  font-size: var(--type-action);
 }
 
 .roster-heading-block {
@@ -640,18 +641,12 @@ body.phase-roster .roster-scene-overlay {
 .roster-scene-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(1.18rem, 1.7cqw, 1.48rem);
+  font-size: var(--type-scene);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  line-height: var(--type-tight-leading);
+  letter-spacing: 0.08em;
   color: var(--bronze-highlight);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
-}
-
-.roster-scene-sub {
-  margin: 2px 0 0;
-  font-size: 0.82rem;
-  color: var(--ink-secondary);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
 .roster-topbar-right {
@@ -665,7 +660,7 @@ body.phase-roster .roster-scene-overlay {
 .roster-replay-btn {
   min-width: 120px;
   height: 40px;
-  font-size: 0.82rem;
+  font-size: var(--type-action);
   border-width: 14px 20px;
   border-image-width: 14px 20px;
   padding: 0 12px;
@@ -683,7 +678,7 @@ body.phase-roster .roster-scene-overlay {
 .roster-counter {
   padding: 5px 14px;
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: var(--type-secondary);
   color: var(--bronze-pale);
   background-color: rgba(13, 17, 22, 0.78);
   border: 1px solid rgba(150, 115, 72, 0.45);
@@ -694,7 +689,7 @@ body.phase-roster .roster-scene-overlay {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 368px minmax(340px, 1fr) 420px;
+  grid-template-columns: clamp(336px, 23cqw, 416px) minmax(0, 1fr) clamp(368px, 28cqw, 510px);
   grid-template-rows: minmax(0, 1fr);
   gap: 18px;
   align-items: center;
@@ -702,14 +697,15 @@ body.phase-roster .roster-scene-overlay {
 
 /* Left Column: 1-2-3-4-3-2-1 Pointy-Top Diamond Honeycomb Matrix */
 .roster-honeycomb-col {
-  --hex-w: 84px;
-  --hex-h: 100px;
+  --hex-w: clamp(82px, 5.2cqw, 100px);
+  --hex-h: calc(var(--hex-w) * 100 / 84);
   max-height: 100%;
-  overflow: visible;
+  overflow: auto;
+  overscroll-behavior: contain;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
-  padding: 14px 12px 34px;
+  padding: 8px;
   background: radial-gradient(ellipse at center, rgba(11, 14, 18, 0.72) 0%, rgba(11, 14, 18, 0.38) 72%, rgba(11, 14, 18, 0) 100%);
   border: 1px solid rgba(150, 115, 72, 0.24);
   border-radius: 4px;
@@ -720,7 +716,8 @@ body.phase-roster .roster-scene-overlay {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6px 4px 14px;
+  padding: 4px;
+  flex-shrink: 0;
 }
 
 .hex-row {
@@ -748,14 +745,16 @@ body.phase-roster .roster-scene-overlay {
 .hex-roster-btn.is-hovered,
 .hex-roster-btn:focus-visible {
   z-index: 6;
-  transform: scale(1.06);
   filter: brightness(1.18) drop-shadow(0 0 10px var(--bronze-glow));
 }
 
 .hex-roster-btn.is-selected {
   z-index: 7;
-  transform: scale(1.04);
   filter: brightness(1.24) drop-shadow(0 0 14px rgba(242, 219, 176, 0.8));
+}
+
+.hex-roster-btn:not(.is-selected, .is-hovered, :focus-visible) .hex-portrait-clip img {
+  filter: saturate(.78) brightness(.86);
 }
 
 .hex-portrait-clip {
@@ -788,12 +787,14 @@ body.phase-roster .roster-scene-overlay {
 .hex-role-caption {
   position: absolute;
   left: 50%;
-  bottom: 15px;
+  bottom: 24%;
   z-index: 3;
   transform: translateX(-50%);
-  padding: 1px 6px;
-  font-size: 0.64rem;
+  max-width: 100%;
+  padding: 1px 2px;
+  font-size: min(var(--type-hex), calc(var(--hex-w) * .21));
   font-weight: 600;
+  line-height: var(--type-tight-leading);
   color: var(--ink-primary);
   background-color: rgba(10, 12, 16, 0.86);
   border-radius: 2px;
@@ -836,7 +837,7 @@ body.phase-roster .roster-scene-overlay {
   position: relative;
   z-index: 2;
   font-family: var(--font-display);
-  font-size: 0.52rem;
+  font-size: var(--type-fixed);
   letter-spacing: 0.08em;
   color: var(--ink-secondary);
   text-transform: uppercase;
@@ -850,7 +851,7 @@ body.phase-roster .roster-scene-overlay {
   transform: translate(-50%, -4px);
   padding: 3px 10px;
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: var(--type-decoration);
   letter-spacing: 0.1em;
   color: var(--bronze-highlight);
   background-color: rgba(11, 14, 18, 0.92);
@@ -954,11 +955,10 @@ body.phase-roster .roster-scene-overlay {
 
 .hero-illust-img {
   position: absolute;
-  top: 6%;
-  left: 4%;
+  inset: 1%;
   z-index: 2;
-  width: 92%;
-  height: 92%;
+  width: 98%;
+  height: 98%;
   object-fit: contain;
   display: block;
   user-select: none;
@@ -987,7 +987,7 @@ body.phase-roster .roster-scene-overlay {
   transform: translate(-50%, -6px);
   padding: 3px 14px;
   font-family: var(--font-serif);
-  font-size: 0.78rem;
+  font-size: var(--type-action);
   letter-spacing: 0.14em;
   color: var(--bronze-highlight);
   background-color: rgba(10, 13, 18, 0.84);
@@ -1096,7 +1096,7 @@ body.phase-roster .roster-scene-overlay {
 .mystery-badge {
   padding: 5px 18px;
   font-family: var(--font-display);
-  font-size: 0.84rem;
+  font-size: var(--type-decoration);
   font-weight: 600;
   letter-spacing: 0.18em;
   color: var(--bronze-highlight);
@@ -1107,10 +1107,10 @@ body.phase-roster .roster-scene-overlay {
 }
 
 .hero-identity-strip {
-  width: min(480px, 100%);
+  width: min(640px, 100%);
   flex-shrink: 0;
   text-align: center;
-  padding: 10px 20px 8px;
+  padding: 5px 16px 4px;
   border-top: 1px solid rgba(200, 166, 116, 0.24);
   background: linear-gradient(
     90deg,
@@ -1126,49 +1126,61 @@ body.phase-roster .roster-scene-overlay {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  min-height: calc(var(--type-role) * 1.25);
 }
 
 .detail-name {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.65rem;
+  font-size: var(--type-role);
+  line-height: var(--type-tight-leading);
+  white-space: nowrap;
   color: var(--bronze-highlight);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
 }
 
 .detail-en {
   font-family: var(--font-display);
-  font-size: 0.96rem;
-  color: var(--ink-muted);
+  font-size: var(--type-decoration);
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
 }
 
 .dmg-tag {
   padding: 2px 10px;
-  font-size: 0.76rem;
+  font-size: var(--type-fixed);
   border-radius: 3px;
   border: 1px solid var(--bronze-dark);
   background-color: rgba(23, 27, 32, 0.9);
   color: var(--bronze-pale);
+  white-space: nowrap;
 }
 
 .detail-lore {
-  margin: 8px 0 0;
-  font-size: 0.88rem;
+  margin: 2px auto 0;
+  max-width: 30em;
+  block-size: calc(2em * var(--type-reading-leading));
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: var(--type-body);
   color: var(--ink-secondary);
-  line-height: 1.65;
+  line-height: var(--type-reading-leading);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
 }
 
 /* Right Column: 9-Sliced Bronze Dossier */
 .roster-dossier-col {
-  max-height: calc(100cqh - 118px);
+  max-height: 100%;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 4px 8px;
+  gap: 16px;
+  padding: 8px 12px;
+  border-width: 24px;
+  border-image-width: 24px;
+  background: rgba(11, 14, 18, .7);
 }
 
 .dossier-section {
@@ -1180,7 +1192,7 @@ body.phase-roster .roster-scene-overlay {
 .detail-section-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 0.92rem;
+  font-size: var(--type-section);
   color: var(--bronze-pale);
   padding-bottom: 4px;
   border-bottom: 1px solid rgba(150, 115, 72, 0.28);
@@ -1194,10 +1206,10 @@ body.phase-roster .roster-scene-overlay {
 
 .stat-bar-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 40px;
+  grid-template-columns: 2.2em minmax(0, 1fr) 2.4em;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
+  font-size: var(--type-body);
 }
 
 .stat-bar-label {
@@ -1206,6 +1218,8 @@ body.phase-roster .roster-scene-overlay {
 }
 
 .stat-bar-val {
+  font-size: var(--type-value);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   font-family: var(--font-mono);
   color: var(--bronze-pale);
@@ -1257,7 +1271,8 @@ body.phase-roster .roster-scene-overlay {
 }
 
 .skill-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -1265,14 +1280,17 @@ body.phase-roster .roster-scene-overlay {
   background-color: rgba(23, 27, 32, 0.82);
   border: 1px solid rgba(89, 67, 45, 0.34);
   border-radius: 3px;
-  font-size: 0.82rem;
+  font-size: var(--type-skill);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .skill-cd {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--type-secondary);
   color: var(--bronze-pale);
-  flex-shrink: 0;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .equip-slot-grid {
@@ -1308,13 +1326,13 @@ body.phase-roster .roster-scene-overlay {
 
 .equip-missing-mark {
   font-family: var(--font-serif);
-  font-size: 0.68rem;
+  font-size: var(--type-decoration);
   white-space: nowrap;
   color: var(--ink-muted);
 }
 
 .equip-name {
-  font-size: 0.75rem;
+  font-size: var(--type-secondary);
   color: var(--ink-primary);
   line-height: 1.3;
 }
@@ -1344,7 +1362,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
 
 .parchment-carrier {
   position: relative;
-  width: min(500px, 90cqw, calc(90cqh * 718 / 1008));
+  width: min(570px, 90cqw, calc(92cqh * 718 / 1008));
   aspect-ratio: 718 / 1008;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -1384,15 +1402,15 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .parchment-content {
   position: relative;
   z-index: 2;
-  width: 78%;
-  height: 82%;
+  width: 82%;
+  height: 84%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   color: var(--ink-charter);
-  padding: 6% 4%;
+  padding: 0;
 }
 
 .charter-crest {
@@ -1403,32 +1421,36 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .charter-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 3cqw, 2.05rem);
+  font-size: var(--type-scene);
   font-weight: 900;
-  letter-spacing: 0.16em;
+  line-height: var(--type-tight-leading);
+  letter-spacing: 0.1em;
   color: var(--ink-charter);
 }
 
 .charter-subtitle {
-  margin: 6px 0 18px;
+  margin: 4px 0 12px;
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: var(--type-decoration);
   font-weight: 600;
   color: var(--ink-charter-soft);
   letter-spacing: 0.1em;
 }
 
 .charter-body {
-  margin: 0 0 22px;
+  min-height: 0;
+  margin: 0 0 14px;
   font-family: var(--font-serif);
-  font-size: clamp(0.86rem, 1.3cqw, 0.96rem);
-  line-height: 1.85;
+  font-size: var(--type-body);
+  line-height: var(--type-reading-leading);
+  overflow: auto;
+  overscroll-behavior: contain;
   color: #3b2a1c;
 }
 
 .charter-form {
   width: 100%;
-  max-width: 330px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -1438,7 +1460,7 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .charter-label {
   text-align: left;
   font-family: var(--font-serif);
-  font-size: 0.86rem;
+  font-size: var(--type-secondary);
   font-weight: 700;
   color: var(--ink-charter-soft);
 }
@@ -1460,8 +1482,9 @@ body:not(.phase-recruitment) .recruitment-overlay {
   background: transparent;
   color: var(--ink-charter);
   font-family: var(--font-serif);
-  font-size: 1.12rem;
+  font-size: var(--type-input);
   font-weight: 700;
+  line-height: 1.15;
   padding: 6px 4px;
   outline: none;
   transition: opacity 220ms ease;
@@ -1470,18 +1493,19 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .ink-input::placeholder {
   color: rgba(87, 62, 42, 0.56);
   font-weight: 500;
-  font-size: 0.92rem;
+  font-size: var(--type-secondary);
 }
 
 .ink-input:focus-visible {
-  outline: none;
+  outline: 2px solid var(--ink-charter-soft);
+  outline-offset: 1px;
   background-color: rgba(150, 115, 72, 0.12);
 }
 
 .quill-random-btn {
   padding: 5px 10px;
   font-family: var(--font-serif);
-  font-size: 0.78rem;
+  font-size: var(--type-secondary);
   font-weight: 600;
   color: var(--ink-charter);
   background-color: rgba(150, 115, 72, 0.22);
@@ -1505,9 +1529,9 @@ body:not(.phase-recruitment) .recruitment-overlay {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: flex-start;
-  padding: 0 6px 3px;
+  padding: 0 4px 4px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 180ms ease;
@@ -1532,10 +1556,12 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .signature-ink-text {
   display: inline-block;
   font-family: var(--font-serif);
-  font-size: 1.48rem;
+  font-size: var(--type-input);
   font-weight: 700;
   font-style: italic;
-  letter-spacing: 0.08em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   line-height: 1.15;
   color: #211209;
   text-shadow: 0 1px 0 rgba(89, 67, 45, 0.35), 0 0 1px rgba(33, 18, 9, 0.45);
@@ -1569,11 +1595,13 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .charter-error {
   margin: 0;
   min-height: 1.2em;
-  font-size: 0.82rem;
+  font-size: var(--type-secondary);
   font-weight: 600;
   color: var(--ink-crimson);
   text-align: left;
 }
+
+.charter-error:empty { display: none; }
 
 .charter-submit-wrap {
   margin-top: 8px;
@@ -1585,18 +1613,6 @@ body:not(.phase-recruitment) .recruitment-overlay {
 .charter-submit-btn {
   width: 240px;
   height: 60px;
-}
-
-.charter-footer-note {
-  margin-top: 22px;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-serif);
-  font-size: 0.76rem;
-  color: var(--ink-charter-soft);
-  border-top: 1px solid rgba(89, 67, 45, 0.35);
-  padding-top: 10px;
 }
 
 .wax-seal-rig {
@@ -1711,14 +1727,14 @@ body.phase-lobby .lobby-hud {
 
 .hud-game-name {
   font-family: var(--font-display);
-  font-size: 0.86rem;
+  font-size: var(--type-decoration);
   font-weight: 700;
   color: var(--bronze-pale);
   letter-spacing: 0.06em;
 }
 
 .hud-adventurer {
-  font-size: 0.82rem;
+  font-size: var(--type-secondary);
   color: var(--ink-secondary);
 }
 
@@ -1737,7 +1753,7 @@ body.phase-lobby .lobby-hud {
 .hud-btn {
   min-width: 112px;
   height: 40px;
-  font-size: 0.82rem;
+  font-size: var(--type-action);
   border-width: 14px 20px;
   border-image-width: 14px 20px;
   padding: 0 12px;
@@ -1746,48 +1762,26 @@ body.phase-lobby .lobby-hud {
 .lobby-guide-bar {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: 8px;
   z-index: 15;
   transform: translate(-50%, 16px);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  padding: 7px 18px;
-  background-color: rgba(12, 15, 19, 0.78);
-  border: 1px solid rgba(150, 115, 72, 0.35);
-  border-radius: 4px;
-  font-size: 0.8rem;
+  padding: 4px 18px;
+  background: radial-gradient(ellipse at center, rgba(12, 15, 19, .82), transparent 76%);
+  white-space: nowrap;
+  font-size: var(--type-decoration);
   color: var(--ink-secondary);
   opacity: 0;
   pointer-events: none;
-  backdrop-filter: blur(6px);
   transition: opacity 550ms var(--ease-cinematic) 120ms, transform 550ms var(--ease-cinematic) 120ms;
 }
 
 body.phase-lobby .lobby-guide-bar {
   opacity: 1;
   transform: translate(-50%, 0);
-  pointer-events: auto;
 }
 
-.guide-link {
-  border: none;
-  background: transparent;
-  padding: 2px 6px;
-  font-family: var(--font-serif);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--bronze-pale);
-  cursor: pointer;
-  border-bottom: 1px solid rgba(200, 166, 116, 0.35);
-  transition: color 140ms ease, border-color 140ms ease;
-}
-
-.guide-link:hover {
-  color: var(--bronze-highlight);
-  border-color: var(--bronze-highlight);
+body.phase-lobby:has(.scene-object-btn:is(.is-hovered, :focus-visible), .modal-backdrop:not([hidden])) .lobby-guide-bar {
+  opacity: 0;
 }
 
 /* =========================================================
@@ -1809,9 +1803,10 @@ body.phase-lobby .lobby-guide-bar {
 }
 
 .modal-panel {
-  width: min(560px, 94cqw);
-  max-height: 90cqh;
+  width: min(760px, 94cqw);
+  max-height: 93cqh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px 12px;
   color: var(--ink-primary);
   animation: modalRise 240ms var(--ease-cinematic);
@@ -1835,26 +1830,26 @@ body.phase-lobby .lobby-guide-bar {
 .modal-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.24rem;
+  font-size: var(--type-section);
   color: var(--bronze-highlight);
 }
 
 .modal-sub {
   margin: 4px 0 0;
-  font-size: 0.84rem;
+  font-size: var(--type-secondary);
   color: var(--ink-secondary);
 }
 
 .modal-close {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
   background-color: var(--iron-charcoal);
   border: 1px solid var(--bronze-dark);
   border-radius: 4px;
   color: var(--bronze-pale);
-  font-size: 1.35rem;
+  font-size: var(--type-primary);
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
@@ -1878,7 +1873,7 @@ body.phase-lobby .lobby-guide-bar {
 }
 
 .room-code-label {
-  font-size: 0.82rem;
+  font-size: var(--type-secondary);
   color: var(--ink-secondary);
 }
 
@@ -1891,12 +1886,12 @@ body.phase-lobby .lobby-guide-bar {
 }
 
 .code-char-slot {
-  width: 56px;
-  height: 56px;
+  width: 68px;
+  height: 68px;
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
-  font-size: 1.3rem;
+  font-size: var(--type-value);
   font-weight: 600;
   color: var(--bronze-highlight);
 }
@@ -1909,7 +1904,7 @@ body.phase-lobby .lobby-guide-bar {
 .modal-mini-btn {
   min-width: 112px;
   height: 40px;
-  font-size: 0.82rem;
+  font-size: var(--type-action);
   border-width: 18px 20px;
   border-image-width: 18px 20px;
 }
@@ -1929,7 +1924,7 @@ body.phase-lobby .lobby-guide-bar {
   background-color: rgba(23, 27, 32, 0.82);
   border: 1px solid rgba(89, 67, 45, 0.45);
   border-radius: 4px;
-  font-size: 0.84rem;
+  font-size: var(--type-body);
   color: var(--ink-muted);
 }
 
@@ -1939,7 +1934,7 @@ body.phase-lobby .lobby-guide-bar {
 }
 
 .party-seat {
-  font-size: 0.74rem;
+  font-size: var(--type-secondary);
   color: var(--bronze-pale);
 }
 
@@ -1952,11 +1947,11 @@ body.phase-lobby .lobby-guide-bar {
 
 .join-code-input {
   width: 100%;
-  max-width: 340px;
+  max-width: 490px;
   padding: 10px 14px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 1.05rem;
+  font-size: var(--type-input);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--bronze-highlight);
@@ -1965,11 +1960,16 @@ body.phase-lobby .lobby-guide-bar {
   border-radius: 4px;
 }
 
+.join-code-input::placeholder {
+  font-size: var(--type-secondary);
+  letter-spacing: normal;
+}
+
 .modal-status-msg {
   margin: 10px 0 0;
   min-height: 1.3em;
   text-align: center;
-  font-size: 0.86rem;
+  font-size: var(--type-secondary);
   color: var(--bronze-pale);
 }
 
@@ -1985,7 +1985,7 @@ body.phase-lobby .lobby-guide-bar {
   min-width: 196px;
   height: 48px;
   padding: 0 16px;
-  font-size: 0.9rem;
+  font-size: var(--type-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

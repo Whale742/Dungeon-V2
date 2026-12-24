@@ -5,7 +5,6 @@
   overflow: clip;
   overscroll-behavior: none;
   background: var(--iron-abyss);
-  -webkit-text-size-adjust: 100%;
 }
 
 .game-viewport,
@@ -37,6 +36,8 @@
 
 .rotate-prompt {
   overflow: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   padding: 20px;
   align-items: safe center;
   justify-items: center;
@@ -113,111 +114,52 @@
   .rotate-prompt { display: grid; }
 }
 
+/* Primary controls have their own hit rectangles. The bezel stays at its logical height. */
 @media (any-pointer: coarse) {
   .viewport-stage {
     --touch-target: calc(42px / var(--game-scale, 1));
-    --touch-text: calc(14px / var(--game-scale, 1));
-    --touch-label: calc(12px / var(--game-scale, 1));
-    --input-text: calc(16px / var(--game-scale, 1));
   }
 
-  .viewport-stage :is(.abyss-ui-btn, .modal-close, .quill-random-btn, .ink-input, .join-code-input, .guide-link) {
-    min-height: var(--touch-target);
+  .viewport-stage :is(.abyss-ui-btn, .modal-close, .quill-random-btn, .ink-input, .join-code-input) {
     min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    touch-action: manipulation;
   }
 
-  .viewport-stage :is(.abyss-ui-btn, .guide-link, .quill-random-btn, .hex-role-caption, .roster-counter,
-    .hud-game-name, .hud-adventurer, .caption-sub, .lobby-guide-bar) {
-    font-size: max(1em, var(--touch-label));
+  .viewport-stage .abyss-ui-btn {
+    isolation: isolate;
+    border: 0;
+    padding-inline: max(14px, var(--button-gutter, 24px));
   }
 
-  .viewport-stage :is(.modal-close, .charter-error, .modal-status-msg, .modal-sub, .charter-label,
-    .charter-body, .caption-title, .detail-lore, .detail-section-title, .stat-bar-row, .skill-item, .equip-name,
-    .room-code-label, .party-slot, .party-seat) {
-    font-size: max(1em, var(--touch-text));
+  .viewport-stage .abyss-ui-btn::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 50% 0 auto;
+    height: var(--button-face);
+    transform: translateY(-50%);
+    border: 20px solid transparent;
+    border-image: var(--button-art) var(--button-slice) fill / var(--button-edge);
+    pointer-events: none;
   }
 
-  .viewport-stage :is(.ink-input, .join-code-input, .code-char-slot, .modal-title, .roster-scene-title, .charter-title) {
-    font-size: max(1em, var(--input-text));
+  .viewport-stage .abyss-ui-btn--primary {
+    --button-art: url("../assets/gui/btn-primary.png");
+    --button-slice: 82 164 82 164;
+    --button-edge: 20px 40px;
+    --button-face: 60px;
+    --button-gutter: 42px;
   }
 
-  .viewport-stage .ink-input::placeholder { font-size: inherit; }
-  .viewport-stage .parchment-carrier { width: min(570px, 90cqw, calc(92cqh * 718 / 1008)); }
-  .viewport-stage .parchment-content {
-    width: 82%;
-    height: 86%;
-    padding: 0;
-  }
-  .viewport-stage :is(.charter-title, .charter-form) { flex-shrink: 0; }
-  .viewport-stage .charter-body {
-    min-height: 0;
-    margin: 10px 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    line-height: 1.4;
-  }
-  .viewport-stage :is(.charter-crest, .charter-footer-note, .charter-error:empty) { display: none; }
-  .viewport-stage .charter-subtitle { margin: 4px 0 0; }
-  .viewport-stage .charter-form { max-width: none; }
-  .viewport-stage .charter-error { margin: 0; }
-  .viewport-stage .charter-submit-btn { font-size: max(1.02rem, var(--touch-text)); }
-  .viewport-stage :is(.charter-subtitle, .roster-scene-sub) {
-    font-size: max(.8rem, var(--touch-label));
-  }
-  .viewport-stage .lobby-guide-bar {
-    width: max-content;
-    max-width: calc(100% - 32px);
-  }
-  .viewport-stage .lobby-guide-bar > span { display: none; }
-
-  .viewport-stage .roster-scene-overlay { max-width: none; }
-  .viewport-stage .roster-stage-grid {
-    grid-template-columns: clamp(368px, 26cqw, 490px) minmax(0, 1fr) clamp(390px, 32cqw, 610px);
-  }
-  .viewport-stage .roster-honeycomb-col {
-    --hex-w: clamp(84px, 5.5cqw, 104px);
-    --hex-h: calc(var(--hex-w) * 100 / 84);
-    align-items: safe center;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .viewport-stage .honeycomb-grid { flex-shrink: 0; }
-  .viewport-stage .hex-portrait-clip { inset: 0; }
-  .viewport-stage .hex-role-caption {
-    width: max-content;
-    max-width: var(--hex-w);
-    padding-inline: 2px;
-    color: var(--ink-primary);
-    text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .viewport-stage .detail-name { font-size: max(1.65rem, var(--input-text)); }
-  .viewport-stage .roster-dossier-col {
-    max-height: 100%;
-    border-width: 24px;
-    border-image-width: 24px;
-    overscroll-behavior: contain;
-  }
-  .viewport-stage .stat-bar-row {
-    grid-template-columns: max(44px, 2.3em) minmax(0, 1fr) max(40px, 2.5em);
-  }
-  .viewport-stage .skill-cd { font-size: var(--touch-label); }
-  .viewport-stage .modal-panel {
-    width: min(820px, 94cqw);
-    overscroll-behavior: contain;
-  }
-  .viewport-stage .code-char-slot {
-    width: clamp(56px, 6cqw, 92px);
-    height: clamp(56px, 6cqw, 92px);
-  }
-  .viewport-stage .join-code-input { max-width: 550px; }
-  .viewport-stage .join-code-input::placeholder {
-    font-size: var(--touch-label);
-    letter-spacing: normal;
+  .viewport-stage .abyss-ui-btn--secondary {
+    --button-art: url("../assets/gui/btn-secondary.png");
+    --button-slice: 52 56 52 56;
+    --button-edge: 18px 24px;
+    --button-face: 44px;
   }
 }
 
-@media (any-pointer: coarse) and (max-height: 320px) {
-  .viewport-stage :is(.charter-subtitle, .roster-scene-sub) { display: none; }
+@media (any-pointer: coarse) and (max-height: 340px) {
+  .charter-crest { display: none; }
 }
