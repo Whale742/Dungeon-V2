@@ -509,8 +509,9 @@
     if (!window.AbyssTutorialTableScene || !el.tutorialTableScene) return;
     const pageSounds = [1, 2, 3].map((index) => new Audio(`../assets/sound/ui/book-page-${index}.mp3`));
     const fastSound = new Audio('../assets/sound/ui/book-page-fast.mp3');
+    const openSound = new Audio('../assets/sound/ui/book-open.mp3');
     const closeSound = new Audio('../assets/sound/ui/book-close.mp3');
-    for (const sound of [...pageSounds, fastSound, closeSound]) {
+    for (const sound of [...pageSounds, fastSound, openSound, closeSound]) {
       sound.preload = 'metadata';
       sound.volume = .6;
     }
@@ -531,6 +532,7 @@
         else if (name === 'swooshOut') playArchivedAudio(sfxSwooshBack);
         else if (name === 'bookPage') playArchivedAudio(pageSounds[Math.floor(Math.random() * pageSounds.length)]);
         else if (name === 'bookFast') playArchivedAudio(fastSound);
+        else if (name === 'bookOpen') playArchivedAudio(openSound);
         else if (name === 'bookClose') playArchivedAudio(closeSound);
       },
       // Use the bundled clip's measured length while its metadata is loading.

@@ -414,6 +414,7 @@ body.camera-roster .camera-rig {
   top: 20.3704%;
   width: 16.8155%;
   height: 55.4233%;
+  opacity: 1;
 }
 
 body.phase-lobby .scene-object-btn {
@@ -566,7 +567,8 @@ body.phase-lobby .object-hit-mask {
   bottom: 14px;
 }
 
-body:not(.phase-lobby) .obj-create .object-caption {
+body:not(.phase-lobby) .obj-create .object-caption,
+body:not(.phase-lobby) .obj-roster .object-caption {
   opacity: 0;
 }
 

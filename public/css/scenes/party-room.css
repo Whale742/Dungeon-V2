@@ -173,15 +173,10 @@
   transform: scale(1.62);
 }
 
-/* Keep the war table and its tutorial book anchored to the lobby plane during gate push-in */
-.scene-lobby.is-gate-pushing .obj-create {
-  opacity: 1;
-}
-
+/* Keep the war table and Hall of Heroes archway anchored to the lobby plane during gate push-in */
+.scene-lobby.is-gate-pushing .obj-create,
 .scene-lobby.is-gate-pushing .obj-roster {
-  transform: translate3d(18%, 10%, 0);
-  opacity: 0;
-  transition: transform 720ms cubic-bezier(0.36, 0.04, 0.26, 1), opacity 460ms ease;
+  opacity: 1;
 }
 
 .scene-lobby.is-gate-pushing .object-caption {

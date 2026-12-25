@@ -16,7 +16,8 @@
       this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       this.active = false;
       this.ready = false;
-      this.turning = false;
+      this.turnId = 0;
+      this.turnDirection = 0;
       this.spread = 0;
       this.suppressClickUntil = 0;
       this.pagesEl = this.bookEl.querySelector('.grimoire-pages');
@@ -171,11 +172,9 @@
       this.bookEl.style.setProperty('--right-fill', right);
     }
 
-    showSpread() {
+    updateChrome() {
       const number = this.spread * 2;
       const chapter = pages[number].chapter;
-      this.leftPage.replaceChildren(this.makePage(number, 'left', true));
-      this.rightPage.replaceChildren(this.makePage(number + 1, 'right', true));
       this.pageIndicatorEl.textContent = chapter + ' · ' + (number + 1) + '–' + (number + 2) + ' / ' + pages.length;
       this.btnPrev.disabled = this.spread === 0;
       this.btnNext.disabled = this.spread === lastSpread;
@@ -186,6 +185,19 @@
         if (Number(tab.dataset.spread) <= this.spread) activeTab = tab;
       }
       activeTab?.setAttribute('aria-current', 'true');
+    }
+
+    showSpread() {
+      const number = this.spread * 2;
+      this.leftPage.replaceChildren(this.makePage(number, 'left', true));
+      this.rightPage.replaceChildren(this.makePage(number + 1, 'right', true));
+      this.updateChrome();
+    }
+
+    clearTurns() {
+      this.turnId += 1;
+      this.turnDirection = 0;
+      this.turns.replaceChildren();
     }
 
     makeLeaf(front, back, type) {
@@ -234,31 +246,50 @@
       this.bookEl.classList.toggle('is-unbound', opening);
     }
 
-    async turnTo(target) {
-      if (!this.ready || this.turning || target < 0 || target > lastSpread || target === this.spread) return;
+    turnTo(target) {
+      if (!this.ready || target < 0 || target > lastSpread || target === this.spread) return;
 
-      this.turning = true;
       const focusedPage = this.pagesEl.contains(document.activeElement);
-      const forward = target > this.spread;
+      const start = this.spread;
+      const forward = target > start;
+      const direction = forward ? 1 : -1;
       const focusAfterTurn = focusedPage ? (forward ? this.btnNext : this.btnPrev) : null;
-      this.pagesEl.inert = true;
-      const distance = Math.abs(target - this.spread);
+      const distance = Math.abs(target - start);
       const fastTurn = distance > 1;
       this.playSfx(fastTurn ? 'bookFast' : 'bookPage');
 
-      const start = this.spread;
+      // Cancel overlapping leaves when reversing direction so pages do not clip through each other.
+      if (this.turnDirection && this.turnDirection !== direction) {
+        this.clearTurns();
+        this.showSpread();
+      }
+
+      const turnId = ++this.turnId;
+      this.turnDirection = direction;
+      this.spread = target;
       const oldDepth = this.stackDepths(start);
       const nextDepth = this.stackDepths(target);
 
       // Leave the outgoing page underneath the turn on its receiving side.
-      if (forward) this.rightPage.replaceChildren(this.makePage(target * 2 + 1, 'right'));
-      else this.leftPage.replaceChildren(this.makePage(target * 2, 'left'));
+      if (forward) this.rightPage.replaceChildren(this.makePage(target * 2 + 1, 'right', true));
+      else this.leftPage.replaceChildren(this.makePage(target * 2, 'left', true));
+
+      this.updateChrome();
+      this.setStacks(nextDepth.left, nextDepth.right);
+
+      if (focusAfterTurn || document.activeElement === this.btnNext && this.btnNext.disabled ||
+          document.activeElement === this.btnPrev && this.btnPrev.disabled) {
+        const fallback = forward ? this.btnPrev : this.btnNext;
+        const focus = focusAfterTurn && !focusAfterTurn.disabled ? focusAfterTurn : fallback;
+        focus.focus({ preventScroll: true });
+      }
 
       if (!this.reducedMotion.matches) {
         const count = Math.min(distance, 5);
         const fastDuration = fastTurn ? this.getFastTurnDuration() : 0;
         const leafDuration = fastTurn ? fastDuration * .68 : 600;
         const stagger = fastTurn ? (fastDuration - leafDuration) / (count - 1) : 0;
+        const leaves = [];
         const animations = [];
         for (let leafIndex = 0; leafIndex < count; leafIndex++) {
           const isCoveringTop = leafIndex === 0;
@@ -272,6 +303,7 @@
           const leaf = this.makeLeaf(front, back, 'paper');
           leaf.style.zIndex = String(20 + count - leafIndex);
           const offset = leafIndex * .012;
+          leaves.push(leaf);
           animations.push(this.swingLeaf(leaf, {
             from: forward ? [0, oldDepth.right - offset] : [-180, oldDepth.left - offset],
             to: forward ? [-180, nextDepth.left + offset] : [0, nextDepth.right + offset],
@@ -279,22 +311,22 @@
             delay: leafIndex * stagger
           }));
         }
-        this.setStacks(nextDepth.left, nextDepth.right);
-        await Promise.all(animations);
-        this.turns.replaceChildren();
+        Promise.allSettled(animations).then(() => {
+          if (turnId === this.turnId) {
+            this.turnDirection = 0;
+            this.turns.replaceChildren();
+            this.showSpread();
+            return;
+          }
+          if (!leaves[0].isConnected || this.turnDirection !== direction) return;
+          if (forward) this.leftPage.replaceChildren(this.makePage(target * 2, 'left', true));
+          else this.rightPage.replaceChildren(this.makePage(target * 2 + 1, 'right', true));
+          for (const leaf of leaves) leaf.remove();
+        });
       } else {
-        this.setStacks(nextDepth.left, nextDepth.right);
-      }
-
-      this.spread = target;
-      this.showSpread();
-      this.pagesEl.inert = false;
-      this.turning = false;
-      if (focusAfterTurn || document.activeElement === this.btnNext && this.btnNext.disabled ||
-          document.activeElement === this.btnPrev && this.btnPrev.disabled) {
-        const fallback = forward ? this.btnPrev : this.btnNext;
-        const focus = focusAfterTurn && !focusAfterTurn.disabled ? focusAfterTurn : fallback;
-        focus.focus({ preventScroll: true });
+        this.turnDirection = 0;
+        this.turns.replaceChildren();
+        this.showSpread();
       }
     }
 
@@ -333,18 +365,20 @@
         await wait(130);
       }
 
-      this.playSfx('bookPage');
+      this.playSfx('bookOpen');
       await this.flipCover(true);
       this.setReady(true);
       this.btnBack.focus({ preventScroll: true });
     }
 
     async exit() {
-      if (!this.ready || this.turning) return;
+      if (!this.ready) return;
       this.setReady(false);
+      this.clearTurns();
+      this.showSpread();
       this.sceneEl.focus({ preventScroll: true });
-      this.playSfx('bookClose');
       await this.flipCover(false);
+      this.playSfx('bookClose');
       if (!this.reducedMotion.matches) {
         this.camera.prepare();
         this.playSfx('swooshOut');
