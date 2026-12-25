@@ -389,6 +389,17 @@ body.camera-roster .camera-rig {
   top: 58.7302%;
   width: 31.5476%;
   height: 37.5661%;
+  opacity: 1;
+}
+
+.table-visual-stack {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 280ms var(--ease-tactile);
 }
 
 .obj-join {
@@ -474,6 +485,10 @@ body.phase-lobby .object-hit-mask {
   z-index: 12;
 }
 
+.obj-create:is(.is-hovered, :focus-visible) .table-visual-stack {
+  transform: scale(1.012);
+}
+
 .obj-create:is(.is-hovered, :focus-visible) .scene-object-img {
   filter:
     brightness(1.24)
@@ -481,7 +496,10 @@ body.phase-lobby .object-hit-mask {
     drop-shadow(0 0 6px var(--glow-table-core))
     drop-shadow(0 0 18px var(--glow-table-outer))
     drop-shadow(0 0 38px rgba(220, 134, 42, 0.42));
-  transform: scale(1.012);
+}
+
+.obj-create:is(.is-hovered, :focus-visible) .war-table-book-prop {
+  filter: brightness(1.16) contrast(1.04);
 }
 
 .obj-join:is(.is-hovered, :focus-visible) .scene-object-img {
@@ -504,7 +522,23 @@ body.phase-lobby .object-hit-mask {
   transform: scale(1.014);
 }
 
-.scene-object-btn.is-pressed .scene-object-img {
+.obj-create.is-pressed .table-visual-stack {
+  transform: scale(0.992);
+  transition-duration: 70ms;
+}
+
+.obj-create.is-pressed .scene-object-img {
+  transform: none;
+  filter: brightness(1.34) drop-shadow(0 0 14px var(--bronze-highlight));
+  transition-duration: 70ms;
+}
+
+.obj-create.is-pressed .war-table-book-prop {
+  filter: brightness(1.22) contrast(1.05);
+  transition-duration: 70ms;
+}
+
+.scene-object-btn:not(.obj-create).is-pressed .scene-object-img {
   transform: scale(0.992);
   filter: brightness(1.34) drop-shadow(0 0 14px var(--bronze-highlight));
   transition-duration: 70ms;
@@ -530,6 +564,10 @@ body.phase-lobby .object-hit-mask {
 
 .obj-create .object-caption {
   bottom: 14px;
+}
+
+body:not(.phase-lobby) .obj-create .object-caption {
+  opacity: 0;
 }
 
 .obj-join .object-caption {
@@ -2006,4 +2044,42 @@ body.phase-lobby .lobby-guide-bar {
 
 .scene-roster:has(> .live2d-stage-layer.is-entrance) :is(.hero-back-aura, .hero-floor-pedestal) {
   opacity: 0;
+}
+
+/* Entrance animation UI slide-out & pre-shrink click-to-toggle */
+.scene-roster.is-entrance-shrink-reveal :is(.roster-topbar, .roster-honeycomb-col, .roster-dossier-col, .hero-identity-strip) {
+  transition-duration: 1217ms, 1217ms;
+  transition-timing-function: var(--ease-cinematic), var(--ease-cinematic);
+}
+
+.scene-roster.is-entrance-ui-hidden .roster-topbar {
+  opacity: 0;
+  transform: translate3d(0, -140%, 0);
+  pointer-events: none;
+}
+
+.scene-roster.is-entrance-ui-hidden .roster-honeycomb-col {
+  opacity: 0;
+  transform: translate3d(-125%, 0, 0);
+  pointer-events: none;
+}
+
+.scene-roster.is-entrance-ui-hidden .roster-dossier-col {
+  opacity: 0;
+  transform: translate3d(125%, 0, 0);
+  pointer-events: none;
+}
+
+.scene-roster.is-entrance-ui-hidden .hero-identity-strip {
+  opacity: 0;
+  transform: translate3d(0, 140%, 0);
+  pointer-events: none;
+}
+
+.scene-roster.is-entrance-pre-shrink.is-entrance-ui-hidden {
+  cursor: pointer;
+}
+
+.scene-roster.is-entrance-pre-shrink:not(.is-entrance-ui-hidden) .roster-hero-col {
+  cursor: pointer;
 }

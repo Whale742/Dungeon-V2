@@ -45,6 +45,7 @@
       this.onActionLabel = opts.onActionLabel || (() => {});
       this.isAudioEnabled = opts.isAudioEnabled || (() => true);
       this.onEntranceChange = opts.onEntranceChange;
+      this.onEntranceShrink = opts.onEntranceShrink || (() => {});
       this.onStageFlash = opts.onStageFlash || (() => {});
       this.getPortraitRect = opts.getPortraitRect;
       this.idleOnly = Boolean(opts.idleOnly);
@@ -71,6 +72,7 @@
       // Modes: 'idle' | 'entrance'
       this.playMode = 'idle';
       this.entranceElapsed = 0;
+      this.entranceShrinkFired = false;
       this.entranceSfxFired = false;
       this.entranceMidSfxFired = false;
       this.entranceExtraSfxFired = new Set();
@@ -261,6 +263,7 @@
     playEntrance() {
       if (!this.activeRig) return;
       this.playMode = 'entrance';
+      this.entranceShrinkFired = false;
       this.onEntranceChange(true);
       this.entranceElapsed = 0;
       this.entranceSfxFired = false;
@@ -278,6 +281,7 @@
       if (this.playMode === 'entrance') {
         this.sfxCache.forEach((audio) => audio.pause());
         this.playMode = 'idle';
+        this.entranceShrinkFired = false;
         this.entranceElapsed = this.entranceScene.duration;
         this.onEntranceChange(false);
         this._resize();
@@ -311,6 +315,7 @@
     clear() {
       this._setStageFlash(0);
       this.loadToken = {};
+      this.entranceShrinkFired = false;
       this.onEntranceChange(false);
       this.playMode = 'idle';
       this.actionCooldown = 10.0;
@@ -391,6 +396,11 @@
         scene = this.entranceScene;
         entranceNorm = clamp(this.entranceElapsed / scene.duration, 0, 1);
         cam = entrances.camera(scene.camera, entranceNorm);
+
+        if (!this.entranceShrinkFired && entranceNorm >= 0.78) {
+          this.entranceShrinkFired = true;
+          this.onEntranceShrink();
+        }
 
         if (!this.entranceSfxFired && scene.cues[0] != null && entranceNorm >= scene.cues[0]) {
           this.entranceSfxFired = true;

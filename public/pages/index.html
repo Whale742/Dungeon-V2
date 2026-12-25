@@ -21,9 +21,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/scenes/lobby.css?v=23" />
+  <link rel="stylesheet" href="../css/scenes/lobby.css?v=26" />
   <link rel="stylesheet" href="../css/gui/dynamic-mask.css?v=1" />
-  <link rel="stylesheet" href="../css/scenes/party-room.css?v=9" />
+  <link rel="stylesheet" href="../css/scenes/party-room.css?v=12" />
+  <link rel="stylesheet" href="../css/scenes/tutorial-book.css?v=12" />
+  <link rel="preload" as="image" href="../assets/environments/lobby/tutorial-book-cover.jpg" />
   <link rel="stylesheet" href="../css/scenes/game-viewport.css?v=4" />
   <link rel="stylesheet" href="../css/scenes/desktop-buttons.css?v=1" />
 </head>
@@ -53,14 +55,17 @@
             class="scene-object-btn obj-create"
             id="hotspotCreate"
             data-action="tutorial"
-            aria-label="新手教學：點擊遠征作戰桌檢視教學規劃"
+            aria-label="新手教學：翻閱深淵遠征指南"
           >
-            <img
-              class="scene-object-img"
-              src="../assets/environments/lobby/obj-war-table.png"
-              alt=""
-              draggable="false"
-            />
+            <span class="table-visual-stack">
+              <img
+                class="scene-object-img"
+                src="../assets/environments/lobby/obj-war-table.png"
+                alt=""
+                draggable="false"
+              />
+              <span class="war-table-book-prop" aria-hidden="true"></span>
+            </span>
             <span class="object-hit-mask" aria-hidden="true"></span>
             <span class="object-caption">
               <span class="caption-title">新手教學</span>
@@ -398,30 +403,75 @@
       </div>
     </div>
 
-    <!-- MODAL T: Tutorial Table Notice (左側桌子 — 新手教學規劃) -->
-    <div class="modal-backdrop" id="modalTutorial" hidden role="dialog" aria-modal="true" aria-labelledby="modalTutorialTitle">
-      <div class="abyss-ui-panel modal-panel modal-panel--compact">
-        <div class="modal-head">
-          <div>
-            <h2 class="modal-title" id="modalTutorialTitle">遠征作戰桌 · 新手教學</h2>
-            <p class="modal-sub">互動式桌面教學場景（規劃中）</p>
+    <!-- War table and tutorial codex -->
+    <section
+      class="tutorial-table-scene"
+      id="tutorialTableScene"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tutorialHeading"
+      tabindex="-1"
+    >
+      <div class="tutorial-table-shot">
+        <div class="tutorial-camera-plane">
+          <div class="tutorial-table-floor" aria-hidden="true"></div>
+          <div class="tutorial-table-apron" aria-hidden="true"></div>
+          <img
+            class="tutorial-table-bg"
+            src="../assets/environments/lobby/war-table-topdown.jpg"
+            alt=""
+            draggable="false"
+          />
+          <img
+            class="tutorial-table-map"
+            src="../assets/environments/lobby/war-table-map-sheet.png"
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+          />
+          <div class="tutorial-lantern-glow" aria-hidden="true"></div>
+          <div class="grimoire-stage">
+            <div class="grimoire-book" id="grimoireBook" role="region" aria-label="教學書頁">
+              <div class="grimoire-binding" aria-hidden="true"></div>
+              <div class="grimoire-ribbon" aria-hidden="true"></div>
+              <div class="grimoire-block grimoire-block--left" aria-hidden="true">
+                <div class="grimoire-board"></div>
+                <div class="grimoire-edge grimoire-edge--fore"></div>
+                <div class="grimoire-edge grimoire-edge--foot"></div>
+                <div class="grimoire-edge grimoire-edge--head"></div>
+              </div>
+              <div class="grimoire-block grimoire-block--right" aria-hidden="true">
+                <div class="grimoire-board"></div>
+                <div class="grimoire-edge grimoire-edge--spine"></div>
+                <div class="grimoire-edge grimoire-edge--fore"></div>
+                <div class="grimoire-edge grimoire-edge--foot"></div>
+                <div class="grimoire-edge grimoire-edge--head"></div>
+              </div>
+              <div class="grimoire-pages" inert>
+                <div class="grimoire-page grimoire-page--left"></div>
+                <div class="grimoire-page grimoire-page--right"></div>
+              </div>
+              <div class="grimoire-cover" aria-hidden="true"></div>
+              <div class="grimoire-turns" aria-hidden="true"></div>
+              <nav class="grimoire-tabs" id="grimoireTabs" aria-label="教學章節書籤" inert></nav>
+            </div>
           </div>
-          <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
         </div>
-
-        <div class="tutorial-notice-body">
-          <p>此處已預留為 <strong>Dungeon Abyss 2.0 新手教學入口</strong>。</p>
-          <p>後續版本將採用鏡頭靠近作戰桌、逐步轉為俯視桌面的連續轉場，透過書籍、羊皮紙與圖紙進行互動式引導。</p>
-          <p>目前尚無已定案之正式教學規則，本次先完成入口配置與場景預留。</p>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary modal-action-btn" data-close-modal>
-            <span>返回大廳</span>
-          </button>
-        </div>
+        <div class="tutorial-table-vignette" aria-hidden="true"></div>
       </div>
-    </div>
+
+      <header class="tutorial-topbar" inert>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary tutorial-nav-btn tutorial-back-btn" id="btnBackFromTutorial"><span>‹ 闔書返回大廳</span></button>
+        <h2 id="tutorialHeading">深淵遠征指南</h2>
+      </header>
+
+      <footer class="tutorial-bottom-bar" aria-label="書頁翻頁控制" inert>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary tutorial-nav-btn" id="btnTutorialPrev" disabled><span>‹ 上一跨頁</span></button>
+        <span class="tutorial-page-indicator" id="tutorialPageIndicator" aria-live="polite"></span>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary tutorial-nav-btn" id="btnTutorialNext"><span>下一跨頁 ›</span></button>
+      </footer>
+    </section>
 
     <!-- MODAL 1: Create Room (新建房間) -->
     <div class="modal-backdrop" id="modalCreate" hidden role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle">
@@ -696,10 +746,13 @@
   <script src="../js/presentation/shared/live2d-rigs.js?v=30"></script>
   <script src="../js/presentation/shared/sage-snap-curves.js?v=2"></script>
   <script src="../js/presentation/shared/roster-entrances.js?v=66"></script>
-  <script src="../js/presentation/shared/live2d-engine.js?v=37"></script>
+  <script src="../js/presentation/shared/live2d-engine.js?v=38"></script>
   <script src="../js/core/roles-data.js?v=1"></script>
   <script src="../js/gui/dynamic-mask.js?v=1"></script>
-  <script src="../js/scenes/party-room.js?v=8"></script>
-  <script src="../js/scenes/lobby.js?v=27-exit-blackout"></script>
+  <script src="../js/scenes/party-room.js?v=10"></script>
+  <script src="../js/scenes/tutorial-book-content.js?v=1"></script>
+  <script src="../js/scenes/tutorial-table-camera.js?v=4"></script>
+  <script src="../js/scenes/tutorial-book.js?v=5"></script>
+  <script src="../js/scenes/lobby.js?v=32-tutorial-book"></script>
 </body>
 </html>

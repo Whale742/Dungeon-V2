@@ -127,7 +127,13 @@
     corridorBlackout: $('corridorBlackout'),
     partyRoomScene: $('partyRoomScene'),
     modalGate: $('modalGate'),
-    modalTutorial: $('modalTutorial'),
+    tutorialTableScene: $('tutorialTableScene'),
+    grimoireBook: $('grimoireBook'),
+    grimoireTabs: $('grimoireTabs'),
+    tutorialPageIndicator: $('tutorialPageIndicator'),
+    btnBackFromTutorial: $('btnBackFromTutorial'),
+    btnTutorialPrev: $('btnTutorialPrev'),
+    btnTutorialNext: $('btnTutorialNext'),
     btnGateChooseCreate: $('btnGateChooseCreate'),
     btnGateChooseJoin: $('btnGateChooseJoin'),
     btnBackToGateFromCreate: $('btnBackToGateFromCreate'),
@@ -365,6 +371,7 @@
 
   function panLeftToLobby() {
     if (state.phase !== 'roster') return;
+    el.rosterScene.classList.remove('is-entrance-shrink-reveal');
     setEntranceLayout(false);
     if (live2dStage) live2dStage.clear();
     el.live2dStageLayer.hidden = true;
@@ -479,7 +486,6 @@
 
   function closeAllModals() {
     el.modalGate.hidden = true;
-    el.modalTutorial.hidden = true;
     el.modalCreate.hidden = true;
     el.modalJoin.hidden = true;
   }
@@ -496,6 +502,48 @@
   function clearPartyTimers() {
     partyTimers.forEach((id) => clearTimeout(id));
     partyTimers = [];
+  }
+
+  let tutorialTable = null;
+  function initTutorialTable() {
+    if (!window.AbyssTutorialTableScene || !el.tutorialTableScene) return;
+    const pageSounds = [1, 2, 3].map((index) => new Audio(`../assets/sound/ui/book-page-${index}.mp3`));
+    const fastSound = new Audio('../assets/sound/ui/book-page-fast.mp3');
+    const closeSound = new Audio('../assets/sound/ui/book-close.mp3');
+    for (const sound of [...pageSounds, fastSound, closeSound]) {
+      sound.preload = 'metadata';
+      sound.volume = .6;
+    }
+    tutorialTable = new window.AbyssTutorialTableScene({
+      sceneEl: el.tutorialTableScene,
+      lobbyAspectBox: el.lobbyAspectBox,
+      lobbyProp: el.lobbyAspectBox.querySelector('.war-table-book-prop'),
+      lobbyLayers: [$('cameraRig'), $('lobbyHud'), $('lobbyGuideBar')],
+      bookEl: el.grimoireBook,
+      tabsEl: el.grimoireTabs,
+      pageIndicatorEl: el.tutorialPageIndicator,
+      btnBack: el.btnBackFromTutorial,
+      btnPrev: el.btnTutorialPrev,
+      btnNext: el.btnTutorialNext,
+      playHover: () => playHoverChime(),
+      playSfx: (name) => {
+        if (name === 'swooshIn') playArchivedAudio(sfxSwooshTransition);
+        else if (name === 'swooshOut') playArchivedAudio(sfxSwooshBack);
+        else if (name === 'bookPage') playArchivedAudio(pageSounds[Math.floor(Math.random() * pageSounds.length)]);
+        else if (name === 'bookFast') playArchivedAudio(fastSound);
+        else if (name === 'bookClose') playArchivedAudio(closeSound);
+      },
+      // Use the bundled clip's measured length while its metadata is loading.
+      getFastTurnDuration: () => Number.isFinite(fastSound.duration) && fastSound.duration > 0
+        ? fastSound.duration * 1000 : 1160,
+      setCameraPan: (vx, vy) => {
+        state.cameraPanVx = vx;
+        state.cameraPanVy = vy;
+      },
+      onStateChange: (nextPhase) => {
+        state.phase = nextPhase;
+      }
+    });
   }
 
   let partyRoom = null;
@@ -691,7 +739,7 @@
     }, 1020));
   }
 
-  function openLobbyAction(action) {
+  function openLobbyAction(action, trigger) {
     if (action === 'roster') {
       if (state.phase === 'lobby') panRightToRoster();
       return;
@@ -709,8 +757,7 @@
     if (action === 'tutorial') {
       if (state.phase !== 'lobby') return;
       closeAllModals();
-      playArchivedAudio(sfxPaperOpen);
-      el.modalTutorial.hidden = false;
+      tutorialTable?.enter(trigger);
       return;
     }
     if (state.phase !== 'lobby' && state.phase !== 'corridor') return;
@@ -750,7 +797,7 @@
     btn.addEventListener('click', () => {
       if (state.phase !== 'lobby') return;
       btn.classList.remove('is-hovered', 'is-pressed');
-      openLobbyAction(btn.dataset.action);
+      openLobbyAction(btn.dataset.action, btn);
     });
   });
 
@@ -768,7 +815,7 @@
       if (matchBtn) matchBtn.classList.remove('is-hovered');
     });
     link.addEventListener('click', () => {
-      if (state.phase === 'lobby') openLobbyAction(action);
+      if (state.phase === 'lobby') openLobbyAction(action, link);
     });
   });
 
@@ -780,7 +827,7 @@
     });
   });
 
-  [el.modalGate, el.modalTutorial, el.modalCreate, el.modalJoin].forEach((backdrop) => {
+  [el.modalGate, el.modalCreate, el.modalJoin].forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) {
         playArchivedAudio(sfxPaperClose);
@@ -797,12 +844,15 @@
 
   window.addEventListener('keydown', (e) => {
     if (viewportStage.inert) return;
+    if (state.phase === 'tutorial' && tutorialTable?.handleKeydown(e)) {
+      return;
+    }
     if (e.key === 'Escape') {
       if (live2dStage?.playMode === 'entrance') {
         live2dStage.finishEntranceNow();
       } else if (state.phase === 'corridor') {
         returnToLobbyFromCorridor();
-      } else if (!el.modalGate.hidden || !el.modalTutorial.hidden || !el.modalCreate.hidden || !el.modalJoin.hidden) {
+      } else if (!el.modalGate.hidden || !el.modalCreate.hidden || !el.modalJoin.hidden) {
         closeAllModals();
       } else if (state.phase === 'roster') {
         panLeftToLobby();
@@ -951,13 +1001,26 @@
   // =========================================================
   // Roster portrait and entrance.
   let live2dStage = null;
+  let entrancePreShrink = false;
+  let entranceUiHidden = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function syncEntranceUiClasses() {
+    el.rosterScene.classList.toggle('is-entrance-pre-shrink', entrancePreShrink);
+    el.rosterScene.classList.toggle('is-entrance-ui-hidden', entranceUiHidden);
+  }
 
   function setEntranceLayout(playing) {
     const stage = el.live2dStageLayer;
     const container = playing ? el.rosterScene : el.heroIllustStage;
     if (stage.parentElement !== container) container.append(stage);
     stage.classList.toggle('is-entrance', playing);
+    if (playing) {
+      el.rosterScene.classList.remove('is-entrance-shrink-reveal');
+    }
+    entrancePreShrink = Boolean(playing);
+    entranceUiHidden = Boolean(playing);
+    syncEntranceUiClasses();
   }
 
   function showAnimatedRole(role, playEntrance) {
@@ -988,6 +1051,12 @@
       isAudioEnabled: () => state.audioEnabled,
       getPortraitRect: () => el.heroIllustStage.getBoundingClientRect(),
       onEntranceChange: setEntranceLayout,
+      onEntranceShrink: () => {
+        el.rosterScene.classList.add('is-entrance-shrink-reveal');
+        entrancePreShrink = false;
+        entranceUiHidden = false;
+        syncEntranceUiClasses();
+      },
       onStageFlash: (alpha) => {
         if (alpha && !reducedMotion.matches) {
           el.rosterScene.style.setProperty('--roster-strike-flash', alpha);
@@ -1031,6 +1100,23 @@
     if (!state.live2dEnabled || state.selectedRoleIdx === null || state.selectedRoleIdx >= ROLES.length) return;
     const role = ROLES[state.selectedRoleIdx];
     showAnimatedRole(role, true);
+  });
+
+  // During pre-shrink entrance phase: clicking anywhere shows hidden UI; clicking center area hides it again.
+  el.rosterScene?.addEventListener('click', (e) => {
+    if (!entrancePreShrink || state.phase !== 'roster') return;
+    if (entranceUiHidden) {
+      entranceUiHidden = false;
+      syncEntranceUiClasses();
+      return;
+    }
+    if (e.target.closest('.roster-topbar, .roster-honeycomb-col, .roster-dossier-col, button, a, input, select, textarea')) {
+      return;
+    }
+    if (e.target.closest('.roster-hero-col')) {
+      entranceUiHidden = true;
+      syncEntranceUiClasses();
+    }
   });
 
   // Per-role ground-plane height (% from bottom of .hero-illust-stage)
@@ -1177,7 +1263,7 @@
   // Subtle ambient mouse parallax in Lobby Hall
   window.addEventListener('pointermove', (e) => {
     if (state.phase !== 'lobby' || viewportStage.inert || e.pointerType === 'touch') return;
-    if (!el.modalGate.hidden || !el.modalTutorial.hidden || !el.modalCreate.hidden || !el.modalJoin.hidden) return;
+    if (!el.modalGate.hidden || !el.modalCreate.hidden || !el.modalJoin.hidden) return;
     const stageRect = viewportStage.getBoundingClientRect();
     const nx = (e.clientX - stageRect.left) / stageRect.width - 0.5;
     const ny = (e.clientY - stageRect.top) / stageRect.height - 0.5;
@@ -1237,6 +1323,7 @@
 
   // Boot
   initLive2DStage();
+  initTutorialTable();
   initPartyRoom();
   initHoneycombRoster();
   renderRosterDetail(null, false);

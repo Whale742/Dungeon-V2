@@ -26,6 +26,78 @@
     "missingAssetsCount": 4,
     "needsRepairCount": 14
   },
+  "showcaseAssets": [
+    {
+      "assetId": "lobby.tutorial_closed_book",
+      "newPath": "public/assets/environments/lobby/obj-war-table-book.png",
+      "sourceType": "existing_showcase",
+      "sizeBytes": 225559,
+      "sha256": "17578ece6e7578523682e8f4255af76efe51992ca8ad558213ed443f0cc07663"
+    },
+    {
+      "assetId": "lobby.tutorial_book_cover",
+      "newPath": "public/assets/environments/lobby/tutorial-book-cover.jpg",
+      "sourceType": "existing_showcase",
+      "sizeBytes": 1036766,
+      "sha256": "f61e390cea1a4dfe9a1c43db8e363020b6b18cf290168fb797d0b3b6290fcf9c"
+    },
+    {
+      "assetId": "lobby.tutorial_table_map",
+      "newPath": "public/assets/environments/lobby/war-table-map-sheet.png",
+      "sourceType": "existing_showcase",
+      "sizeBytes": 1295342,
+      "sha256": "4863c1107fa1b483844067b17bcef2c681b7793185757b83ae5d4f952d69264b"
+    },
+    {
+      "assetId": "lobby.tutorial_tabletop",
+      "newPath": "public/assets/environments/lobby/war-table-topdown.jpg",
+      "sourceType": "existing_showcase",
+      "sizeBytes": 759523,
+      "sha256": "d691c526f0c8e0f01a85999f98f7cf92a9d1743dc1f4a32574cd82f72b078e49"
+    },
+    {
+      "assetId": "lobby.tutorial_paper_grain",
+      "newPath": "public/assets/environments/lobby/tutorial-paper-grain.jpg",
+      "sourceType": "procedural",
+      "sizeBytes": 42155,
+      "sha256": "2439e396df2954e8a32dc7c2384e5c37cdf41e87fc643c621cd9e515b89adc30"
+    },
+    {
+      "assetId": "lobby.book_close",
+      "newPath": "public/assets/sound/ui/book-close.mp3",
+      "sourceType": "user_supplied",
+      "sizeBytes": 22272,
+      "sha256": "b40f7ec40b9e8dd1f4317fabc0d6a997ce06373bff9238bab36219c6f4374886"
+    },
+    {
+      "assetId": "lobby.book_page_1",
+      "newPath": "public/assets/sound/ui/book-page-1.mp3",
+      "sourceType": "user_supplied",
+      "sizeBytes": 38400,
+      "sha256": "f0ba590450d959458938536b758d880fbefb5212be51af9a2eac61a2ea1021f8"
+    },
+    {
+      "assetId": "lobby.book_page_2",
+      "newPath": "public/assets/sound/ui/book-page-2.mp3",
+      "sourceType": "user_supplied",
+      "sizeBytes": 33024,
+      "sha256": "d31a70e44140781aca7922a6115d570b5bb894615c041c396c503aba65680e99"
+    },
+    {
+      "assetId": "lobby.book_page_3",
+      "newPath": "public/assets/sound/ui/book-page-3.mp3",
+      "sourceType": "user_supplied",
+      "sizeBytes": 45312,
+      "sha256": "4339dda3724b8ef58c3f403d3454eda2ebb44ae811f5485c554a6ad5f0e2e2b4"
+    },
+    {
+      "assetId": "lobby.book_page_fast",
+      "newPath": "public/assets/sound/ui/book-page-fast.mp3",
+      "sourceType": "user_supplied",
+      "sizeBytes": 49005,
+      "sha256": "dfcb8634585c9ecd51b523a6c0a6372257341c08348de3d68450f89fa2ad4c02"
+    }
+  ],
   "duplicatesSkipped": [
     {
       "duplicatePath": "public/assets/characters/portraits/Onmyōji.webp",

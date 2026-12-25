@@ -69,6 +69,8 @@
       this.slotLive2DHost = [null, null, null, null];
       this.slotLoadedRole = [null, null, null, null];
       this.localEntrancePlaying = false;
+      this.entrancePreShrink = false;
+      this.entranceUiHidden = false;
       this.honeycombMask = null;
       this.timers = [];
       this.transitionLock = false;
@@ -155,11 +157,22 @@
       return figureWrap ? figureWrap.getBoundingClientRect() : new DOMRect();
     }
 
+    _syncEntranceUiClasses() {
+      this.rootEl.classList.toggle('is-entrance-pre-shrink', this.entrancePreShrink);
+      this.rootEl.classList.toggle('is-entrance-ui-hidden', this.entranceUiHidden);
+    }
+
     _setLocalEntranceLayout(playing) {
       const localIdx = this.state.localSeatIdx;
       const hostEl = this.slotLive2DHost[localIdx];
       this.localEntrancePlaying = Boolean(playing);
+      if (this.localEntrancePlaying) {
+        this.rootEl.classList.remove('is-entrance-shrink-reveal');
+      }
+      this.entrancePreShrink = this.localEntrancePlaying;
+      this.entranceUiHidden = this.localEntrancePlaying;
       this.rootEl.classList.toggle('is-local-entrance', this.localEntrancePlaying);
+      this._syncEntranceUiClasses();
       if (!hostEl) return;
 
       const slotWrap = this.slotEls[localIdx]?.querySelector('.actor-figure-wrap');
@@ -192,6 +205,14 @@
         onEntranceChange: (playing) => {
           if (slotIdx === this.state.localSeatIdx) {
             this._setLocalEntranceLayout(playing);
+          }
+        },
+        onEntranceShrink: () => {
+          if (slotIdx === this.state.localSeatIdx) {
+            this.rootEl.classList.add('is-entrance-shrink-reveal');
+            this.entrancePreShrink = false;
+            this.entranceUiHidden = false;
+            this._syncEntranceUiClasses();
           }
         },
         onStageFlash: () => {},
@@ -304,6 +325,23 @@
           }
           this._syncStatsCardState();
         });
+      });
+
+      // During pre-shrink entrance phase: clicking anywhere shows hidden UI; clicking center area hides it again.
+      this.rootEl?.addEventListener('click', (e) => {
+        if (!this.state.active || !this.entrancePreShrink) return;
+        if (this.entranceUiHidden) {
+          this.entranceUiHidden = false;
+          this._syncEntranceUiClasses();
+          return;
+        }
+        if (e.target.closest('.party-topbar, .party-left-col, .party-right-col, button, a, input, select, textarea')) {
+          return;
+        }
+        if (e.target.closest('.party-center-col')) {
+          this.entranceUiHidden = true;
+          this._syncEntranceUiClasses();
+        }
       });
 
       // Showcase Seat switcher (1..4)
@@ -423,6 +461,8 @@
       this._clearTimers();
       this.state.active = false;
       this.state.uiVisible = false;
+      this.entrancePreShrink = false;
+      this.entranceUiHidden = false;
       this.transitionLock = false;
 
       for (let i = 0; i < 4; i++) {
@@ -439,6 +479,9 @@
         'is-cam-overview',
         'is-cam-expedition',
         'is-local-entrance',
+        'is-entrance-pre-shrink',
+        'is-entrance-ui-hidden',
+        'is-entrance-shrink-reveal',
         'is-portal-ready'
       );
       this.rootEl.hidden = true;
@@ -593,6 +636,7 @@
         localL2D.finishEntranceNow();
       }
       this._setLocalEntranceLayout(false);
+      this.rootEl.classList.remove('is-entrance-shrink-reveal');
 
       this.transitionLock = true;
       localSlot.ready = true;
