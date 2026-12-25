@@ -301,9 +301,9 @@
       this.onActionLabel(this.activeRig.action.name);
     }
 
-    _playActionStrike(rig, voice = 0) {
+    _playActionStrike(rig) {
       if (rig.action.flashOnStrike) this.actionFlashAt = this.actionElapsed;
-      if (!rig.action.silent) this._playSfx(rig.sfxAction, 0.32, voice);
+      // Idle periodic signature actions are silent (no SFX).
     }
 
     _setStageFlash(alpha) {
@@ -488,24 +488,11 @@
             this._playActionStrike(rig, 1);
           }
           if (rig.action.fxType === 'samurai_swallow') {
-            if (!this.actionSamuraiSheatheSfx && this.actionElapsed >= 0.0) {
-              this.actionSamuraiSheatheSfx = true;
-              this._playSfx(rig.sfxSheathe, 0.42, 0);
-            }
-            if (!this.actionSamuraiIntroSfx && this.actionElapsed >= 1.24) {
-              this.actionSamuraiIntroSfx = true;
-              this._playSfx(rig.sfxIntro, 0.44, 0);
-            }
-            const slashTimes = [2.68, 2.755, 2.83, 2.905];
-            while ((this.actionSamuraiSlashCursor || 0) < 4 && this.actionElapsed >= slashTimes[this.actionSamuraiSlashCursor || 0]) {
-              const idx = this.actionSamuraiSlashCursor || 0;
-              this.actionSamuraiSlashCursor = idx + 1;
-              if (idx === 3) {
-                this._playSfx(rig.sfxActionHeavy, 0.52, 0);
-                this.actionFlashAt = this.actionElapsed;
-              } else {
-                this._playSfx(rig.sfxAction, 0.42, idx + 1);
-              }
+            this.actionSamuraiSheatheSfx = true;
+            this.actionSamuraiIntroSfx = true;
+            if ((this.actionSamuraiSlashCursor || 0) < 4 && this.actionElapsed >= 2.905) {
+              this.actionSamuraiSlashCursor = 4;
+              this.actionFlashAt = this.actionElapsed;
             }
           }
           if (this.actionElapsed >= dur) {
