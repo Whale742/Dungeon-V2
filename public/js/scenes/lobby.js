@@ -28,9 +28,11 @@
     cameraPanVy: 0
   };
 
-  // Archived UI audio + WebAudio feedback
+  // Archived UI audio
   const sfxPaperOpen = new Audio('../assets/sound/ui/paper.mp3');
   const sfxPaperClose = new Audio('../assets/sound/ui/paper_close.mp3');
+  const sfxClickNormal = new Audio('../assets/sound/ui/click-normal.mp3');
+  const sfxClickCancel = new Audio('../assets/sound/ui/click-cancel.mp3');
   const sfxSwoosh = new Audio('../assets/sound/sfx/swoosh.mp3');
   const sfxSwooshTransition = new Audio('../assets/sound/ui/swoosh-transition.mp3');
   const sfxSwooshBack = new Audio('../assets/sound/ui/swoosh-back.mp3');
@@ -38,23 +40,13 @@
   const sfxStamp = new Audio('../assets/sound/ui/stamp.mp3');
   sfxPaperOpen.volume = 0.55;
   sfxPaperClose.volume = 0.6;
+  sfxClickNormal.volume = 0.6;
+  sfxClickCancel.volume = 0.6;
   sfxSwoosh.volume = 0.32;
   sfxSwooshTransition.volume = 0.55;
   sfxSwooshBack.volume = 0.55;
   sfxSignature.volume = 0.65;
   sfxStamp.volume = 0.72;
-
-  let audioCtx = null;
-  function ensureAudioCtx() {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
-  }
 
   function playArchivedAudio(audioObj) {
     if (!state.audioEnabled) return;
@@ -72,24 +64,6 @@
 
   function playQuillScratchSfx() {
     playArchivedAudio(sfxSignature);
-  }
-
-  function playHoverChime() {
-    if (!state.audioEnabled) return;
-    const ctx = ensureAudioCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(460, now);
-    osc.frequency.exponentialRampToValueAtTime(640, now + 0.06);
-    gain.gain.setValueAtTime(0.025, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.075);
   }
 
   // DOM helpers
@@ -428,6 +402,7 @@
       return;
     }
     el.charterError.textContent = '';
+    playArchivedAudio(sfxClickNormal);
     triggerRecruitmentSequence(cleaned);
   });
 
@@ -435,17 +410,31 @@
     const pick = RANDOM_ALIASES[Math.floor(Math.random() * RANDOM_ALIASES.length)];
     el.nameInput.value = pick;
     el.charterError.textContent = '';
-    playArchivedAudio(sfxPaperOpen);
+    playArchivedAudio(sfxClickNormal);
     el.nameInput.focus();
   });
 
-  el.btnReplayIntro.addEventListener('click', resetToRecruitmentIntro);
-  el.btnBackToLobby.addEventListener('click', panLeftToLobby);
+  el.btnReplayIntro.addEventListener('click', () => {
+    playArchivedAudio(sfxClickNormal);
+    resetToRecruitmentIntro();
+  });
+  el.btnBackToLobby.addEventListener('click', () => {
+    playArchivedAudio(sfxClickCancel);
+    panLeftToLobby();
+  });
 
   el.btnToggleAudio.addEventListener('click', () => {
     state.audioEnabled = !state.audioEnabled;
+    if (state.audioEnabled) playArchivedAudio(sfxClickNormal);
     el.btnToggleAudio.setAttribute('aria-pressed', String(state.audioEnabled));
-    el.btnToggleAudio.querySelector('span').textContent = state.audioEnabled ? '音效：開' : '音效：靜音';
+    const label = state.audioEnabled ? '音效：開' : '音效：靜音';
+    el.btnToggleAudio.setAttribute('aria-label', label);
+    el.btnToggleAudio.title = state.audioEnabled ? '音效：開（點擊靜音）' : '音效：靜音（點擊開啟）';
+    window.AbyssGuiIcons?.setIcon(el.btnToggleAudio, state.audioEnabled ? 'volume-on' : 'volume-off');
+  });
+
+  $('btnToggleFullscreen')?.addEventListener('click', () => {
+    playArchivedAudio(sfxClickNormal);
   });
 
   // =========================================================
@@ -526,9 +515,11 @@
       btnBack: el.btnBackFromTutorial,
       btnPrev: el.btnTutorialPrev,
       btnNext: el.btnTutorialNext,
-      playHover: () => playHoverChime(),
+      playHover: () => {},
       playSfx: (name) => {
-        if (name === 'swooshIn') playArchivedAudio(sfxSwooshTransition);
+        if (name === 'clickCancel') playArchivedAudio(sfxClickCancel);
+        else if (name === 'clickNormal') playArchivedAudio(sfxClickNormal);
+        else if (name === 'swooshIn') playArchivedAudio(sfxSwooshTransition);
         else if (name === 'swooshOut') playArchivedAudio(sfxSwooshBack);
         else if (name === 'bookPage') playArchivedAudio(pageSounds[Math.floor(Math.random() * pageSounds.length)]);
         else if (name === 'bookFast') playArchivedAudio(fastSound);
@@ -555,9 +546,11 @@
       rootEl: el.partyRoomScene,
       viewportEl: viewportStage.parentElement,
       isAudioEnabled: () => state.audioEnabled,
-      playHover: () => playHoverChime(),
+      playHover: () => {},
       playSfx: (name) => {
-        if (name === 'paperClose') playArchivedAudio(sfxPaperClose);
+        if (name === 'clickNormal') playArchivedAudio(sfxClickNormal);
+        else if (name === 'clickCancel') playArchivedAudio(sfxClickCancel);
+        else if (name === 'paperClose') playArchivedAudio(sfxPaperClose);
         else if (name === 'paperOpen') playArchivedAudio(sfxPaperOpen);
       },
       onExitLobby: () => {
@@ -614,7 +607,6 @@
       el.corridorTransition.classList.add('is-visible', 'is-paused');
       document.body.classList.add('is-in-corridor');
       state.phase = 'corridor';
-      playArchivedAudio(sfxPaperOpen);
       el.modalGate.hidden = false;
       return;
     }
@@ -642,7 +634,6 @@
 
     partyTimers.push(setTimeout(() => {
       state.phase = 'corridor';
-      playArchivedAudio(sfxPaperOpen);
       el.modalGate.hidden = false;
     }, 1360));
   }
@@ -751,7 +742,6 @@
         openGateToCorridor();
       } else if (state.phase === 'corridor') {
         closeAllModals();
-        playArchivedAudio(sfxPaperOpen);
         el.modalGate.hidden = false;
       }
       return;
@@ -764,7 +754,7 @@
     }
     if (state.phase !== 'lobby' && state.phase !== 'corridor') return;
     closeAllModals();
-    playArchivedAudio(sfxPaperOpen);
+    playArchivedAudio(sfxClickNormal);
     if (action === 'create') {
       renderGeneratedRoomCode();
       el.createHostName.textContent = state.adventurerName || '無名旅人';
@@ -784,7 +774,6 @@
       mask.addEventListener('pointerenter', () => {
         if (state.phase !== 'lobby') return;
         btn.classList.add('is-hovered');
-        playHoverChime();
       });
       mask.addEventListener('pointerleave', () => {
         btn.classList.remove('is-hovered', 'is-pressed');
@@ -799,6 +788,7 @@
     btn.addEventListener('click', () => {
       if (state.phase !== 'lobby') return;
       btn.classList.remove('is-hovered', 'is-pressed');
+      playArchivedAudio(sfxClickNormal);
       openLobbyAction(btn.dataset.action, btn);
     });
   });
@@ -810,20 +800,22 @@
     link.addEventListener('pointerenter', () => {
       if (state.phase === 'lobby' && matchBtn) {
         matchBtn.classList.add('is-hovered');
-        playHoverChime();
       }
     });
     link.addEventListener('pointerleave', () => {
       if (matchBtn) matchBtn.classList.remove('is-hovered');
     });
     link.addEventListener('click', () => {
-      if (state.phase === 'lobby') openLobbyAction(action, link);
+      if (state.phase === 'lobby') {
+        playArchivedAudio(sfxClickNormal);
+        openLobbyAction(action, link);
+      }
     });
   });
 
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      playArchivedAudio(sfxPaperClose);
+      playArchivedAudio(sfxClickCancel);
       if (state.phase === 'corridor') returnToLobbyFromCorridor();
       else closeAllModals();
     });
@@ -832,7 +824,7 @@
   [el.modalGate, el.modalCreate, el.modalJoin].forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) {
-        playArchivedAudio(sfxPaperClose);
+        playArchivedAudio(sfxClickCancel);
         if (state.phase === 'corridor') returnToLobbyFromCorridor();
         else closeAllModals();
       }
@@ -841,8 +833,14 @@
 
   el.btnGateChooseCreate?.addEventListener('click', () => openLobbyAction('create'));
   el.btnGateChooseJoin?.addEventListener('click', () => openLobbyAction('join'));
-  el.btnBackToGateFromCreate?.addEventListener('click', () => openLobbyAction('gate'));
-  el.btnBackToGateFromJoin?.addEventListener('click', () => openLobbyAction('gate'));
+  el.btnBackToGateFromCreate?.addEventListener('click', () => {
+    playArchivedAudio(sfxClickCancel);
+    openLobbyAction('gate');
+  });
+  el.btnBackToGateFromJoin?.addEventListener('click', () => {
+    playArchivedAudio(sfxClickCancel);
+    openLobbyAction('gate');
+  });
 
   window.addEventListener('keydown', (e) => {
     if (viewportStage.inert) return;
@@ -864,12 +862,13 @@
 
   // Create Room actions (guarded against duplicate submits; Showcase Mode only)
   el.btnRerollRoomCode.addEventListener('click', () => {
-    playHoverChime();
+    playArchivedAudio(sfxClickNormal);
     renderGeneratedRoomCode();
     el.createRoomMsg.textContent = '已重新鑄造一組新的六位深淵房號。';
   });
 
   el.btnCopyRoomCode.addEventListener('click', async () => {
+    playArchivedAudio(sfxClickNormal);
     try {
       await navigator.clipboard.writeText(state.generatedRoomCode);
       el.createRoomMsg.textContent = `已複製房號「${state.generatedRoomCode}」，可立即分享給同行者。`;
@@ -881,7 +880,7 @@
   el.btnConfirmCreateRoom.addEventListener('click', () => {
     if (state.roomRequestPending || (state.phase !== 'corridor' && state.phase !== 'lobby')) return;
     state.roomRequestPending = true;
-    playArchivedAudio(sfxPaperClose);
+    playArchivedAudio(sfxClickNormal);
     el.createRoomMsg.textContent = `展示模式：已模擬建立房間「${state.generatedRoomCode}」，正在穿越長廊前往誓約之廳…`;
     setTimeout(() => {
       advanceCorridorToPartyHall({ roomCode: state.generatedRoomCode, isHost: true });
@@ -908,7 +907,7 @@
       return;
     }
     state.roomRequestPending = true;
-    playArchivedAudio(sfxPaperClose);
+    playArchivedAudio(sfxClickNormal);
     el.joinRoomMsg.textContent = `展示模式：已感應模擬房號「${code}」，正在穿越長廊前往誓約之廳…`;
     setTimeout(() => {
       advanceCorridorToPartyHall({ roomCode: code, isHost: false });
@@ -924,8 +923,8 @@
     ROLES_DATA.buildHoneycombGrid(el.honeycombGrid, {
       showMystery: true,
       selectedIdx: state.selectedRoleIdx,
-      onHover: () => playHoverChime(),
       onSelect: (idx) => {
+        playArchivedAudio(sfxClickNormal);
         state.selectedRoleIdx = idx;
         renderRosterDetail(idx, true);
       }
@@ -1078,9 +1077,13 @@
   }
 
   el.btnToggleLive2D.addEventListener('click', () => {
+    playArchivedAudio(sfxClickNormal);
     state.live2dEnabled = !state.live2dEnabled;
     el.btnToggleLive2D.setAttribute('aria-pressed', String(state.live2dEnabled));
-    el.btnToggleLive2D.querySelector('span').textContent = state.live2dEnabled ? '動態立繪：開' : '靜態立繪';
+    const label = state.live2dEnabled ? '動態立繪：開' : '靜態立繪';
+    el.btnToggleLive2D.setAttribute('aria-label', label);
+    el.btnToggleLive2D.title = state.live2dEnabled ? '動態立繪：開（點擊切換靜態立繪）' : '靜態立繪（點擊開啟動態立繪）';
+    window.AbyssGuiIcons?.setIcon(el.btnToggleLive2D, state.live2dEnabled ? 'live2d-on' : 'live2d-off');
 
     const hasRole = state.selectedRoleIdx !== null && state.selectedRoleIdx < ROLES.length;
     el.btnReplayEntrance.hidden = !(state.live2dEnabled && hasRole);
@@ -1100,6 +1103,7 @@
 
   el.btnReplayEntrance.addEventListener('click', () => {
     if (!state.live2dEnabled || state.selectedRoleIdx === null || state.selectedRoleIdx >= ROLES.length) return;
+    playArchivedAudio(sfxClickNormal);
     const role = ROLES[state.selectedRoleIdx];
     showAnimatedRole(role, true);
   });

@@ -254,10 +254,10 @@ body.is-tutorial-active .scene-lobby .object-caption {
 }
 
 .tutorial-back-btn {
-  min-width: clamp(138px, 13.5cqw, 178px);
+  --icon-btn-size: 42px;
 }
 
-.tutorial-table-scene.is-ready .tutorial-nav-btn {
+.tutorial-table-scene.is-ready :is(.tutorial-nav-btn, .tutorial-back-btn) {
   pointer-events: auto;
 }
 

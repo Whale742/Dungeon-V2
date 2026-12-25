@@ -62,8 +62,16 @@
   }
 
   function syncFullscreen() {
+    const active = isFullscreen();
+    const label = active ? '離開全螢幕' : '全螢幕';
     fullscreenButton.hidden = !fullscreenAvailable;
-    fullscreenLabel.textContent = isFullscreen() ? '離開全螢幕' : '全螢幕';
+    fullscreenButton.setAttribute('aria-pressed', String(active));
+    fullscreenButton.setAttribute('aria-label', label);
+    fullscreenButton.title = label;
+    if (fullscreenLabel) {
+      fullscreenLabel.textContent = label;
+    }
+    window.AbyssGuiIcons?.setIcon(fullscreenButton, active ? 'fullscreen-exit' : 'fullscreen');
   }
 
   async function toggleFullscreen() {

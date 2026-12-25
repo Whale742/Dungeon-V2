@@ -79,6 +79,7 @@
       this._initWorldSlots();
       this._initHoneycomb();
       this._initHoneycombDynamicMask();
+      this._initStatsSegmentedControl();
       this._bindEvents();
     }
 
@@ -247,6 +248,7 @@
         onSelect: (idx, item) => {
           if (!this.state.active || this.state.viewMode !== 'personal') return;
           if (item.isMystery) return;
+          this.playSfx('clickNormal');
           this.selectLocalRole(item.id, true);
         }
       });
@@ -262,24 +264,44 @@
       });
     }
 
+    _initStatsSegmentedControl() {
+      if (!this.el.statsToggle || !window.AbyssSegmentedControl) return;
+      this.statsSegmented = window.AbyssSegmentedControl.attach(this.el.statsToggle, {
+        onChange: ({ value }) => {
+          this.playSfx('clickNormal');
+          const tab = value === 'skills' ? 'skills' : 'radar';
+          this.state.statsTab = tab;
+          if (!this.state.statsExpanded) {
+            this.state.statsExpanded = true;
+          }
+          this._syncStatsCardState();
+        }
+      });
+    }
+
     _syncStatsCardState() {
       const expanded = Boolean(this.state.statsExpanded);
       this.el.statsCard?.classList.toggle('is-collapsed', !expanded);
       this.el.btnStatsCollapse?.setAttribute('aria-expanded', String(expanded));
 
       const tab = this.state.statsTab === 'skills' ? 'skills' : 'radar';
-      this.el.statsToggle?.setAttribute('data-active-tab', tab);
       this.el.statsSlider?.setAttribute('data-active-tab', tab);
-      this.el.statsToggle?.querySelectorAll('[data-tab]').forEach((btn) => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-selected', String(active));
-      });
+      if (this.statsSegmented) {
+        this.statsSegmented.setValue(tab, { silent: true });
+      } else {
+        this.el.statsToggle?.setAttribute('data-active-tab', tab);
+        this.el.statsToggle?.querySelectorAll('[data-tab]').forEach((btn) => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+      }
     }
 
     _bindEvents() {
       this.el.btnLeave.addEventListener('click', () => {
         if (!this.state.active || this.transitionLock) return;
+        this.playSfx('clickCancel');
         this.transitionLock = true;
         this.onExitLobby();
       });
@@ -303,29 +325,44 @@
         const occupied = this.state.slots.filter(Boolean);
         const allReady = occupied.length > 0 && occupied.every((s) => s.ready);
         if (this.state.viewMode === 'overview' && localSlot?.isHost && allReady) {
+          this.playSfx('clickNormal');
           this.triggerExpeditionPreview();
         }
       });
 
       this.el.btnResetExpedition.addEventListener('click', () => {
+        this.playSfx('clickNormal');
         this.setCameraMode('overview');
       });
 
       this.el.btnStatsCollapse?.addEventListener('click', () => {
+        this.playSfx('clickNormal');
         this.state.statsExpanded = !this.state.statsExpanded;
         this._syncStatsCardState();
       });
 
-      this.el.statsToggle?.querySelectorAll('[data-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab === 'skills' ? 'skills' : 'radar';
-          this.state.statsTab = tab;
-          if (!this.state.statsExpanded) {
-            this.state.statsExpanded = true;
-          }
+      if (!this.statsSegmented) {
+        this.el.statsToggle?.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            this.playSfx('clickNormal');
+            const tab = btn.dataset.tab === 'skills' ? 'skills' : 'radar';
+            this.state.statsTab = tab;
+            if (!this.state.statsExpanded) {
+              this.state.statsExpanded = true;
+            }
+            this._syncStatsCardState();
+          });
+        });
+      } else {
+        // Also expand the card if the user clicks the already-active tab while collapsed
+        this.el.statsToggle?.addEventListener('click', (e) => {
+          const btn = e.target.closest('.abyss-ui-segmented__option');
+          if (!btn || this.state.statsExpanded) return;
+          this.playSfx('clickNormal');
+          this.state.statsExpanded = true;
           this._syncStatsCardState();
         });
-      });
+      }
 
       // During pre-shrink entrance phase: clicking anywhere shows hidden UI; clicking center area hides it again.
       this.rootEl?.addEventListener('click', (e) => {
@@ -349,6 +386,7 @@
         btn.addEventListener('click', () => {
           const seatIdx = Number(btn.dataset.seat);
           if (Number.isInteger(seatIdx) && seatIdx >= 0 && seatIdx < 4) {
+            this.playSfx('clickNormal');
             this.setShowcaseLocalSeat(seatIdx);
           }
         });
@@ -359,6 +397,7 @@
         btn.addEventListener('click', () => {
           const size = Number(btn.dataset.size);
           if (Number.isInteger(size) && size >= 1 && size <= 4) {
+            this.playSfx('clickNormal');
             this.setShowcasePartySize(size);
           }
         });
@@ -441,6 +480,7 @@
       this.rootEl.classList.add('is-active');
       this.setCameraMode('entrance');
       this.renderAll();
+      requestAnimationFrame(() => this.statsSegmented?.sync());
 
       // Decelerate smoothly into the local player's actual fixed slot camera
       this._later(() => {
@@ -640,7 +680,7 @@
 
       this.transitionLock = true;
       localSlot.ready = true;
-      this.playSfx('paperClose');
+      this.playSfx('clickNormal');
 
       // 0–150ms: Floor rune lights up beneath the local player's feet
       const actorEl = this.slotEls[this.state.localSeatIdx];
@@ -676,7 +716,7 @@
 
       this.transitionLock = true;
       localSlot.ready = false;
-      this.playSfx('paperClose');
+      this.playSfx('clickCancel');
 
       this.state.uiVisible = false;
       this._syncSceneClasses();
@@ -847,7 +887,7 @@
         .map((slot, idx) => {
           if (!slot) {
             return `
-              <div class="party-member-card is-empty">
+              <div class="abyss-ui-sub-panel abyss-ui-sub-panel--compact abyss-ui-sub-panel--muted party-member-card is-empty">
                 <div class="member-avatar">+</div>
                 <div class="member-info">
                   <div class="member-name-row">${WORLD_SLOTS[idx].seatLabel} · 空位</div>
@@ -859,7 +899,7 @@
           occupiedCount++;
           const role = this._getRoleById(slot.roleId);
           return `
-            <div class="party-member-card${slot.isLocal ? ' is-local' : ''}">
+            <div class="abyss-ui-sub-panel abyss-ui-sub-panel--compact party-member-card${slot.isLocal ? ' is-local is-highlighted' : ''}">
               <div class="member-avatar">
                 ${role ? `<img src="${role.portrait}" alt="${role.zhName}" />` : '?'}
               </div>

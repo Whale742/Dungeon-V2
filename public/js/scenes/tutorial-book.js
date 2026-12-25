@@ -61,7 +61,10 @@
     }
 
     bindEvents() {
-      this.btnBack.addEventListener('click', () => this.exit());
+      this.btnBack.addEventListener('click', () => {
+        if (this.ready) this.playSfx('clickCancel');
+        this.exit();
+      });
       this.btnPrev.addEventListener('click', () => this.turnTo(this.spread - 1));
       this.btnNext.addEventListener('click', () => this.turnTo(this.spread + 1));
       this.tabsEl.addEventListener('click', (event) => {

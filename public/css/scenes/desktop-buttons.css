@@ -1,28 +1,36 @@
+/* 3-Slice crisp endcap rendering for desktop & mobile landscape buttons.
+   Updated for new btn-primary (2170x725 gilded bronze with top/bot transparent padding)
+   and btn-secondary (746x167 ornate black iron). */
+
 .abyss-ui-btn--primary {
-  --button-image-width: 746;
-  --button-image-height: 167;
-  --button-cap-pixels: 164;
+  --button-image-width: 2170;
+  --button-image-height: 725;
+  --button-cap-pixels: 468;
+  --button-art-scale: 1.5558;
 }
 
 .abyss-ui-btn--secondary {
-  --button-image-width: 706;
-  --button-image-height: 107;
-  --button-cap-pixels: 56;
+  --button-image-width: 746;
+  --button-image-height: 167;
+  --button-cap-pixels: 164;
+  --button-art-scale: 1;
 }
 
 .abyss-ui-btn {
-  --button-cap-width: calc(var(--button-height) * var(--button-cap-pixels) / var(--button-image-height));
+  --button-art-height: calc(var(--button-height) * var(--button-art-scale, 1));
+  --button-cap-width: calc(var(--button-art-height) * var(--button-cap-pixels) / var(--button-image-height));
   --button-middle-pixels: calc(var(--button-image-width) - 2 * var(--button-cap-pixels));
   --button-seam-overlap: 2px;
   border: 0;
+  border-image: none;
   padding: 0 calc(var(--button-cap-width) - var(--button-seam-overlap));
   background-image: var(--button-art);
   background-position: center;
   background-repeat: no-repeat;
   background-origin: content-box;
   background-clip: content-box;
-  /* Map the middle of the full-height texture into the available center strip. */
-  background-size: calc((100% - 2 * var(--button-seam-overlap)) * var(--button-image-width) / var(--button-middle-pixels)) var(--button-height);
+  /* Map the middle of the scaled texture into the available center strip. */
+  background-size: calc((100% - 2 * var(--button-seam-overlap)) * var(--button-image-width) / var(--button-middle-pixels)) var(--button-art-height);
 }
 
 .abyss-ui-btn > span {
@@ -33,10 +41,10 @@
 .abyss-ui-btn::after {
   content: "";
   position: absolute;
-  inset-block: 0;
-  margin-block: auto;
+  top: 50%;
   width: calc(var(--button-cap-width) + var(--button-seam-overlap));
-  height: var(--button-height);
+  height: var(--button-art-height);
+  transform: translateY(-50%);
   background: var(--button-art) no-repeat;
   background-size: auto 100%;
   pointer-events: none;

@@ -1,0 +1,764 @@
+/* ==========================================================================
+   Dungeon Abyss 2.0 — Shared GUI Component System
+   Dark-fantasy black-iron & antique-bronze primitives.
+   Relative asset URLs (../../assets/gui/...) ensure compatibility with both
+   local Node.js server and GitHub Pages subpaths.
+   ========================================================================== */
+
+:root {
+  --gui-iron-abyss: #090b0e;
+  --gui-iron-deep: #11151a;
+  --gui-iron-charcoal: #171b20;
+  --gui-bronze-dark: #59432d;
+  --gui-bronze-mid: #967348;
+  --gui-bronze-pale: #c8a674;
+  --gui-bronze-highlight: #f2dbb0;
+  --gui-bronze-glow: rgba(200, 166, 116, 0.44);
+
+  --gui-ink-primary: #ece2d1;
+  --gui-ink-bright: #fff7e8;
+  --gui-ink-secondary: #b9ab94;
+  --gui-ink-muted: #847868;
+
+  --gui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gui-dur-press: 110ms;
+  --gui-dur-hover: 180ms;
+  --gui-dur-segment: 200ms;
+
+  --gui-art-btn-primary: url("../../assets/gui/btn-primary.png");
+  --gui-art-btn-secondary: url("../../assets/gui/btn-secondary.png");
+  --gui-art-btn-close: url("../../assets/gui/btn-close.png");
+  --gui-art-btn-icon-base: url("../../assets/gui/btn-icon-base.png");
+  --gui-art-menu-card: url("../../assets/gui/menu-card.png");
+  --gui-art-sub-panel: url("../../assets/gui/sub-panel.png");
+  --gui-art-segment-track: url("../../assets/gui/segment-track.png");
+  --gui-art-segment-thumb: url("../../assets/gui/segment-thumb.png");
+}
+
+/* ==========================================================================
+   0. GLOBAL TRANSPARENT BRONZE SCROLLBARS
+   Matches the party-room selection list scrollbar style across all containers.
+   ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 166, 116, 0.38) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(200, 166, 116, 0.36);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(224, 190, 136, 0.58);
+}
+
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+
+/* ==========================================================================
+   1. PRIMARY & SECONDARY BUTTONS (REBOUND HIERARCHY)
+   - Primary: New gilded bronze plate (btn-primary.png, 2170x725, top/bot pad ~129px)
+   - Secondary: Ornate black-iron plate (btn-secondary.png, 746x167)
+   ========================================================================== */
+.abyss-ui-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border-style: solid;
+  border-color: transparent;
+  background: transparent;
+  color: var(--gui-ink-primary);
+  font-family: var(--font-serif, 'Noto Serif TC', Georgia, serif);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.58));
+  transition:
+    transform var(--gui-dur-hover) var(--gui-ease),
+    filter var(--gui-dur-hover) ease,
+    color var(--gui-dur-hover) ease,
+    opacity var(--gui-dur-hover) ease;
+}
+
+.abyss-ui-btn > span {
+  position: relative;
+  z-index: 1;
+}
+
+.abyss-ui-btn--primary {
+  --button-art: var(--gui-art-btn-primary);
+  --button-height: 56px;
+  --button-image-width: 2170;
+  --button-image-height: 725;
+  --button-cap-pixels: 468;
+  /* 725 / 466 visible height = 1.5558; keeps visible metal frame equal to --button-height */
+  --button-art-scale: 1.5558;
+  min-width: 180px;
+  height: var(--button-height);
+  padding: 0 28px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gui-ink-bright);
+  text-shadow:
+    0 1px 2px rgba(14, 8, 2, 0.98),
+    0 2px 6px rgba(14, 8, 2, 0.82);
+  border-width: 0;
+  border-image-source: var(--button-art);
+  border-image-slice: 360 468 360 468 fill;
+  border-image-width: calc(var(--button-height) * 0.7779) calc(var(--button-height) * 468 / 466);
+  border-image-outset: calc(var(--button-height) * 129 / 466) 0;
+  border-image-repeat: stretch;
+}
+
+.abyss-ui-btn--secondary {
+  --button-art: var(--gui-art-btn-secondary);
+  --button-height: 44px;
+  --button-image-width: 746;
+  --button-image-height: 167;
+  --button-cap-pixels: 164;
+  --button-art-scale: 1;
+  min-width: 120px;
+  height: var(--button-height);
+  padding: 0 22px;
+  font-size: 0.88rem;
+  color: var(--gui-ink-primary);
+  border-width: 0;
+  border-image-source: var(--button-art);
+  border-image-slice: 82 164 82 164 fill;
+  border-image-width: calc(var(--button-height) * 0.5) calc(var(--button-height) * 164 / 167);
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abyss-ui-btn:hover:not(:disabled):not(.is-disabled) {
+    color: var(--gui-bronze-highlight);
+    filter: brightness(1.12) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 8px var(--gui-bronze-glow));
+  }
+
+  .abyss-ui-btn--primary:hover:not(:disabled):not(.is-disabled) {
+    color: #ffffff;
+    filter: brightness(1.1) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 10px rgba(242, 219, 176, 0.34));
+  }
+}
+
+.abyss-ui-btn:active:not(:disabled):not(.is-disabled),
+.abyss-ui-btn.is-pressed:not(:disabled):not(.is-disabled) {
+  transform: scale(0.96);
+  filter: brightness(0.94) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.82));
+  transition-duration: var(--gui-dur-press);
+}
+
+.abyss-ui-btn:focus-visible {
+  outline: 2px solid var(--gui-bronze-highlight);
+  outline-offset: 3px;
+}
+
+.abyss-ui-btn.is-selected,
+.abyss-ui-btn[aria-pressed="true"].abyss-ui-btn--selectable {
+  color: var(--gui-bronze-highlight);
+  filter: brightness(1.08) drop-shadow(0 0 8px var(--gui-bronze-glow));
+}
+
+.abyss-ui-btn:disabled,
+.abyss-ui-btn.is-disabled,
+.abyss-ui-btn[aria-disabled="true"] {
+  opacity: 0.54;
+  filter: brightness(0.72) saturate(0.32) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================================================
+   2. CLOSE BUTTON (1:1 FIXED RATIO, NO 9-SLICE, NO OVERLAY TEXT X)
+   ========================================================================== */
+.abyss-ui-close {
+  --close-size: 40px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--close-size);
+  height: var(--close-size);
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gui-art-btn-close) center / contain no-repeat transparent;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+  transition:
+    transform var(--gui-dur-hover) var(--gui-ease),
+    filter var(--gui-dur-hover) ease,
+    opacity var(--gui-dur-hover) ease;
+}
+
+/* Expanded invisible hit target for comfortable mobile touch (>= 44x44px) */
+.abyss-ui-close::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--close-size) - 44px) / 2));
+  border-radius: 50%;
+}
+
+.abyss-ui-close--sm {
+  --close-size: 36px;
+}
+
+.abyss-ui-close--lg {
+  --close-size: 48px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abyss-ui-close:hover:not(:disabled):not(.is-disabled) {
+    filter: brightness(1.16) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 8px var(--gui-bronze-glow));
+  }
+}
+
+.abyss-ui-close:active:not(:disabled):not(.is-disabled),
+.abyss-ui-close.is-pressed:not(:disabled):not(.is-disabled) {
+  transform: scale(0.96);
+  filter: brightness(0.92) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+  transition-duration: var(--gui-dur-press);
+}
+
+.abyss-ui-close:focus-visible {
+  outline: 2px solid var(--gui-bronze-highlight);
+  outline-offset: 3px;
+}
+
+.abyss-ui-close:disabled,
+.abyss-ui-close.is-disabled,
+.abyss-ui-close[aria-disabled="true"] {
+  opacity: 0.48;
+  filter: brightness(0.7) saturate(0.3) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================================================
+   3. CIRCULAR ICON BUTTON (1:1 FIXED RATIO BASE + BRONZE SVG ICON)
+   ========================================================================== */
+.abyss-ui-icon-btn {
+  --icon-btn-size: 40px;
+  --icon-glyph-size: 46%;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-btn-size);
+  height: var(--icon-btn-size);
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gui-art-btn-icon-base) center / contain no-repeat transparent;
+  color: var(--gui-bronze-pale);
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+  transition:
+    transform var(--gui-dur-hover) var(--gui-ease),
+    filter var(--gui-dur-hover) ease,
+    color var(--gui-dur-hover) ease,
+    opacity var(--gui-dur-hover) ease;
+}
+
+/* Expanded invisible touch area (>= 44x44px) for small icon buttons */
+.abyss-ui-icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--icon-btn-size) - 44px) / 2));
+  border-radius: 50%;
+}
+
+.abyss-ui-icon-btn--sm {
+  --icon-btn-size: 32px;
+  --icon-glyph-size: 48%;
+}
+
+.abyss-ui-icon-btn--lg {
+  --icon-btn-size: 48px;
+}
+
+.abyss-ui-icon {
+  width: var(--icon-glyph-size);
+  height: var(--icon-glyph-size);
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+  transition: transform 240ms var(--gui-ease), color var(--gui-dur-hover) ease;
+}
+
+.abyss-ui-icon-btn.is-rotated .abyss-ui-icon,
+.abyss-ui-icon-btn[data-rotate-on-expand][aria-expanded="true"] .abyss-ui-icon {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abyss-ui-icon-btn:hover:not(:disabled):not(.is-disabled) {
+    color: var(--gui-bronze-highlight);
+    filter: brightness(1.16) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 8px var(--gui-bronze-glow));
+  }
+}
+
+.abyss-ui-icon-btn:active:not(:disabled):not(.is-disabled),
+.abyss-ui-icon-btn.is-pressed:not(:disabled):not(.is-disabled) {
+  transform: scale(0.96);
+  filter: brightness(0.92) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+  transition-duration: var(--gui-dur-press);
+}
+
+.abyss-ui-icon-btn:focus-visible {
+  outline: 2px solid var(--gui-bronze-highlight);
+  outline-offset: 3px;
+}
+
+.abyss-ui-icon-btn.is-selected,
+.abyss-ui-icon-btn[aria-pressed="true"] {
+  color: var(--gui-bronze-highlight);
+  filter: brightness(1.1) drop-shadow(0 0 9px var(--gui-bronze-glow));
+}
+
+.abyss-ui-icon-btn:disabled,
+.abyss-ui-icon-btn.is-disabled,
+.abyss-ui-icon-btn[aria-disabled="true"] {
+  opacity: 0.48;
+  filter: brightness(0.7) saturate(0.3) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================================================
+   4. MENU CARD (9-SLICE INTERACTIVE CARD, menu-card.png 1448x1086)
+   ========================================================================== */
+.abyss-ui-menu-card {
+  --card-border-w: 32px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 160px;
+  min-height: 120px;
+  padding: 24px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--gui-ink-primary);
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.68));
+  transition:
+    transform var(--gui-dur-hover) var(--gui-ease),
+    filter var(--gui-dur-hover) ease,
+    opacity var(--gui-dur-hover) ease;
+}
+
+.abyss-ui-menu-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+  border-image-source: var(--gui-art-menu-card);
+  border-image-slice: 128 128 128 128 fill;
+  border-image-width: var(--card-border-w);
+  border-image-repeat: stretch;
+  pointer-events: none;
+  transition: filter var(--gui-dur-hover) ease;
+}
+
+/* Subtle inner bronze-gold glow on hover / selected */
+.abyss-ui-menu-card::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border-radius: 2px;
+  box-shadow: inset 0 0 26px rgba(242, 219, 176, 0.16), inset 0 0 0 1px rgba(242, 219, 176, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--gui-dur-hover) ease;
+}
+
+.abyss-ui-menu-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display, 'Cinzel', Georgia, serif);
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--gui-bronze-pale);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+  transition: color var(--gui-dur-hover) ease, transform var(--gui-dur-hover) var(--gui-ease);
+}
+
+.abyss-ui-menu-card__icon svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.abyss-ui-menu-card__title {
+  font-family: var(--font-serif, 'Noto Serif TC', Georgia, serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gui-bronze-highlight);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
+}
+
+.abyss-ui-menu-card__desc {
+  font-family: var(--font-body, 'Noto Sans TC', sans-serif);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--gui-ink-secondary);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abyss-ui-menu-card:hover:not(:disabled):not(.is-disabled)::before {
+    filter: brightness(1.14);
+  }
+
+  .abyss-ui-menu-card:hover:not(:disabled):not(.is-disabled)::after {
+    opacity: 1;
+  }
+
+  .abyss-ui-menu-card:hover:not(:disabled):not(.is-disabled) .abyss-ui-menu-card__icon {
+    color: var(--gui-bronze-highlight);
+  }
+}
+
+.abyss-ui-menu-card:active:not(:disabled):not(.is-disabled),
+.abyss-ui-menu-card.is-pressed:not(:disabled):not(.is-disabled) {
+  transform: scale(0.96);
+  filter: brightness(0.94) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.82));
+  transition-duration: var(--gui-dur-press);
+}
+
+.abyss-ui-menu-card:focus-visible {
+  outline: 2px solid var(--gui-bronze-highlight);
+  outline-offset: 3px;
+}
+
+.abyss-ui-menu-card.is-selected,
+.abyss-ui-menu-card[aria-selected="true"] {
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 10px rgba(200, 166, 116, 0.28));
+}
+
+.abyss-ui-menu-card.is-selected::before,
+.abyss-ui-menu-card[aria-selected="true"]::before {
+  filter: brightness(1.12);
+}
+
+.abyss-ui-menu-card.is-selected::after,
+.abyss-ui-menu-card[aria-selected="true"]::after {
+  opacity: 1;
+  box-shadow: inset 0 0 28px rgba(242, 219, 176, 0.22), inset 0 0 0 1px rgba(242, 219, 176, 0.44);
+}
+
+.abyss-ui-menu-card:disabled,
+.abyss-ui-menu-card.is-disabled,
+.abyss-ui-menu-card[aria-disabled="true"] {
+  opacity: 0.5;
+  filter: brightness(0.72) saturate(0.32);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================================================
+   5. SUB PANEL (9-SLICE SECONDARY CONTENT CONTAINER, sub-panel.png 1774x887)
+   Transparent padding in asset (T:70, R:32, B:73, L:32) offset via border-image-outset
+   so the visible bronze bevel sits flush with the container box.
+   ========================================================================== */
+.abyss-ui-sub-panel {
+  --sub-bw-y: 22px;
+  --sub-bw-x: 16px;
+  --sub-out-y: 13px;
+  --sub-out-x: 6px;
+  position: relative;
+  isolation: isolate;
+  min-width: 112px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--gui-ink-primary);
+}
+
+.abyss-ui-sub-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+  border-image-source: var(--gui-art-sub-panel);
+  border-image-slice: 120 84 120 84 fill;
+  border-image-width: var(--sub-bw-y) var(--sub-bw-x);
+  border-image-outset: var(--sub-out-y) var(--sub-out-x);
+  border-image-repeat: stretch;
+  pointer-events: none;
+  transition: filter var(--gui-dur-hover) ease, opacity var(--gui-dur-hover) ease;
+}
+
+/* Compact variant for seats, member rows, and dense cards */
+.abyss-ui-sub-panel--compact {
+  --sub-bw-y: 16px;
+  --sub-bw-x: 12px;
+  --sub-out-y: 9px;
+  --sub-out-x: 4px;
+  padding: 9px 11px;
+}
+
+/* Understated / empty variant (e.g. unoccupied seat) */
+.abyss-ui-sub-panel--muted::before {
+  opacity: 0.62;
+  filter: saturate(0.55) brightness(0.84);
+}
+
+/* Highlighted / active state (e.g. host seat or local player row) */
+.abyss-ui-sub-panel.is-selected::before,
+.abyss-ui-sub-panel.is-highlighted::before {
+  filter: brightness(1.16) drop-shadow(0 0 6px rgba(200, 166, 116, 0.28));
+}
+
+/* Optional interactive modifier — ONLY when sub-panel is actually clickable */
+.abyss-ui-sub-panel--interactive {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--gui-dur-hover) var(--gui-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abyss-ui-sub-panel--interactive:hover:not(.is-disabled)::before {
+    filter: brightness(1.14);
+  }
+}
+
+.abyss-ui-sub-panel--interactive:active:not(.is-disabled) {
+  transform: scale(0.98);
+  transition-duration: var(--gui-dur-press);
+}
+
+.abyss-ui-sub-panel--interactive:focus-visible {
+  outline: 2px solid var(--gui-bronze-highlight);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   6. SEGMENTED CONTROL (segment-track.png + segment-thumb.png, 9-SLICE)
+   4-layer structure:
+     1. Fixed track background (::before with segment-track.png)
+     2. Sliding thumb base (.abyss-ui-segmented__thumb with segment-thumb.png)
+     3. Stationary option buttons (.abyss-ui-segmented__option)
+     4. Accessible ARIA tab/radio semantics + keyboard navigation
+   ========================================================================== */
+.abyss-ui-segmented {
+  --seg-h: 36px;
+  /* Inset pad matches the inner bronze bevel of segment-track (~9% of track height) */
+  --seg-pad: 3px;
+  /* Track asset (2172x724, contentH=373, padT=175, padL=26) */
+  --seg-track-bw-y: calc(var(--seg-h) * 256 / 373);
+  --seg-track-bw-x: calc(var(--seg-h) * 128 / 373);
+  --seg-track-out-y: calc(var(--seg-h) * 175 / 373);
+  --seg-track-out-x: calc(var(--seg-h) * 26 / 373);
+  /* Thumb asset (1774x887, contentH=559, padT=164, padL=51) */
+  --seg-thumb-h: calc(var(--seg-h) - var(--seg-pad) * 2);
+  --seg-thumb-bw-y: calc(var(--seg-thumb-h) * 248 / 559);
+  --seg-thumb-bw-x: calc(var(--seg-thumb-h) * 164 / 559);
+  --seg-thumb-out-y: calc(var(--seg-thumb-h) * 164 / 559);
+  --seg-thumb-out-x: calc(var(--seg-thumb-h) * 51 / 559);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  height: var(--seg-h);
+  min-width: 104px;
+  padding: var(--seg-pad);
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
+}
+
+.abyss-ui-segmented--sm {
+  --seg-h: 30px;
+  --seg-pad: 3px;
+}
+
+.abyss-ui-segmented--lg {
+  --seg-h: 42px;
+  --seg-pad: 4px;
+}
+
+/* Layer 1: Fixed metallic track (border-width: 1px prevents box-sizing from inflating ::before) */
+.abyss-ui-segmented::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+  border-image-source: var(--gui-art-segment-track);
+  border-image-slice: 256 128 256 128 fill;
+  border-image-width: var(--seg-track-bw-y) var(--seg-track-bw-x);
+  border-image-outset: var(--seg-track-out-y) var(--seg-track-out-x);
+  border-image-repeat: stretch;
+  pointer-events: none;
+}
+
+/* Layer 2: Sliding gilded-bronze thumb fitted snugly inside the track bevel */
+.abyss-ui-segmented__thumb {
+  position: absolute;
+  top: var(--seg-pad);
+  bottom: var(--seg-pad);
+  left: 0;
+  z-index: 1;
+  width: var(--seg-thumb-w, calc((100% - var(--seg-pad) * 2) / var(--seg-count, 2)));
+  transform: translate3d(var(--seg-thumb-x, var(--seg-pad)), 0, 0);
+  transition:
+    transform var(--gui-dur-segment) var(--gui-ease),
+    width var(--gui-dur-segment) var(--gui-ease),
+    filter var(--gui-dur-hover) ease;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.abyss-ui-segmented__thumb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+  border-image-source: var(--gui-art-segment-thumb);
+  border-image-slice: 248 164 248 164 fill;
+  border-image-width: var(--seg-thumb-bw-y) var(--seg-thumb-bw-x);
+  border-image-outset: var(--seg-thumb-out-y) var(--seg-thumb-out-x);
+  border-image-repeat: stretch;
+  pointer-events: none;
+}
+
+.abyss-ui-segmented.is-initializing .abyss-ui-segmented__thumb {
+  transition: none;
+}
+
+/* Layer 3 & 4: Stationary option labels & interactive buttons */
+.abyss-ui-segmented__option {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--gui-ink-secondary);
+  font-family: var(--font-body, 'Noto Sans TC', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+.abyss-ui-segmented--sm .abyss-ui-segmented__option {
+  padding: 0 9px;
+  font-size: 0.7rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abyss-ui-segmented__option:hover:not(:disabled):not(.is-active) {
+    color: var(--gui-ink-primary);
+  }
+}
+
+.abyss-ui-segmented__option.is-active,
+.abyss-ui-segmented__option[aria-selected="true"],
+.abyss-ui-segmented__option[aria-checked="true"] {
+  color: var(--gui-ink-bright);
+  text-shadow: 0 1px 2px rgba(14, 8, 2, 0.98), 0 0 8px rgba(242, 219, 176, 0.25);
+}
+
+.abyss-ui-segmented__option:focus-visible {
+  outline: 2px solid var(--gui-bronze-highlight);
+  outline-offset: -2px;
+  border-radius: 3px;
+}
+
+.abyss-ui-segmented__option:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.abyss-ui-segmented.is-disabled {
+  opacity: 0.55;
+  filter: saturate(0.35) brightness(0.75);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   7. REDUCED MOTION & ACCESSIBILITY
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .abyss-ui-btn,
+  .abyss-ui-close,
+  .abyss-ui-icon-btn,
+  .abyss-ui-icon,
+  .abyss-ui-menu-card,
+  .abyss-ui-sub-panel--interactive,
+  .abyss-ui-segmented__thumb,
+  .abyss-ui-segmented__option {
+    transition-duration: 0.01ms !important;
+  }
+}

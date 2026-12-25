@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b0e" />
+  <title>Dungeon Abyss 2.0 — GUI System Showcase &amp; Manifest Tester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/gui/gui-components.css?v=2" />
+  <link rel="stylesheet" href="../css/scenes/desktop-buttons.css?v=4" />
+  <style>
+    :root {
+      --font-display: 'Cinzel', 'Noto Serif TC', Georgia, serif;
+      --font-serif: 'Noto Serif TC', Georgia, serif;
+      --font-body: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --iron-abyss: #090b0e;
+      --iron-deep: #11151a;
+      --bronze-pale: #c8a674;
+      --bronze-highlight: #f2dbb0;
+      --ink-primary: #ece2d1;
+      --ink-secondary: #b9ab94;
+      --ink-muted: #847868;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(120, 92, 56, 0.14) 0%, transparent 55%),
+        var(--iron-abyss);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: 15px;
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .showcase-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(48px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .showcase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(200, 166, 116, 0.28);
+    }
+
+    .showcase-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      color: var(--bronze-highlight);
+      letter-spacing: 0.08em;
+    }
+
+    .showcase-sub {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+
+    .showcase-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      color: var(--bronze-pale);
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-heading::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(200, 166, 116, 0.35), transparent);
+    }
+
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .demo-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .demo-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .sub-panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      padding: 10px 6px;
+    }
+
+    .status-readout {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--bronze-highlight);
+      padding: 6px 12px;
+      background: rgba(17, 21, 26, 0.85);
+      border: 1px solid rgba(150, 115, 72, 0.32);
+      border-radius: 3px;
+    }
+
+    /* Manifest inspector */
+    .manifest-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .manifest-chip {
+      padding: 5px 11px;
+      border: 1px solid rgba(150, 115, 72, 0.36);
+      border-radius: 3px;
+      background: rgba(17, 21, 26, 0.88);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .manifest-chip.is-active {
+      border-color: var(--bronze-highlight);
+      color: var(--bronze-highlight);
+      background: rgba(58, 44, 28, 0.72);
+    }
+
+    .inspector-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .inspector-stage { grid-template-columns: 1fr; }
+    }
+
+    .inspector-canvas {
+      min-height: 280px;
+      padding: 36px 24px;
+      display: grid;
+      place-items: center;
+      background:
+        repeating-conic-gradient(rgba(255, 255, 255, 0.03) 0% 25%, transparent 0% 50%) 0 0 / 20px 20px,
+        #0c0f13;
+      border: 1px solid rgba(150, 115, 72, 0.32);
+      border-radius: 4px;
+      overflow: auto;
+    }
+
+    .inspector-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .audit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(132, 206, 240, 0.45);
+      background: rgba(14, 22, 30, 0.85);
+      color: #a6e2fa;
+    }
+
+    .audit-badge.is-error {
+      border-color: #d9534f;
+      color: #ffb3b0;
+    }
+  </style>
+</head>
+<body>
+  <main class="showcase-wrap">
+    <header class="showcase-header">
+      <div>
+        <h1 class="showcase-title">Dungeon Abyss 2.0 — GUI System Showcase</h1>
+        <p class="showcase-sub">黑鐵古銅暗黑奇幻 GUI 元件庫與 Manifest 素材即時測試台</p>
+      </div>
+      <div class="demo-row">
+        <span class="audit-badge" id="assetAuditBadge">素材載入驗證中…</span>
+        <a href="./index.html" class="abyss-ui-btn abyss-ui-btn--secondary" style="--button-height: 40px; min-width: 132px; font-size: 0.82rem;">
+          <span>返回公會大廳</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 1. Primary & Secondary Buttons -->
+    <section class="showcase-section" aria-label="按鈕層級測試">
+      <h2 class="section-heading">1. 按鈕層級（Primary / Secondary）</h2>
+      <div class="demo-row">
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--primary"><span>解封進入誓約之廳</span></button>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--primary" style="--button-height: 48px; min-width: 196px; font-size: 0.92rem;"><span>準備</span></button>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--primary" disabled><span>未選擇職業（禁用）</span></button>
+      </div>
+      <div class="demo-row">
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary"><span>返回大廳</span></button>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary" style="--button-height: 40px; min-width: 120px; font-size: 0.82rem;"><span>複製房號</span></button>
+        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary" disabled><span>次要禁用</span></button>
+      </div>
+    </section>
+
+    <!-- 2. Close & Circular Icon Buttons -->
+    <section class="showcase-section" aria-label="圓形按鈕測試">
+      <h2 class="section-heading">2. Close Button 與 Circular Icon Button（固定 1:1 比例）</h2>
+      <div class="demo-row">
+        <div class="demo-col">
+          <span class="demo-label">Close (36 / 40 / 48 / disabled)</span>
+          <div class="demo-row">
+            <button type="button" class="abyss-ui-close abyss-ui-close--sm" aria-label="關閉 36px"></button>
+            <button type="button" class="abyss-ui-close" aria-label="關閉 40px"></button>
+            <button type="button" class="abyss-ui-close abyss-ui-close--lg" aria-label="關閉 48px"></button>
+            <button type="button" class="abyss-ui-close" aria-label="關閉禁用" disabled></button>
+          </div>
+        </div>
+        <div class="demo-col">
+          <span class="demo-label">Circular Icon Buttons (SVG + 180° 旋轉收合)</span>
+          <div class="demo-row">
+            <button
+              type="button"
+              class="abyss-ui-icon-btn abyss-ui-icon-btn--sm"
+              id="demoCollapseBtn"
+              data-gui-icon="chevron-up"
+              data-rotate-on-expand
+              aria-expanded="false"
+              aria-label="展開或收合面板"
+              title="點擊測試 180° 旋轉"
+            ></button>
+            <button type="button" class="abyss-ui-icon-btn" data-gui-icon="back" aria-label="返回" title="返回（左箭頭）"></button>
+            <button type="button" class="abyss-ui-icon-btn" data-gui-icon="home" aria-label="回到大廳" title="回到大廳（房子）"></button>
+            <button type="button" class="abyss-ui-icon-btn" id="demoLive2dBtn" data-gui-icon="live2d-on" aria-pressed="true" aria-label="動態立繪開關" title="動態立繪開關"></button>
+            <button type="button" class="abyss-ui-icon-btn" data-gui-icon="scroll" aria-label="重看招募令" title="重看招募令"></button>
+            <button type="button" class="abyss-ui-icon-btn" data-gui-icon="settings" aria-label="設定" title="設定"></button>
+            <button type="button" class="abyss-ui-icon-btn" id="demoVolumeBtn" data-gui-icon="volume-on" aria-pressed="true" aria-label="切換音量" title="切換音量"></button>
+            <button type="button" class="abyss-ui-icon-btn" data-gui-icon="fullscreen" aria-label="全螢幕" title="全螢幕"></button>
+            <button type="button" class="abyss-ui-icon-btn" data-gui-icon="refresh" aria-label="重新整理" title="重播入場"></button>
+            <button type="button" class="abyss-ui-icon-btn abyss-ui-icon-btn--lg" data-gui-icon="info" aria-label="資訊" disabled></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Menu Cards -->
+    <section class="showcase-section" aria-label="大型選單卡片測試">
+      <h2 class="section-heading">3. Menu Card（九宮格大型選單卡片）</h2>
+      <div class="card-grid">
+        <button type="button" class="abyss-ui-menu-card">
+          <span class="abyss-ui-menu-card__icon" aria-hidden="true">✦</span>
+          <span class="abyss-ui-menu-card__title">建立房間</span>
+          <span class="abyss-ui-menu-card__desc">鑄造六位深淵房號並以房主身分進入誓約之廳</span>
+        </button>
+        <button type="button" class="abyss-ui-menu-card is-selected" aria-selected="true">
+          <span class="abyss-ui-menu-card__icon" aria-hidden="true">◈</span>
+          <span class="abyss-ui-menu-card__title">加入房間（Selected）</span>
+          <span class="abyss-ui-menu-card__desc">輸入同行者分享的六位房號開啟秘門通道</span>
+        </button>
+        <button type="button" class="abyss-ui-menu-card" style="min-height: 150px;" disabled>
+          <span class="abyss-ui-menu-card__icon" aria-hidden="true">❖</span>
+          <span class="abyss-ui-menu-card__title">深淵裂隙（禁用）</span>
+          <span class="abyss-ui-menu-card__desc">需先通過第一層遠征後方可解封</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. Sub Panels -->
+    <section class="showcase-section" aria-label="次級面板測試">
+      <h2 class="section-heading">4. Sub Panel（九宮格次級內容容器）</h2>
+      <div class="sub-panel-grid">
+        <div class="abyss-ui-sub-panel">
+          <strong style="color: var(--bronze-highlight); font-family: var(--font-serif);">標準次級面板</strong>
+          <p style="margin: 6px 0 0; font-size: 0.84rem; color: var(--ink-secondary);">適用於房號區塊、職業資訊、技能描述等巢狀資訊容器。</p>
+        </div>
+        <div class="abyss-ui-sub-panel abyss-ui-sub-panel--compact is-highlighted">
+          <span class="demo-label" style="color: var(--bronze-pale);">席次 I · 房主（Highlighted）</span>
+          <div style="margin-top: 2px; font-weight: 600;">無名旅人</div>
+        </div>
+        <div class="abyss-ui-sub-panel abyss-ui-sub-panel--compact abyss-ui-sub-panel--muted">
+          <span class="demo-label">席次 II · 空位（Muted）</span>
+          <div style="margin-top: 2px; color: var(--ink-muted);">等待同行者加入</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Segmented Controls (2 / 3 / 4 options) -->
+    <section class="showcase-section" aria-label="分段切換器測試">
+      <h2 class="section-heading">5. Segmented Control（二分段 / 三分段 / 四分段）</h2>
+      <div class="demo-row">
+        <div class="demo-col">
+          <span class="demo-label">緊湊二分段（職業資訊：雷達 / 技能）</span>
+          <div class="abyss-ui-segmented abyss-ui-segmented--sm" data-gui-segmented role="tablist" aria-label="雷達與技能切換">
+            <span class="abyss-ui-segmented__thumb" aria-hidden="true"></span>
+            <button type="button" class="abyss-ui-segmented__option is-active" data-value="radar" role="tab" aria-selected="true">雷達</button>
+            <button type="button" class="abyss-ui-segmented__option" data-value="skills" role="tab" aria-selected="false">技能</button>
+          </div>
+        </div>
+
+        <div class="demo-col">
+          <span class="demo-label">標準三分段（背包分類）</span>
+          <div class="abyss-ui-segmented" data-gui-segmented role="tablist" aria-label="背包分類">
+            <span class="abyss-ui-segmented__thumb" aria-hidden="true"></span>
+            <button type="button" class="abyss-ui-segmented__option is-active" data-value="equip" role="tab" aria-selected="true">專屬裝備</button>
+            <button type="button" class="abyss-ui-segmented__option" data-value="consumable" role="tab" aria-selected="false">消耗品</button>
+            <button type="button" class="abyss-ui-segmented__option" data-value="relic" role="tab" aria-selected="false">深淵遺物</button>
+          </div>
+        </div>
+
+        <div class="demo-col">
+          <span class="demo-label">四分段（設定 / 視角，含禁用項目）</span>
+          <div class="abyss-ui-segmented" data-gui-segmented role="tablist" aria-label="四分段測試">
+            <span class="abyss-ui-segmented__thumb" aria-hidden="true"></span>
+            <button type="button" class="abyss-ui-segmented__option is-active" data-value="all" role="tab" aria-selected="true">全體</button>
+            <button type="button" class="abyss-ui-segmented__option" data-value="front" role="tab" aria-selected="false">前排</button>
+            <button type="button" class="abyss-ui-segmented__option" data-value="back" role="tab" aria-selected="false">後排</button>
+            <button type="button" class="abyss-ui-segmented__option" data-value="locked" role="tab" aria-selected="false" disabled>鎖定</button>
+          </div>
+        </div>
+      </div>
+      <div class="status-readout" id="segmentReadout">最後切換事件：尚未操作（支援滑鼠、觸控與鍵盤左右方向鍵）</div>
+    </section>
+
+    <!-- 6. Manifest Inspector -->
+    <section class="showcase-section" aria-label="Manifest 素材切片檢查器">
+      <h2 class="section-heading">6. Manifest 素材與九宮格即時檢查器</h2>
+      <div class="manifest-toolbar" id="manifestToolbar"></div>
+      <div class="inspector-stage">
+        <div>
+          <div class="inspector-canvas" id="inspectorCanvas"></div>
+          <div class="preset-row" id="inspectorPresets"></div>
+        </div>
+        <div class="abyss-ui-sub-panel">
+          <pre class="inspector-meta" id="inspectorMeta">載入 manifest.json 中…</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/gui/gui-icons.js?v=2"></script>
+  <script src="../js/gui/segmented-control.js?v=1"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      // Collapse button rotation demo
+      const collapseBtn = document.getElementById('demoCollapseBtn');
+      collapseBtn?.addEventListener('click', () => {
+        const expanded = collapseBtn.getAttribute('aria-expanded') === 'true';
+        collapseBtn.setAttribute('aria-expanded', String(!expanded));
+      });
+
+      // Live2D toggle demo
+      const live2dBtn = document.getElementById('demoLive2dBtn');
+      live2dBtn?.addEventListener('click', () => {
+        const on = live2dBtn.getAttribute('aria-pressed') === 'true';
+        live2dBtn.setAttribute('aria-pressed', String(!on));
+        window.AbyssGuiIcons.setIcon(live2dBtn, on ? 'live2d-off' : 'live2d-on');
+      });
+
+      // Volume toggle demo
+      const volumeBtn = document.getElementById('demoVolumeBtn');
+      volumeBtn?.addEventListener('click', () => {
+        const on = volumeBtn.getAttribute('aria-pressed') === 'true';
+        volumeBtn.setAttribute('aria-pressed', String(!on));
+        window.AbyssGuiIcons.setIcon(volumeBtn, on ? 'volume-off' : 'volume-on');
+      });
+
+      // Segmented change readout
+      const readout = document.getElementById('segmentReadout');
+      document.addEventListener('segmentedchange', (e) => {
+        const label = e.target.getAttribute('aria-label') || 'Segmented';
+        readout.textContent = `最後切換事件：[${label}] -> value="${e.detail.value}" (index=${e.detail.index})`;
+      });
+
+      // Manifest loader & integrity checker
+      const auditBadge = document.getElementById('assetAuditBadge');
+      const toolbar = document.getElementById('manifestToolbar');
+      const canvas = document.getElementById('inspectorCanvas');
+      const presetsRow = document.getElementById('inspectorPresets');
+      const metaEl = document.getElementById('inspectorMeta');
+
+      let manifestItems = [];
+      let currentItem = null;
+      let currentSize = null;
+
+      function renderInspector() {
+        if (!currentItem) return;
+        const size = currentSize || currentItem.defaultSize;
+        canvas.innerHTML = '';
+
+        const el = document.createElement('div');
+        el.style.width = `${size.w}px`;
+        el.style.height = `${size.h}px`;
+        el.style.position = 'relative';
+        el.style.display = 'grid';
+        el.style.placeItems = 'center';
+        el.style.color = '#f2dbb0';
+        el.style.fontFamily = "var(--font-serif)";
+        el.style.fontSize = '0.84rem';
+
+        const url = `../assets/gui/${currentItem.file}`;
+        if (currentItem.mode === 'fixed-ratio' || currentItem.mode === 'hex-overlay') {
+          el.style.background = `url("${url}") center / contain no-repeat`;
+          if (currentItem.id === 'btn-icon-base') {
+            el.innerHTML = window.AbyssGuiIcons.buildSvgMarkup('settings');
+            el.querySelector('svg').style.width = '46%';
+            el.querySelector('svg').style.height = '46%';
+          }
+        } else {
+          const s = currentItem.defaultSlice;
+          const bw = currentItem.defaultBorderWidth;
+          const out = currentItem.defaultOutset || { top: 0, right: 0, bottom: 0, left: 0 };
+          el.style.borderStyle = 'solid';
+          el.style.borderColor = 'transparent';
+          el.style.borderWidth = `${bw.top}px ${bw.right}px ${bw.bottom}px ${bw.left}px`;
+          el.style.borderImageSource = `url("${url}")`;
+          el.style.borderImageSlice = `${s.top} ${s.right} ${s.bottom} ${s.left}${s.fill ? ' fill' : ''}`;
+          el.style.borderImageWidth = `${bw.top}px ${bw.right}px ${bw.bottom}px ${bw.left}px`;
+          el.style.borderImageOutset = `${out.top}px ${out.right}px ${out.bottom}px ${out.left}px`;
+          el.style.borderImageRepeat = currentItem.repeat || 'stretch';
+          el.textContent = `${size.w} × ${size.h}`;
+        }
+
+        canvas.appendChild(el);
+
+        presetsRow.innerHTML = '';
+        (currentItem.presets || []).forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'manifest-chip' + (size.w === p.w && size.h === p.h ? ' is-active' : '');
+          btn.textContent = `${p.label} (${p.w}×${p.h})`;
+          btn.addEventListener('click', () => {
+            currentSize = { w: p.w, h: p.h };
+            renderInspector();
+          });
+          presetsRow.appendChild(btn);
+        });
+
+        metaEl.textContent = JSON.stringify({
+          id: currentItem.id,
+          name: currentItem.name,
+          file: currentItem.file,
+          natural: `${currentItem.width}×${currentItem.height}`,
+          mode: currentItem.mode,
+          transparentCenter: currentItem.transparentCenter,
+          padding: currentItem.padding,
+          defaultSlice: currentItem.defaultSlice,
+          defaultBorderWidth: currentItem.defaultBorderWidth,
+          defaultOutset: currentItem.defaultOutset,
+          previewSize: `${size.w}×${size.h}`
+        }, null, 2);
+      }
+
+      async function loadManifest() {
+        try {
+          const res = await fetch('../assets/gui/manifest.json');
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          manifestItems = await res.json();
+
+          // Verify every image loads and matches manifest dimensions
+          const checks = await Promise.all(manifestItems.map((item) => new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve({
+              id: item.id,
+              ok: img.naturalWidth === item.width && img.naturalHeight === item.height,
+              actual: `${img.naturalWidth}×${img.naturalHeight}`,
+              expected: `${item.width}×${item.height}`
+            });
+            img.onerror = () => resolve({ id: item.id, ok: false, error: '404 / load failed' });
+            img.src = `../assets/gui/${item.file}`;
+          })));
+
+          const failed = checks.filter((c) => !c.ok);
+          if (failed.length === 0) {
+            auditBadge.textContent = `✓ Manifest 驗證通過（${checks.length} / ${checks.length} 圖片解析度完全一致）`;
+          } else {
+            auditBadge.classList.add('is-error');
+            auditBadge.textContent = `✕ ${failed.length} 筆素材異常：${failed.map((f) => f.id).join(', ')}`;
+          }
+
+          toolbar.innerHTML = '';
+          manifestItems.forEach((item, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'manifest-chip' + (idx === 0 ? ' is-active' : '');
+            btn.textContent = item.id;
+            btn.addEventListener('click', () => {
+              toolbar.querySelectorAll('.manifest-chip').forEach((b) => b.classList.remove('is-active'));
+              btn.classList.add('is-active');
+              currentItem = item;
+              currentSize = item.defaultSize;
+              renderInspector();
+            });
+            toolbar.appendChild(btn);
+          });
+
+          if (manifestItems.length > 0) {
+            currentItem = manifestItems[0];
+            currentSize = currentItem.defaultSize;
+            renderInspector();
+          }
+        } catch (err) {
+          auditBadge.classList.add('is-error');
+          auditBadge.textContent = `Manifest 載入失敗：${err.message}`;
+        }
+      }
+
+      loadManifest();
+    })();
+  </script>
+</body>
+</html>

@@ -107,10 +107,10 @@ select {
 }
 
 .abyss-btn--secondary {
-  border-width: 14px 18px;
+  border-width: 18px 36px;
   border-image-source: var(--art-btn-secondary);
-  border-image-slice: 52 56 52 56 fill;
-  border-image-width: 14px 18px;
+  border-image-slice: 82 164 82 164 fill;
+  border-image-width: 18px 36px;
   border-image-repeat: stretch;
   filter: drop-shadow(0 4px 10px var(--color-shadow-mid));
 }
@@ -120,10 +120,14 @@ select {
   min-height: 56px;
   padding: 0 var(--space-5);
   font-size: var(--text-md);
-  border-width: 18px 24px;
+  font-weight: 700;
+  color: #fff7e8;
+  text-shadow: 0 1px 2px rgba(14, 8, 2, 0.98), 0 2px 6px rgba(14, 8, 2, 0.82);
+  border-width: 0;
   border-image-source: var(--art-btn-primary);
-  border-image-slice: 82 164 82 164 fill;
-  border-image-width: 18px 24px;
+  border-image-slice: 360 468 360 468 fill;
+  border-image-width: 43px 56px;
+  border-image-outset: 15px 0;
   border-image-repeat: stretch;
   filter: drop-shadow(0 6px 14px var(--color-shadow-deep));
 }

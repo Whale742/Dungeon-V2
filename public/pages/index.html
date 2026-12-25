@@ -21,13 +21,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/scenes/lobby.css?v=27" />
+  <link rel="stylesheet" href="../css/scenes/lobby.css?v=31" />
+  <link rel="stylesheet" href="../css/gui/gui-components.css?v=2" />
   <link rel="stylesheet" href="../css/gui/dynamic-mask.css?v=1" />
-  <link rel="stylesheet" href="../css/scenes/party-room.css?v=13" />
-  <link rel="stylesheet" href="../css/scenes/tutorial-book.css?v=12" />
+  <link rel="stylesheet" href="../css/scenes/party-room.css?v=17" />
+  <link rel="stylesheet" href="../css/scenes/tutorial-book.css?v=13" />
   <link rel="preload" as="image" href="../assets/environments/lobby/tutorial-book-cover.jpg" />
   <link rel="stylesheet" href="../css/scenes/game-viewport.css?v=4" />
-  <link rel="stylesheet" href="../css/scenes/desktop-buttons.css?v=1" />
+  <link rel="stylesheet" href="../css/scenes/desktop-buttons.css?v=4" />
 </head>
 <body class="game-shell phase-recruitment">
 <div class="game-viewport">
@@ -141,11 +142,12 @@
             <div class="roster-topbar-left">
               <button
                 type="button"
-                class="abyss-ui-btn abyss-ui-btn--secondary roster-back-btn"
+                class="abyss-ui-icon-btn roster-back-btn"
                 id="btnBackToLobby"
-              >
-                <span>返回公會大廳</span>
-              </button>
+                data-gui-icon="back"
+                aria-label="返回公會大廳"
+                title="返回公會大廳"
+              ></button>
               <div class="roster-heading-block">
                 <h2 class="roster-scene-title">英靈殿堂 · 十五職業一覽</h2>
                 <p class="roster-scene-sub">封存原畫立繪、基礎三圍、Phase 0.5 正式技能與專屬裝備典藏</p>
@@ -155,22 +157,22 @@
             <div class="roster-topbar-right">
               <button
                 type="button"
-                class="abyss-ui-btn abyss-ui-btn--secondary roster-mode-btn"
+                class="abyss-ui-icon-btn roster-mode-btn"
                 id="btnToggleLive2D"
+                data-gui-icon="live2d-on"
                 aria-pressed="true"
-                title="切換動態 Live2D 骨架與靜態立繪"
-              >
-                <span>動態立繪：開</span>
-              </button>
+                aria-label="動態立繪：開"
+                title="動態立繪：開（點擊切換靜態立繪）"
+              ></button>
               <button
                 type="button"
-                class="abyss-ui-btn abyss-ui-btn--secondary roster-replay-btn"
+                class="abyss-ui-icon-btn roster-replay-btn"
                 id="btnReplayEntrance"
+                data-gui-icon="refresh"
                 hidden
+                aria-label="重播入場動畫"
                 title="重新播放目前職業的入場動畫"
-              >
-                <span>重播入場</span>
-              </button>
+              ></button>
               <span class="roster-counter" id="rosterCounter">-- / 15</span>
             </div>
           </header>
@@ -353,15 +355,9 @@
       </div>
 
       <nav class="hud-actions" aria-label="大廳快捷操作">
-        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" id="btnReplayIntro">
-          <span>重看招募令</span>
-        </button>
-        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" id="btnToggleAudio" aria-pressed="true">
-          <span>音效：開</span>
-        </button>
-        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary hud-btn" id="btnToggleFullscreen" hidden>
-          <span>全螢幕</span>
-        </button>
+        <button type="button" class="abyss-ui-icon-btn hud-btn" id="btnReplayIntro" data-gui-icon="scroll" aria-label="重看招募令" title="重看招募令"></button>
+        <button type="button" class="abyss-ui-icon-btn hud-btn" id="btnToggleAudio" data-gui-icon="volume-on" aria-pressed="true" aria-label="音效：開" title="音效：開（點擊靜音）"></button>
+        <button type="button" class="abyss-ui-icon-btn hud-btn" id="btnToggleFullscreen" data-gui-icon="fullscreen" aria-label="全螢幕" title="全螢幕" hidden></button>
       </nav>
     </header>
 
@@ -383,19 +379,19 @@
               開啟深淵誓約之廳
             </p>
           </div>
-          <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
+          <button type="button" class="abyss-ui-close modal-close" data-close-modal aria-label="關閉視窗"></button>
         </div>
 
         <div class="gate-choice-grid">
-          <button type="button" class="gate-choice-card" id="btnGateChooseCreate">
-            <span class="gate-choice-icon" aria-hidden="true">✦</span>
-            <span class="gate-choice-title">建立房間</span>
-            <span class="gate-choice-desc">鑄造六位深淵房號並以房主身分進入誓約之廳</span>
+          <button type="button" class="abyss-ui-menu-card gate-choice-card" id="btnGateChooseCreate">
+            <span class="abyss-ui-menu-card__icon gate-choice-icon" aria-hidden="true">✦</span>
+            <span class="abyss-ui-menu-card__title gate-choice-title">建立房間</span>
+            <span class="abyss-ui-menu-card__desc gate-choice-desc">鑄造六位深淵房號並以房主身分進入誓約之廳</span>
           </button>
-          <button type="button" class="gate-choice-card" id="btnGateChooseJoin">
-            <span class="gate-choice-icon" aria-hidden="true">◈</span>
-            <span class="gate-choice-title">加入房間</span>
-            <span class="gate-choice-desc">輸入同行者分享的六位房號開啟秘門通道</span>
+          <button type="button" class="abyss-ui-menu-card gate-choice-card" id="btnGateChooseJoin">
+            <span class="abyss-ui-menu-card__icon gate-choice-icon" aria-hidden="true">◈</span>
+            <span class="abyss-ui-menu-card__title gate-choice-title">加入房間</span>
+            <span class="abyss-ui-menu-card__desc gate-choice-desc">輸入同行者分享的六位房號開啟秘門通道</span>
           </button>
         </div>
 
@@ -462,7 +458,7 @@
       </div>
 
       <header class="tutorial-topbar" inert>
-        <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary tutorial-nav-btn tutorial-back-btn" id="btnBackFromTutorial"><span>‹ 闔書返回大廳</span></button>
+        <button type="button" class="abyss-ui-icon-btn tutorial-back-btn" id="btnBackFromTutorial" data-gui-icon="back" aria-label="闔書返回大廳" title="闔書返回大廳"></button>
         <h2 id="tutorialHeading">深淵遠征指南</h2>
       </header>
 
@@ -481,10 +477,10 @@
             <h2 class="modal-title" id="modalCreateTitle">遠征作戰桌 · 新建房間</h2>
             <p class="modal-sub">獨立六位英數房號實例（無帳號制，保存 7 天）</p>
           </div>
-          <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
+          <button type="button" class="abyss-ui-close modal-close" data-close-modal aria-label="關閉視窗"></button>
         </div>
 
-        <div class="room-code-stage">
+        <div class="abyss-ui-sub-panel room-code-stage">
           <span class="room-code-label">本次遠征房號</span>
           <div class="room-code-slots" id="generatedRoomSlots" aria-label="產生的 6 位房號"></div>
           <div class="room-code-tools">
@@ -498,19 +494,19 @@
         </div>
 
         <div class="party-preview">
-          <div class="party-slot is-host">
+          <div class="abyss-ui-sub-panel abyss-ui-sub-panel--compact party-slot is-host is-highlighted">
             <span class="party-seat">席次 I · 房主</span>
             <strong id="createHostName">冒險者</strong>
           </div>
-          <div class="party-slot">
+          <div class="abyss-ui-sub-panel abyss-ui-sub-panel--compact abyss-ui-sub-panel--muted party-slot">
             <span class="party-seat">席次 II</span>
             <span>等待同行者加入</span>
           </div>
-          <div class="party-slot">
+          <div class="abyss-ui-sub-panel abyss-ui-sub-panel--compact abyss-ui-sub-panel--muted party-slot">
             <span class="party-seat">席次 III</span>
             <span>等待同行者加入</span>
           </div>
-          <div class="party-slot">
+          <div class="abyss-ui-sub-panel abyss-ui-sub-panel--compact abyss-ui-sub-panel--muted party-slot">
             <span class="party-seat">席次 IV</span>
             <span>等待同行者加入</span>
           </div>
@@ -537,19 +533,21 @@
             <h2 class="modal-title" id="modalJoinTitle">深淵秘門 · 加入房間</h2>
             <p class="modal-sub">輸入同行者分享的 6 位英數混合房號</p>
           </div>
-          <button type="button" class="modal-close" data-close-modal aria-label="關閉視窗">×</button>
+          <button type="button" class="abyss-ui-close modal-close" data-close-modal aria-label="關閉視窗"></button>
         </div>
 
         <form id="joinRoomForm" class="join-form" novalidate>
-          <div class="join-slot-row" id="joinSlotRow" aria-label="6 位房號輸入格"></div>
-          <input
-            type="text"
-            id="joinCodeHiddenInput"
-            class="join-code-input"
-            maxlength="6"
-            autocomplete="off"
-            placeholder="輸入 6 位英數房號（例如：AB7K9M）"
-          />
+          <div class="abyss-ui-sub-panel join-code-stage">
+            <div class="join-slot-row" id="joinSlotRow" aria-label="6 位房號輸入格"></div>
+            <input
+              type="text"
+              id="joinCodeHiddenInput"
+              class="join-code-input"
+              maxlength="6"
+              autocomplete="off"
+              placeholder="輸入 6 位英數房號（例如：AB7K9M）"
+            />
+          </div>
           <p class="modal-status-msg" id="joinRoomMsg" aria-live="polite"></p>
 
           <div class="modal-footer">
@@ -613,9 +611,7 @@
       <div class="party-ui-layer">
         <header class="party-topbar">
           <div class="party-topbar-left">
-            <button type="button" class="abyss-ui-btn abyss-ui-btn--secondary" id="btnPartyLeave">
-              <span>返回大廳</span>
-            </button>
+            <button type="button" class="abyss-ui-icon-btn party-leave-btn" id="btnPartyLeave" data-gui-icon="home" aria-label="返回大廳" title="返回大廳"></button>
             <div class="party-room-chip">
               <span>房號</span>
               <strong id="partyRoomCodeLabel">------</strong>
@@ -647,7 +643,7 @@
         <div class="party-personal-ui" id="partyPersonalUi">
           <!-- Left: Maximizable Honeycomb + Collapsible Stats/Skills Card -->
           <div class="party-left-col">
-            <div class="party-honeycomb-box" id="partyHoneycombBox">
+            <div class="abyss-ui-panel party-honeycomb-box" id="partyHoneycombBox">
               <div
                 class="party-honeycomb-scroll su-scroll-mask"
                 id="partyHoneycombScroll"
@@ -657,30 +653,29 @@
                 <div class="honeycomb-grid" id="partyHoneycombGrid" role="listbox" aria-label="隊伍準備室職業列表"></div>
               </div>
             </div>
-            <div class="party-stats-card is-collapsed" id="partyStatsCard">
+            <div class="abyss-ui-sub-panel party-stats-card is-collapsed" id="partyStatsCard">
               <div class="party-role-head">
                 <div class="party-role-title-group">
                   <h3 class="party-role-name" id="partyRoleName">請選擇職業</h3>
                   <span class="party-role-dmg" id="partyRoleDmg">未選擇</span>
                 </div>
                 <div class="party-role-controls">
-                  <div class="party-tab-toggle" id="partyStatsToggle" role="tablist" aria-label="切換雷達圖與技能">
-                    <span class="party-tab-thumb" aria-hidden="true"></span>
-                    <button type="button" class="party-tab-btn is-active" data-tab="radar" role="tab" aria-selected="true">雷達</button>
-                    <button type="button" class="party-tab-btn" data-tab="skills" role="tab" aria-selected="false">技能</button>
+                  <div class="abyss-ui-segmented abyss-ui-segmented--sm party-tab-toggle" id="partyStatsToggle" data-gui-segmented role="tablist" aria-label="切換雷達圖與技能">
+                    <span class="abyss-ui-segmented__thumb" aria-hidden="true"></span>
+                    <button type="button" class="abyss-ui-segmented__option party-tab-btn is-active" data-tab="radar" data-value="radar" role="tab" aria-selected="true">雷達</button>
+                    <button type="button" class="abyss-ui-segmented__option party-tab-btn" data-tab="skills" data-value="skills" role="tab" aria-selected="false">技能</button>
                   </div>
                   <button
                     type="button"
-                    class="party-collapse-btn"
+                    class="abyss-ui-icon-btn abyss-ui-icon-btn--sm party-collapse-btn"
                     id="btnPartyStatsCollapse"
+                    data-gui-icon="chevron-up"
+                    data-rotate-on-expand
                     aria-expanded="false"
                     aria-controls="partyStatsCollapseWrap"
+                    aria-label="展開或收起職業資訊"
                     title="展開／收起職業資訊"
-                  >
-                    <svg class="party-collapse-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                      <path d="M3.5 10L8 5.5L12.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
+                  ></button>
                 </div>
               </div>
               <div class="party-stats-collapse-wrap" id="partyStatsCollapseWrap">
@@ -741,18 +736,20 @@
 
   <p class="fullscreen-status" id="fullscreenStatus" role="status"></p>
 
-  <script src="../js/scenes/game-viewport.js?v=3"></script>
+  <script src="../js/scenes/game-viewport.js?v=4"></script>
   <script src="../assets/characters/roster-rigs/parts.js?v=5"></script>
   <script src="../js/presentation/shared/live2d-rigs.js?v=30"></script>
   <script src="../js/presentation/shared/sage-snap-curves.js?v=2"></script>
   <script src="../js/presentation/shared/roster-entrances.js?v=66"></script>
   <script src="../js/presentation/shared/live2d-engine.js?v=38"></script>
   <script src="../js/core/roles-data.js?v=1"></script>
+  <script src="../js/gui/gui-icons.js?v=2"></script>
+  <script src="../js/gui/segmented-control.js?v=1"></script>
   <script src="../js/gui/dynamic-mask.js?v=1"></script>
-  <script src="../js/scenes/party-room.js?v=10"></script>
+  <script src="../js/scenes/party-room.js?v=11"></script>
   <script src="../js/scenes/tutorial-book-content.js?v=1"></script>
   <script src="../js/scenes/tutorial-table-camera.js?v=4"></script>
   <script src="../js/scenes/tutorial-book.js?v=8"></script>
-  <script src="../js/scenes/lobby.js?v=33-tutorial-book"></script>
+  <script src="../js/scenes/lobby.js?v=34-topbar-icons"></script>
 </body>
 </html>
